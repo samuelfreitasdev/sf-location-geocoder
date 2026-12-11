@@ -27,7 +27,7 @@ function search(q: string) {
 </script>
 
 <template>
-	<label class="input input-bordered flex w-full items-center gap-2 sm:max-w-sm">
+	<label class="input flex w-full items-center gap-2 sm:max-w-sm">
 		<v-icon name="md-search" class="opacity-60" />
 		<input
 			v-model="content"

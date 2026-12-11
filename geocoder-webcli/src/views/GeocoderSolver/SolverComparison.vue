@@ -123,7 +123,7 @@ const headers = computed<{ key: SortKey; label: string; tip: string }[]>(() => [
 			</p>
 
 			<template v-else>
-				<div v-if="rows.length > 1" role="tablist" class="tabs tabs-boxed hidden w-fit md:inline-flex">
+				<div v-if="rows.length > 1" role="tablist" class="tabs tabs-box hidden w-fit md:inline-flex">
 					<button role="tab" class="tab" :class="{ 'tab-active': view === 'table' }" @click="view = 'table'">
 						{{ t('compare.tabTable') }}
 					</button>

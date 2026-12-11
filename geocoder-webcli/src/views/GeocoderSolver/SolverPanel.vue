@@ -71,9 +71,9 @@ async function wrapperClear() {
 			</div>
 		</div>
 
-		<label class="form-control w-full">
-			<span class="label-text mb-1 font-medium">{{ t('solver.solver') }}</span>
-			<select v-model="editorSelectedSolver" :disabled="!isWsConnected" class="select select-bordered w-full">
+		<label class="flex w-full flex-col">
+			<span class="mb-1 text-sm font-medium">{{ t('solver.solver') }}</span>
+			<select v-model="editorSelectedSolver" :disabled="!isWsConnected" class="select w-full">
 				<option v-for="solver in solvers" :key="solver" :value="solver">{{ solver }}</option>
 			</select>
 		</label>
