@@ -2,7 +2,6 @@ import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import vueJsx from '@vitejs/plugin-vue-jsx'
 import tailwindcss from '@tailwindcss/vite'
 
 // the API the dev server proxies to (the app runs on 8080 unless SERVER_PORT says otherwise)
@@ -26,7 +25,7 @@ export default defineConfig({
 			},
 		},
 	},
-	plugins: [vue(), vueJsx(), tailwindcss()],
+	plugins: [vue(), tailwindcss()],
 	optimizeDeps: {
 		exclude: ['oh-vue-icons/icons'],
 	},
