@@ -38,10 +38,21 @@ More detail lives in [docs/](docs/): architecture, API, evaluation and developme
 Follow [geocoder-solvers/README.md](geocoder-solvers/README.md#como-adicionar-um-solver). Include unit tests and the
 `META-INF/services` registration.
 
-## Commit messages
+## Commit messages and releases
 
-Short imperative subject (about 70 characters), a body that explains why when it is not obvious.
-Example: `Add a KDE solver`.
+This project uses [Conventional Commits](https://www.conventionalcommits.org). PRs are squash merged, so the **PR
+title** becomes the commit message and is checked by CI: `type(scope): short imperative summary`.
+
+| Type | Effect on the version |
+|---|---|
+| `feat` | minor |
+| `fix`, `perf` | patch |
+| `feat!`, `fix!` or a `BREAKING CHANGE:` footer | major (minor while the version is 0.x) |
+| `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `revert` | no release |
+
+After CI passes on `main`, the Release workflow computes the next version from those commits, creates the `vX.Y.Z`
+tag and a GitHub Release (with generated notes and the application jar). Nothing to release means nothing happens.
+Do not edit the version by hand.
 
 ## Style
 
