@@ -1,17 +1,21 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import GeocoderProblems from '../views/GeocoderProblems/GeocoderProblems.vue'
 import ProblemEditor from '../views/GeocoderProblems/ProblemEditor.vue'
+import NotFound from '../views/NotFound.vue'
 import GeocoderSolver from '../views/GeocoderSolver/GeocoderSolver.vue'
 
 const router = createRouter({
 	history: createWebHistory(),
 	routes: [
 		{ path: '/', component: GeocoderProblems },
-		{ path: '/solve/:id', component: GeocoderSolver },
+		// ids are numeric: anything else falls through to the not-found page
+		{ path: '/solve/:id(\\d+)', component: GeocoderSolver },
 		{ path: '/problem/new', component: ProblemEditor, props: { mode: 'create' } },
-		{ path: '/problem/:id/edit', component: ProblemEditor, props: { mode: 'update' } },
-		{ path: '/problem/:id/copy', component: ProblemEditor, props: { mode: 'copy' } },
+		{ path: '/problem/:id(\\d+)/edit', component: ProblemEditor, props: { mode: 'update' } },
+		{ path: '/problem/:id(\\d+)/copy', component: ProblemEditor, props: { mode: 'copy' } },
+		{ path: '/:pathMatch(.*)*', component: NotFound },
 	],
+	scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
 })
 
 export default router

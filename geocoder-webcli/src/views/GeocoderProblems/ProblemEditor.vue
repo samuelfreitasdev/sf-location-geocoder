@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { GeocoderPageLayout } from '../../layout'
+import NotFound from '../NotFound.vue'
 import GeocoderProblemForm from './ProblemForm/GeocoderProblemForm.vue'
 import { EditableProblem } from '../../api'
 import { computed, toRefs } from 'vue'
@@ -49,7 +50,8 @@ function afterProblemFetch(ctx: AfterFetchContext<EditableProblem>) {
 </script>
 
 <template>
-	<geocoder-page-layout :is-fetching="isFetching" :error="error">
+	<not-found v-if="error" />
+	<geocoder-page-layout v-else :is-fetching="isFetching" :error="null">
 		<geocoder-problem-form v-if="data" v-model:problem="data" :persist-url="persistUrl" :title="titles[mode]" />
 	</geocoder-page-layout>
 </template>

@@ -7,6 +7,7 @@ import { type GeocoderProblem, GeocoderSolution, type GeocoderSolutionRequest } 
 import { type AfterFetchContext, useFetch, useWebSocket, watchOnce } from '@vueuse/core'
 import SolverMap from '../../views/GeocoderSolver/SolverMap.vue'
 import SolverComparison from './SolverComparison.vue'
+import NotFound from '../NotFound.vue'
 import { useSolverComparison } from './useSolverComparison'
 import { AddressSearch } from '../../components'
 
@@ -37,7 +38,7 @@ const problemId = computed(() => String(route.params.id))
 
 const { status, data: wsData, open: wsOpen } = useWebSocket<string>(webSocketUrl, { immediate: true })
 
-const { data: problem } = useFetch(problemUrl, { immediate: true }).get().json<GeocoderProblem>()
+const { data: problem, error: problemError } = useFetch(problemUrl, { immediate: true }).get().json<GeocoderProblem>()
 
 const { execute: fetchProblem, data: solution } = useFetch(solutionPanelUrl, {
 	refetch: refetchSolution,
@@ -131,7 +132,8 @@ function afterSolutionFetch(ctx: AfterFetchContext) {
 </script>
 
 <template>
-	<geocoder-page-layout :is-fetching="isFetching && !problem" :error="null">
+	<not-found v-if="problemError && !problem" />
+	<geocoder-page-layout v-else :is-fetching="isFetching && !problem" :error="null">
 		<geocoder-solver-panel-layout>
 			<template #menu>
 				<solver-panel
