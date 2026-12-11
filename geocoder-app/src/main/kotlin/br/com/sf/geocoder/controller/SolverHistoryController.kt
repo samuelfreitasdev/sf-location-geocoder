@@ -23,21 +23,20 @@ class SolverHistoryController(
 	fun requests(
 		@PathVariable problemId: Long,
 		@PathVariable solverName: String,
-	): ResponseEntity<Flow<GeocoderRequest>> {
-		return geocoderRequestPort.requestsByProblemIdAndSolverName(problemId, solverName).let {
+	): ResponseEntity<Flow<GeocoderRequest>> =
+		geocoderRequestPort.requestsByProblemIdAndSolverName(problemId, solverName).let {
 			ResponseEntity.ok(it)
 		}
-	}
 
 	@GetMapping("/{problemId}/solutions", produces = [MediaType.APPLICATION_JSON_VALUE])
 	suspend fun solutions(
 		@PathVariable problemId: Long,
-	): ResponseEntity<Coordinate> {
-		return geocoderSolutionPort.currentSolution(problemId)
+	): ResponseEntity<Coordinate> =
+		geocoderSolutionPort
+			.currentSolution(problemId)
 			.let {
 				ResponseEntity.ok(it)
 			}
-	}
 
 	/** Latest result (coordinate + metrics) of every solver that has run for the problem, to compare solvers. */
 	@GetMapping("/{problemId}/comparison", produces = [MediaType.APPLICATION_JSON_VALUE])

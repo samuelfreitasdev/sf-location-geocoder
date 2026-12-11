@@ -90,33 +90,37 @@ class SolverControllerTest {
 		throw AssertionError("The solver of problem ${problem.id} did not terminate in time")
 	}
 
-	private fun `try to submit the problem`(problem: GeocoderProblem): GeocoderProblem {
-		return webTestClient.post()
+	private fun `try to submit the problem`(problem: GeocoderProblem): GeocoderProblem =
+		webTestClient
+			.post()
 			.uri("/api/problems")
 			.bodyValue(problem)
 			.exchange()
-			.expectStatus().isCreated
+			.expectStatus()
+			.isCreated
 			.returnResult<GeocoderProblem>()
 			.responseBody
 			.blockFirst()!!
-	}
 
-	private fun `request the problem solution`(problem: GeocoderProblem): GeocoderSolutionRequest {
-		return webTestClient.get()
+	private fun `request the problem solution`(problem: GeocoderProblem): GeocoderSolutionRequest =
+		webTestClient
+			.get()
 			.uri("/api/solver/${problem.id}/solution")
 			.exchange()
-			.expectStatus().isOk
+			.expectStatus()
+			.isOk
 			.returnResult<GeocoderSolutionRequest>()
 			.responseBody
 			.blockFirst()!!
-	}
 
 	private fun `delete the problem`(problem: GeocoderProblem) {
 		// Deleting problem
-		webTestClient.delete()
+		webTestClient
+			.delete()
 			.uri("/api/problems/${problem.id}")
 			.exchange()
-			.expectStatus().isOk
+			.expectStatus()
+			.isOk
 	}
 
 	private fun `request to start the solver for`(problem: GeocoderProblem) {
@@ -127,6 +131,7 @@ class SolverControllerTest {
 			.post()
 			.uri("/api/solver/${problem.id}/solve/MarkovSolver")
 			.exchange()
-			.expectStatus().isOk
+			.expectStatus()
+			.isOk
 	}
 }

@@ -32,7 +32,8 @@ class DbscanEstimator(
 		val labels = cluster(xs, ys, eps)
 
 		val best =
-			labels.withIndex()
+			labels
+				.withIndex()
 				.filter { it.value >= 0 }
 				.groupBy({ it.value }, { it.index })
 				.values

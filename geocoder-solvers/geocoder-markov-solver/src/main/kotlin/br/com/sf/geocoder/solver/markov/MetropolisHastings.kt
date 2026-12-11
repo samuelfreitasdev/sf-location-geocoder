@@ -232,10 +232,11 @@ class MetropolisHastings(
 		val means = chains.map { it.average() }
 		val grand = means.average()
 		val w =
-			chains.indices.map { c ->
-				val mean = means[c]
-				chains[c].sumOf { (it - mean) * (it - mean) } / (n - 1)
-			}.average()
+			chains.indices
+				.map { c ->
+					val mean = means[c]
+					chains[c].sumOf { (it - mean) * (it - mean) } / (n - 1)
+				}.average()
 		val b = n * means.sumOf { (it - grand) * (it - grand) } / (m - 1)
 		if (w == 0.0) return 1.0
 		val varPlus = (n - 1.0) / n * w + b / n
@@ -260,7 +261,10 @@ class MetropolisHastings(
 	)
 
 	/** Equirectangular projection around the data centroid; accurate to well under 1 m for areas of a few km. */
-	private class Projection(private val lat0: Double, private val lng0: Double) {
+	private class Projection(
+		private val lat0: Double,
+		private val lng0: Double,
+	) {
 		private val mPerDegLat = 111_132.0
 		private val mPerDegLng = 111_320.0 * cos(Math.toRadians(lat0))
 

@@ -81,9 +81,19 @@ object SampleProblems {
 	 * that must not show up in the application.
 	 */
 	fun real(csv: String): List<GeocoderProblem> {
-		val lines = csv.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+		val lines =
+			csv
+				.lineSequence()
+				.map { it.trim() }
+				.filter { it.isNotEmpty() }
+				.toList()
 		if (lines.isEmpty()) return emptyList()
-		val header = lines.first().removePrefix("").split(',').map { it.trim() }
+		val header =
+			lines
+				.first()
+				.removePrefix("")
+				.split(',')
+				.map { it.trim() }
 		val description = header.indexOf("DESCRIPTION")
 		val lat = header.indexOf("ARRIVALLATITUDE")
 		val lng = header.indexOf("ARRIVALLONGITUDE")

@@ -18,24 +18,20 @@ class SolverService(
 ) {
 	fun solverNames() = Solver.getNamedSolvers().keys
 
-	suspend fun currentSolutionRequest(problemId: Long): GeocoderSolutionRequest? {
-		return solverRepository.currentSolutionRequest(problemId)
-	}
+	suspend fun currentSolutionRequest(problemId: Long): GeocoderSolutionRequest? = solverRepository.currentSolutionRequest(problemId)
 
 	suspend fun showStatus(problemId: Long): SolverStatus = solverRepository.currentSolverRequest(problemId)?.status ?: SolverStatus.NOT_SOLVED
 
 	suspend fun update(
 		solRequest: GeocoderSolutionRequest,
 		clear: Boolean,
-	): GeocoderSolutionRequest {
-		return solverRepository.addNewSolution(solRequest.solution, solRequest.solverKey!!, solRequest.status, clear)
-	}
+	): GeocoderSolutionRequest = solverRepository.addNewSolution(solRequest.solution, solRequest.solverKey!!, solRequest.status, clear)
 
 	suspend fun enqueueSolverRequest(
 		problemId: Long,
 		solverName: String,
-	): UUID? {
-		return solverRepository.enqueue(problemId, solverName)?.let { request ->
+	): UUID? =
+		solverRepository.enqueue(problemId, solverName)?.let { request ->
 			solverRepository.currentSolutionRequest(problemId)?.let { solution ->
 				solverEventsPort.enqueueRequestSolver(
 					RequestSolverCommand(solution.solution, request.requestKey, solverName),
@@ -43,7 +39,6 @@ class SolverService(
 			}
 			request.requestKey
 		}
-	}
 
 	suspend fun terminate(solverKey: UUID) = terminateEarly(solverKey, false)
 

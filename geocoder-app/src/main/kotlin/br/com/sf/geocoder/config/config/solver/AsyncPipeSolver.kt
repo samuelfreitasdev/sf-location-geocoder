@@ -13,13 +13,11 @@ import org.springframework.stereotype.Component
 class AsyncPipeSolver(
 	private val solverManager: SolverManager,
 ) {
-	fun solve(cmd: RequestSolverCommand): Publisher<SolutionRequestCommand> {
-		return solverManager.solve(cmd.solverKey, cmd.solution, cmd.solverName).asPublisher()
-	}
+	fun solve(cmd: RequestSolverCommand): Publisher<SolutionRequestCommand> =
+		solverManager.solve(cmd.solverKey, cmd.solution, cmd.solverName).asPublisher()
 
-	fun cancelSolver(cmd: CancelSolverCommand): Publisher<Unit> {
-		return publish {
+	fun cancelSolver(cmd: CancelSolverCommand): Publisher<Unit> =
+		publish {
 			solverManager.cancelSolver(cmd.solverKey, cmd.currentStatus, cmd.clear)
 		}
-	}
 }

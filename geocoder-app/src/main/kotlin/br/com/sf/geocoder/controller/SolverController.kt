@@ -50,9 +50,9 @@ class SolverController(
 	suspend fun solutionState(
 		@PathVariable id: Long,
 // 		@Parameter(hidden = true) session: WebSession
-	): ResponseEntity<GeocoderSolutionRequest> {
-		return solverService.currentSolutionRequest(id)
+	): ResponseEntity<GeocoderSolutionRequest> =
+		solverService
+			.currentSolutionRequest(id)
 			?.let { ResponseEntity.ok(it) }
 			?: ResponseEntity.notFound().build()
-	}
 }

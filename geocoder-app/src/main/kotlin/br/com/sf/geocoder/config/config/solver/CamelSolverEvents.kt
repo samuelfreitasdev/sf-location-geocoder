@@ -10,13 +10,15 @@ class CamelSolverEvents : RouteBuilder() {
 	override fun configure() {
 		from("{{camel.route.consumer.request-solver}}")
 			.routeId("request.solver.queue")
-			.transform().spel("#{body.item}")
+			.transform()
+			.spel("#{body.item}")
 			.bean(AsyncPipeSolver::class.java, "solve")
 			.process(SplitStreamProcessorTo("{{camel.route.producer.solution-request}}", context))
 
 		from("{{camel.route.consumer.cancel-solver-topic}}")
 			.routeId("cancel.solver.topic")
-			.transform().spel("#{body.messageObject}")
+			.transform()
+			.spel("#{body.messageObject}")
 			.bean(AsyncPipeSolver::class.java, "cancelSolver")
 			.process(UnwrapStreamProcessor())
 			.end()

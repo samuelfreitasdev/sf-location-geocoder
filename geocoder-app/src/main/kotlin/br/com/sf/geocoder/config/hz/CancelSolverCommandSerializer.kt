@@ -24,11 +24,7 @@ class CancelSolverCommandSerializer : CompactSerializer<CancelSolverCommand> {
 		writer.writeBoolean("clear", cmd.clear)
 	}
 
-	override fun getTypeName(): String {
-		return "CancelSolverCommand"
-	}
+	override fun getTypeName(): String = "CancelSolverCommand"
 
-	override fun getCompactClass(): Class<CancelSolverCommand> {
-		return CancelSolverCommand::class.java
-	}
+	override fun getCompactClass(): Class<CancelSolverCommand> = CancelSolverCommand::class.java
 }

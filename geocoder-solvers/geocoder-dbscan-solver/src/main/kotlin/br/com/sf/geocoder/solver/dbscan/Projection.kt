@@ -4,7 +4,10 @@ import br.com.sf.geocoder.core.domain.model.Coordinate
 import kotlin.math.cos
 
 /** Equirectangular projection around the data centroid; accurate to well under 1 m for areas of a few km. */
-internal class Projection(private val lat0: Double, private val lng0: Double) {
+internal class Projection(
+	private val lat0: Double,
+	private val lng0: Double,
+) {
 	private val mPerDegLat = 111_132.0
 	private val mPerDegLng = 111_320.0 * cos(Math.toRadians(lat0))
 

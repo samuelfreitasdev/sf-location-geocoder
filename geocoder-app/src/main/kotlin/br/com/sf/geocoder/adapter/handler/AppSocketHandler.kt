@@ -17,7 +17,9 @@ import reactor.core.publisher.Mono
 private val logger = KotlinLogging.logger {}
 
 @Component
-class AppSocketHandler(private val serde: Serde) : WebSocketHandler {
+class AppSocketHandler(
+	private val serde: Serde,
+) : WebSocketHandler {
 	private val sharedFlow = MutableSharedFlow<GeocoderSolutionRequest>()
 	private val uriTemplate = UriTemplate("/ws/solution-state/{problemId}")
 
@@ -32,13 +34,12 @@ class AppSocketHandler(private val serde: Serde) : WebSocketHandler {
 			}
 	}
 
-	private fun fromChannel(problemId: String): Flow<String> {
-		return sharedFlow
+	private fun fromChannel(problemId: String): Flow<String> =
+		sharedFlow
 			.filter { "${it.solution.problem.id}" == problemId }
 			.map { data ->
 				serde.toJson(data.copy(solution = data.solution))
 			}
-	}
 
 	suspend fun broadcast(data: GeocoderSolutionRequest) {
 		sharedFlow.emit(data)

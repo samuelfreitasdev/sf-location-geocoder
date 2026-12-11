@@ -86,6 +86,11 @@ class SolverManagerTest {
 			val commands = solverManager.solve(uuid, solution, solverName).toList()
 
 			assertEquals(SolverStatus.TERMINATED, commands.last().solutionRequest.status)
-			commands.forEach { assertNotNull(it.solutionRequest.solution.metrics?.durationMs) }
+			commands.forEach {
+				assertNotNull(
+					it.solutionRequest.solution.metrics
+						?.durationMs,
+				)
+			}
 		}
 }

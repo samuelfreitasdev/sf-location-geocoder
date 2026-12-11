@@ -14,12 +14,8 @@ class SerdeConfig {
 			override fun <T : Any> fromJson(
 				content: String,
 				type: Type,
-			): T {
-				return objectMapper.readValue(content, objectMapper.constructType(type))
-			}
+			): T = objectMapper.readValue(content, objectMapper.constructType(type))
 
-			override fun toJson(value: Any): String {
-				return objectMapper.writeValueAsString(value)
-			}
+			override fun toJson(value: Any): String = objectMapper.writeValueAsString(value)
 		}
 }

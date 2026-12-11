@@ -13,15 +13,13 @@ class AsyncPipeRest(
 	private val solverService: SolverService,
 	private val appSocketHandler: AppSocketHandler,
 ) {
-	fun update(cmd: SolutionRequestCommand): Publisher<SolutionCommand> {
-		return publish {
+	fun update(cmd: SolutionRequestCommand): Publisher<SolutionCommand> =
+		publish {
 			send(SolutionCommand(solverService.update(cmd.solutionRequest, cmd.clear)))
 		}
-	}
 
-	fun broadcast(cmd: SolutionCommand): Publisher<Unit> {
-		return publish {
+	fun broadcast(cmd: SolutionCommand): Publisher<Unit> =
+		publish {
 			appSocketHandler.broadcast(cmd.solutionRequest)
 		}
-	}
 }

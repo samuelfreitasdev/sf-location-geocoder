@@ -17,18 +17,19 @@ import java.util.UUID
 class GeocoderRequestJooqAdapter(
 	private val dsl: DSLContext,
 ) : GeocoderRequestPort {
-	override suspend fun refreshSolverRequests(timeout: Duration): Int {
-		return dsl
+	override suspend fun refreshSolverRequests(timeout: Duration): Int =
+		dsl
 			.update(GEOCODER_SOLVER_REQUEST)
 			.set(GEOCODER_SOLVER_REQUEST.STATUS, SolverStatus.TERMINATED.name)
 			.where(GEOCODER_SOLVER_REQUEST.STATUS.eq(SolverStatus.RUNNING.name))
 			.and(GEOCODER_SOLVER_REQUEST.UPDATED_AT.lt(Instant.now() - timeout))
 			.awaitSingle()
-	}
 
 	override suspend fun createRequest(request: GeocoderRequest): GeocoderRequest? {
 		val (numEnqueued) =
-			dsl.selectCount().from(GEOCODER_SOLVER_REQUEST)
+			dsl
+				.selectCount()
+				.from(GEOCODER_SOLVER_REQUEST)
 				.where(GEOCODER_SOLVER_REQUEST.PROBLEM_ID.eq(request.problemId))
 				.and(GEOCODER_SOLVER_REQUEST.STATUS.`in`(SolverStatus.ENQUEUED.name, SolverStatus.RUNNING.name))
 				.awaitSingle()
@@ -37,7 +38,8 @@ class GeocoderRequestJooqAdapter(
 
 		val now = Instant.now()
 		val result =
-			dsl.insertInto(GEOCODER_SOLVER_REQUEST)
+			dsl
+				.insertInto(GEOCODER_SOLVER_REQUEST)
 				.set(GEOCODER_SOLVER_REQUEST.REQUEST_KEY, request.requestKey)
 				.set(GEOCODER_SOLVER_REQUEST.PROBLEM_ID, request.problemId)
 				.set(GEOCODER_SOLVER_REQUEST.SOLVER, request.solver)
@@ -50,8 +52,9 @@ class GeocoderRequestJooqAdapter(
 		return request.takeIf { result != null }
 	}
 
-	override suspend fun currentSolverRequest(problemId: Long): GeocoderRequest? {
-		return dsl.selectFrom(GEOCODER_SOLVER_REQUEST)
+	override suspend fun currentSolverRequest(problemId: Long): GeocoderRequest? =
+		dsl
+			.selectFrom(GEOCODER_SOLVER_REQUEST)
 			.where(GEOCODER_SOLVER_REQUEST.PROBLEM_ID.eq(problemId))
 			.orderBy(GEOCODER_SOLVER_REQUEST.UPDATED_AT.desc())
 			.limit(1)
@@ -64,10 +67,10 @@ class GeocoderRequestJooqAdapter(
 					status = SolverStatus.valueOf(it.status),
 				)
 			}
-	}
 
-	override suspend fun currentSolverRequest(solverKey: UUID): GeocoderRequest? {
-		return dsl.selectFrom(GEOCODER_SOLVER_REQUEST)
+	override suspend fun currentSolverRequest(solverKey: UUID): GeocoderRequest? =
+		dsl
+			.selectFrom(GEOCODER_SOLVER_REQUEST)
 			.where(GEOCODER_SOLVER_REQUEST.REQUEST_KEY.eq(solverKey))
 			.orderBy(GEOCODER_SOLVER_REQUEST.UPDATED_AT.desc())
 			.limit(1)
@@ -80,13 +83,13 @@ class GeocoderRequestJooqAdapter(
 					status = SolverStatus.valueOf(it.status),
 				)
 			}
-	}
 
 	override fun requestsByProblemIdAndSolverName(
 		problemId: Long,
 		solverName: String,
-	): Flow<GeocoderRequest> {
-		return dsl.selectFrom(GEOCODER_SOLVER_REQUEST)
+	): Flow<GeocoderRequest> =
+		dsl
+			.selectFrom(GEOCODER_SOLVER_REQUEST)
 			.where(GEOCODER_SOLVER_REQUEST.PROBLEM_ID.eq(problemId))
 			.and(GEOCODER_SOLVER_REQUEST.SOLVER.eq(solverName))
 			.orderBy(GEOCODER_SOLVER_REQUEST.CREATED_AT)
@@ -99,5 +102,4 @@ class GeocoderRequestJooqAdapter(
 					status = SolverStatus.valueOf(it.status),
 				)
 			}
-	}
 }
