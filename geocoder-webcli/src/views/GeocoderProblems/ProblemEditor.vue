@@ -4,6 +4,7 @@ import GeocoderProblemForm from './ProblemForm/GeocoderProblemForm.vue'
 import { EditableProblem } from '../../api'
 import { computed, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
+import { t } from '../../i18n'
 import { type AfterFetchContext, useFetch } from '@vueuse/core'
 
 const props = defineProps<{
@@ -14,7 +15,11 @@ const { mode } = toRefs(props)
 
 const route = useRoute()
 
-const titles = { create: 'Novo problema', update: 'Editar problema', copy: 'Copiar problema' }
+const titles = computed(() => ({
+	create: t('editor.create'),
+	update: t('editor.update'),
+	copy: t('editor.copy'),
+}))
 
 const defaultProblem: EditableProblem = {
 	id: -1,

@@ -27,6 +27,12 @@ const componentPoint = computed<Coordinate | null | undefined>({
 
 const routerMap = ref<typeof LMap | null>(null)
 
+function flyTo(point: Coordinate) {
+	routerMap.value?.leafletObject?.flyTo([point.lat, point.lng], 17)
+}
+
+defineExpose({ flyTo })
+
 const center = ref<L.PointExpression>([0, 0])
 const zoom = ref(3)
 const minZoom = 2

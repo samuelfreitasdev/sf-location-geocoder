@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, toRefs, watch } from 'vue'
 import { useFetch } from '@vueuse/core'
+import { t } from '../i18n'
 
 const props = defineProps<{
 	open: boolean
@@ -59,12 +60,12 @@ watch(removeError, (error) => {
 <template>
 	<dialog id="delete_modal" ref="modalRef" class="modal modal-bottom sm:modal-middle" @close="openedModal = false">
 		<div class="modal-box">
-			<h3 class="text-lg font-bold text-warning">Excluir problema</h3>
+			<h3 class="text-lg font-bold text-warning">{{ t('problems.deleteTitle') }}</h3>
 			<p class="py-4 text-sm">{{ message }}</p>
 			<div class="modal-action">
-				<button class="btn btn-ghost" @click="openedModal = false">Cancelar</button>
+				<button class="btn btn-ghost" @click="openedModal = false">{{ t('common.cancel') }}</button>
 				<button :disabled="isRemoving" class="btn btn-error" @click="removeAction">
-					Excluir <span v-if="isRemoving" class="loading loading-bars loading-xs"></span>
+					{{ t('common.delete') }} <span v-if="isRemoving" class="loading loading-bars loading-xs"></span>
 				</button>
 			</div>
 		</div>

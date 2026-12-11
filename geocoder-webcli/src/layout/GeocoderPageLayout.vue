@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { AlertMessage } from '../components'
+import { t } from '../i18n'
 
 defineProps<{
 	isFetching: boolean | null
@@ -12,7 +13,7 @@ defineProps<{
 		<div v-if="isFetching" class="grid place-items-center py-24">
 			<span class="loading loading-ring loading-lg text-primary"></span>
 		</div>
-		<alert-message v-else-if="error" message="Falha ao carregar os dados" variant="error" />
+		<alert-message v-else-if="error" :message="t('common.loadError')" variant="error" />
 		<slot v-else></slot>
 	</main>
 </template>

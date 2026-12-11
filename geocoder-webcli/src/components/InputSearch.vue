@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, toRefs, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { t } from '../i18n'
 
 const props = defineProps<{
 	query: string
@@ -32,7 +33,7 @@ function search(q: string) {
 			v-model="content"
 			type="search"
 			class="grow"
-			placeholder="Buscar por nome…"
+			:placeholder="t('problems.search')"
 			@keydown.enter="search(content)"
 		/>
 		<button v-if="content" class="btn btn-ghost btn-xs btn-circle" aria-label="Limpar" @click="clear">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, toRefs } from 'vue'
+import { t } from '../i18n'
 import { TransitionPresets, useTransition } from '@vueuse/core'
 
 const props = withDefaults(
@@ -53,7 +54,12 @@ function closeAlert() {
 		:style="{ opacity }"
 	>
 		<span class="text-sm">{{ message }}</span>
-		<button v-if="closable" class="btn btn-xs btn-circle btn-ghost" aria-label="Fechar" @click="closeAlert()">
+		<button
+			v-if="closable"
+			class="btn btn-xs btn-circle btn-ghost"
+			:aria-label="t('common.close')"
+			@click="closeAlert()"
+		>
 			✕
 		</button>
 	</div>

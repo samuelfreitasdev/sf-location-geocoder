@@ -8,6 +8,7 @@ import { type AfterFetchContext, useFetch, useWebSocket, watchOnce } from '@vueu
 import SolverMap from '../../views/GeocoderSolver/SolverMap.vue'
 import SolverComparison from './SolverComparison.vue'
 import { useSolverComparison } from './useSolverComparison'
+import { AddressSearch } from '../../components'
 
 const route = useRoute()
 
@@ -146,11 +147,15 @@ function afterSolutionFetch(ctx: AfterFetchContext) {
 				/>
 			</template>
 			<template #main>
-				<div class="space-y-4">
+				<!-- desktop: map and comparison share the viewport, so the comparison is always in sight -->
+				<div class="flex flex-col gap-3 lg:h-[calc(100vh-6.5rem)]">
 					<div
 						ref="mapBox"
-						class="card-surface h-[60vh] min-h-[360px] overflow-hidden lg:h-[calc(100vh-9rem)]"
+						class="card-surface relative h-[55vh] min-h-[300px] shrink-0 overflow-hidden lg:h-auto lg:min-h-[220px] lg:flex-1"
 					>
+						<div class="absolute inset-x-3 top-3 z-[1000] pl-10 sm:max-w-md">
+							<address-search @goto="(r) => solverMap?.flyTo(r)" />
+						</div>
 						<solver-map
 							v-if="(problem?.points || []).length > 0"
 							ref="solverMap"

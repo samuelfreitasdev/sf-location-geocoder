@@ -83,7 +83,11 @@ function fitSolvers() {
 	)
 }
 
-defineExpose({ fitSolvers })
+function flyTo(point: Coordinate) {
+	routerMap.value?.leafletObject?.flyTo([point.lat, point.lng], 17)
+}
+
+defineExpose({ fitSolvers, flyTo })
 
 function fitMap() {
 	const bounds: L.LatLngBounds = L.featureGroup(points.value.map((e) => new L.Marker([e.lat, e.lng]))).getBounds()

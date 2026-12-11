@@ -2,6 +2,7 @@
 import { computed, ref, toRefs } from 'vue'
 import { type GeocoderProblem, type GeocoderSolution } from '../../api'
 import { until } from '@vueuse/core'
+import { t } from '../../i18n'
 import { formatCoordinate, formatDuration, formatMeters, formatPercent } from '../../utils/format'
 
 const props = defineProps<{
@@ -58,19 +59,19 @@ async function wrapperClear() {
 <template>
 	<div class="card-surface space-y-4 p-4">
 		<div>
-			<router-link to="/" class="text-xs opacity-60 hover:opacity-100">← Problemas</router-link>
+			<router-link to="/" class="text-xs opacity-60 hover:opacity-100">{{ t('solver.back') }}</router-link>
 			<h1 class="mt-1 text-lg font-semibold leading-snug">{{ problem?.name }}</h1>
 			<div class="mt-2 flex flex-wrap items-center gap-2">
 				<span v-if="solverStatus" class="badge badge-outline">{{ solverStatus }}</span>
 				<span class="badge" :class="isWsConnected ? 'badge-success' : 'badge-error'">
-					{{ isWsConnected ? 'ao vivo' : 'desconectado' }}
+					{{ isWsConnected ? t('solver.live') : t('solver.offline') }}
 				</span>
-				<span class="badge badge-ghost">{{ problem?.points?.length ?? 0 }} pontos</span>
+				<span class="badge badge-ghost">{{ t('common.points', { n: problem?.points?.length ?? 0 }) }}</span>
 			</div>
 		</div>
 
 		<label class="form-control w-full">
-			<span class="label-text mb-1 font-medium">Solver</span>
+			<span class="label-text mb-1 font-medium">{{ t('solver.solver') }}</span>
 			<select v-model="editorSelectedSolver" :disabled="!isWsConnected" class="select select-bordered w-full">
 				<option v-for="solver in solvers" :key="solver" :value="solver">{{ solver }}</option>
 			</select>
@@ -78,7 +79,7 @@ async function wrapperClear() {
 
 		<div class="grid grid-cols-3 gap-2">
 			<button class="btn btn-primary btn-sm" :disabled="!isWsConnected || isRunning" @click="$emit('onSolve')">
-				Resolver
+				{{ t('solver.solve') }}
 				<span v-if="isRunning" class="loading loading-bars loading-xs"></span>
 			</button>
 			<button
@@ -86,7 +87,7 @@ async function wrapperClear() {
 				class="btn btn-warning btn-sm"
 				@click="wrapperTermination"
 			>
-				Parar
+				{{ t('solver.stop') }}
 				<span v-if="waitingTermination" class="loading loading-bars loading-xs"></span>
 			</button>
 			<button
@@ -94,34 +95,34 @@ async function wrapperClear() {
 				class="btn btn-ghost btn-sm"
 				@click="wrapperClear"
 			>
-				Limpar
+				{{ t('common.clear') }}
 				<span v-if="waitingClear" class="loading loading-bars loading-xs"></span>
 			</button>
 		</div>
 
 		<div v-if="solution && hasResult" class="rounded-xl bg-base-200 p-3">
-			<p class="text-xs font-medium uppercase tracking-wide opacity-60">Resultado</p>
+			<p class="text-xs font-medium uppercase tracking-wide opacity-60">{{ t('solver.result') }}</p>
 			<p class="mt-1 font-mono text-sm">
 				{{ formatCoordinate(solution.suggestedCoordinate.lat) }},
 				{{ formatCoordinate(solution.suggestedCoordinate.lng) }}
 			</p>
 			<dl v-if="solution.metrics" class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
 				<div>
-					<dt class="text-xs opacity-60">Confiança</dt>
+					<dt class="text-xs opacity-60">{{ t('solver.confidence') }}</dt>
 					<dd class="font-medium">{{ formatPercent(solution.metrics.confidence) }}</dd>
 				</div>
 				<div>
-					<dt class="text-xs opacity-60">Inliers</dt>
+					<dt class="text-xs opacity-60">{{ t('solver.inliers') }}</dt>
 					<dd class="font-medium">
 						{{ solution.metrics.inliers ?? '—' }} / {{ solution.metrics.totalPoints ?? '—' }}
 					</dd>
 				</div>
 				<div>
-					<dt class="text-xs opacity-60">Raio 95%</dt>
+					<dt class="text-xs opacity-60">{{ t('solver.radius') }}</dt>
 					<dd class="font-medium">{{ formatMeters(solution.metrics.radius95Meters) }}</dd>
 				</div>
 				<div>
-					<dt class="text-xs opacity-60">Tempo</dt>
+					<dt class="text-xs opacity-60">{{ t('solver.time') }}</dt>
 					<dd class="font-medium">{{ formatDuration(solution.metrics.durationMs) }}</dd>
 				</div>
 			</dl>
@@ -129,15 +130,15 @@ async function wrapperClear() {
 
 		<details class="rounded-xl border border-base-300">
 			<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">
-				Pontos observados ({{ problem?.points?.length ?? 0 }})
+				{{ t('solver.observed', { n: problem?.points?.length ?? 0 }) }}
 			</summary>
 			<div class="max-h-64 overflow-auto">
 				<table class="table table-xs table-pin-rows">
 					<thead>
 						<tr>
 							<th>#</th>
-							<th>Latitude</th>
-							<th>Longitude</th>
+							<th>{{ t('editor.latitude') }}</th>
+							<th>{{ t('editor.longitude') }}</th>
 						</tr>
 					</thead>
 					<tbody class="font-mono">
