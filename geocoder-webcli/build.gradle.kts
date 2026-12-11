@@ -8,8 +8,8 @@ project.layout.buildDirectory.set(file("dist"))
 
 node {
     download.set(true)
-    // Vite 7+ needs Node 20.19+ or 22.12+
-    version.set("22.12.0")
+    // Vite 8 needs Node 20.19+ or 22.12+; jsdom 31 (vitest) needs 22.15+
+    version.set("22.21.1")
 }
 
 tasks {
@@ -22,7 +22,8 @@ tasks {
     }
 
     register<NpmTask>("build") {
-        dependsOn(npmInstall)
+        // the unit tests (and the API contract test) run with every build, so CI covers the web client too
+        dependsOn(npmInstall, "test")
         group = "build"
         description = "Build the client bundle"
         args.set(listOf("run", "build"))
