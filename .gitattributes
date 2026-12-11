@@ -1,0 +1,8 @@
+* text=auto
+
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+
+# generated from the OpenAPI spec (npm run generate-ts-api)
+geocoder-webcli/src/api/generated/api.d.ts linguist-generated=true

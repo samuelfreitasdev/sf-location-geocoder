@@ -1,0 +1,4 @@
+# https://mise.jdx.dev: run `mise install` to get the toolchain used by the build and CI (JDK 21).
+# Node is not listed on purpose: the geocoder-webcli Gradle plugin downloads its own.
+[tools]
+java = "temurin-21"

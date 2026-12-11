@@ -303,3 +303,5 @@ Temporary Items
 hs_err_pid*
 replay_pid*
 
+
+.claude/settings.local.json

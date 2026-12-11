@@ -2,8 +2,8 @@ package br.com.sf.geocoder.controller
 
 import br.com.sf.geocoder.core.domain.model.Coordinate
 import br.com.sf.geocoder.core.domain.model.GeocoderProblem
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.test.runTest
+import br.com.sf.geocoder.core.domain.model.GeocoderSolutionRequest
+import br.com.sf.geocoder.core.domain.model.SolverStatus
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeAll
@@ -71,12 +71,21 @@ class SolverControllerTest {
 	}
 
 	@Test
-	fun solverTest() =
-		runTest {
-			`request to start the solver for`(problemCreated)
-			`request the problem solution`(problemCreated)
-			delay(5000)
+	fun solverTest() {
+		`request to start the solver for`(problemCreated)
+		`wait for the solver to terminate`(problemCreated)
+	}
+
+	// The solver runs asynchronously. Deleting the problem in the teardown while it is still storing its
+	// result races with the solver's own transaction, so wait for it to finish for real (no virtual time).
+	private fun `wait for the solver to terminate`(problem: GeocoderProblem) {
+		val deadline = System.nanoTime() + Duration.ofSeconds(60).toNanos()
+		while (System.nanoTime() < deadline) {
+			if (`request the problem solution`(problem).status == SolverStatus.TERMINATED) return
+			Thread.sleep(250)
 		}
+		throw AssertionError("The solver of problem ${problem.id} did not terminate in time")
+	}
 
 	private fun `try to submit the problem`(problem: GeocoderProblem): GeocoderProblem {
 		return webTestClient.post()
@@ -89,12 +98,12 @@ class SolverControllerTest {
 			.blockFirst()!!
 	}
 
-	private fun `request the problem solution`(problem: GeocoderProblem): GeocoderProblem {
+	private fun `request the problem solution`(problem: GeocoderProblem): GeocoderSolutionRequest {
 		return webTestClient.get()
 			.uri("/api/solver/${problem.id}/solution")
 			.exchange()
 			.expectStatus().isOk
-			.returnResult<GeocoderProblem>()
+			.returnResult<GeocoderSolutionRequest>()
 			.responseBody
 			.blockFirst()!!
 	}

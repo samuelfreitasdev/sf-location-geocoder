@@ -18,7 +18,7 @@ The project uses a [hexagonal architecture](https://jmgarridopaz.github.io/conte
 the following modules:
 
 * geocoder-core: domain modules with main business logic;
-* geocoder-repo: adapter module for relational database persistence using Jooq;
+* geocoder-repository: adapter module for relational database persistence using Jooq;
 * geocoder-solvers: modules containing several solvers;
 * geocoder-webcli: webclient app (SPA) using Vue3;
 * geocoder-app: webserver application using Spring Boot.
@@ -26,7 +26,12 @@ the following modules:
 The `geocoder-solvers` module contains several submodules that uses different solvers strategies implementations. They
 are:
 
-* geocoder-markov-solver: A solver using Markov Chains;
+* geocoder-markov-solver: Bayesian model sampled with Metropolis-Hastings (Markov chains), with a credible radius;
+* geocoder-kde-solver: mode of a Gaussian kernel density estimate (mean-shift);
+* geocoder-geomedian-solver: geometric median (Weiszfeld), a robust baseline;
+* geocoder-dbscan-solver: centroid of the largest density cluster (DBSCAN);
+* geocoder-gmm-solver: EM fit of a Gaussian plus a uniform background of wrong geocodings;
+* geocoder-ransac-solver: consensus search with inlier refinement (RANSAC);
 * geocoder-gravitational-search: A solver using Gravitational Search Algorithm; **(in development)**
 
 ### Screenshots

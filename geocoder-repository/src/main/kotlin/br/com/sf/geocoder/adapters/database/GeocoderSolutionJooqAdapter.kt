@@ -109,6 +109,16 @@ class GeocoderSolutionJooqAdapter(
 		val jsonMetrics = if (clear || metrics == null) null else JSON.json(serde.toJson(metrics))
 
 		return dsl.transactionCoroutine { trx ->
+			// Lock the problem row first. Deleting a problem locks it and then cascades to its requests, so taking the
+			// locks in the same order here keeps a delete issued while a solver is storing its result from deadlocking.
+			trx.dsl()
+				.select(GEOCODER_PROBLEM.ID)
+				.from(GEOCODER_PROBLEM)
+				.where(GEOCODER_PROBLEM.ID.eq(problemId))
+				.forShare()
+				.awaitFirstOrNull()
+				?: throw IllegalStateException("Problem $problemId no longer exists")
+
 			trx.dsl()
 				.update(GEOCODER_SOLVER_REQUEST)
 				.set(GEOCODER_SOLVER_REQUEST.STATUS, if (clear) SolverStatus.NOT_SOLVED.name else solverStatus.name)
