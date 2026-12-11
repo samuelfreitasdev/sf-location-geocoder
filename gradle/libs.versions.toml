@@ -1,10 +1,10 @@
 [versions]
 kotlin = "1.9.22"
-kotlin-coroutines = "1.8.0"
+kotlin-coroutines = "1.11.0"
 kotlin-logging = "6.0.1"
 junit = "5.10.0"
 spring-boot = "3.3.3"
-spring-dependency = "1.1.6"
+spring-dependency = "1.1.7"
 # newer than the one managed by Spring Boot 3.3: the old docker-java client (API 1.32) is rejected by Docker Engine 29+
 testcontainers = "1.21.4"
 spotless = "6.25.0"
@@ -15,22 +15,22 @@ springdoc = "2.3.0"
 
 
 
-jackson = "2.15.3"
+jackson = "2.23.0"
 flyway = "9.17.0"
-jooq = "3.19.1"
-hazelcast = "5.3.1"
-camel = "4.7.0"
+jooq = "3.21.10"
+hazelcast = "5.7.0"
+camel = "4.24.0"
 hawtio = "4.0.0"
-h2 = "2.2.224"
-postgres = "42.7.2"
+h2 = "2.5.252"
+postgres = "42.7.15"
 shedlock = "5.10.2"
-sfl4j = "2.0.7"
+sfl4j = "2.0.20"
 gradle-jooq = "9.0"
-gradle-node = "7.0.2"
-gradle-jib = "3.4.0"
+gradle-node = "7.1.0"
+gradle-jib = "3.5.5"
 gradle-git = "2.4.1"
-gradle-release = "3.0.2"
-gradle-properties = "1.5.2"
+gradle-release = "3.2.0"
+gradle-properties = "1.6.0"
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
@@ -87,9 +87,9 @@ jooq-core = { module = "org.jooq:jooq", version.ref = "jooq" }
 jooq-kotlin = { module = "org.jooq:jooq-kotlin", version.ref = "jooq" }
 jooq-kotlin-coroutines = { module = "org.jooq:jooq-kotlin-coroutines", version.ref = "jooq" }
 h2-jdbc = { module = "com.h2database:h2", version.ref = "h2" }
-h2-r2dbc = { module = "io.r2dbc:r2dbc-h2", version = "1.0.0.RELEASE" }
+h2-r2dbc = { module = "io.r2dbc:r2dbc-h2", version = "1.1.0.RELEASE" }
 pg-jdbc = { module = "org.postgresql:postgresql", version.ref = "postgres" }
-pg-r2dbc = { module = "org.postgresql:r2dbc-postgresql", version = "1.0.2.RELEASE" }
+pg-r2dbc = { module = "org.postgresql:r2dbc-postgresql", version = "1.1.3.RELEASE" }
 shedlock = { module = "net.javacrumbs.shedlock:shedlock-spring", version.ref = "shedlock" }
 shedlock-hazelcast = { module = "net.javacrumbs.shedlock:shedlock-provider-hazelcast4", version.ref = "shedlock" }
 
@@ -106,7 +106,7 @@ hawtio = { module = "io.hawt:hawtio-springboot", version.ref = "hawtio" }
 hawtio-local-jvm-mbean = { module = "io.hawt:hawtio-local-jvm-mbean", version.ref = "hawtio" }
 hawtio-log = { module = "io.hawt:hawtio-log", version.ref = "hawtio" }
 hawtio-log-logback = { module = "io.hawt:hawtio-log-logback", version.ref = "hawtio" }
-camel-spring-boot-xml-starter = { module = "org.apache.camel.springboot:camel-spring-boot-xml-starter", version = "4.6.0" }
+camel-spring-boot-xml-starter = { module = "org.apache.camel.springboot:camel-spring-boot-xml-starter", version = "4.24.0" }
 
 
 [bundles]
