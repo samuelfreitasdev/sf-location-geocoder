@@ -1,0 +1,68 @@
+# Solvers
+
+Cada módulo desta pasta implementa o SPI `br.com.sf.geocoder.core.solver.spi.Solver` e é descoberto em tempo de
+execução por `ServiceLoader`. Todos recebem uma lista de coordenadas históricas e devolvem **uma coordenada sugerida**
+com uma **confiança** em $[0,1]$ (o significado exato da confiança é descrito no README de cada um).
+
+Em comum:
+
+- Os cálculos são feitos num **plano local em metros** (projeção equirretangular em torno do centróide; erro muito abaixo
+  de 1 m em áreas de poucos km). Nunca em graus: o erro de uma distância em graus varia com a latitude.
+- Pontos não finitos são descartados; com 0 pontos o resultado é vazio e com 1 ponto o resultado é o próprio ponto.
+
+## Os solvers
+
+| Solver | Ideia em uma linha | Determinístico | Raio de incerteza | Documentação |
+|---|---|:-:|:-:|---|
+| `GmmSolver` | gaussiana (local) + fundo uniforme (erros), ajustados por EM | sim | não | [geocoder-gmm-solver](geocoder-gmm-solver/README.md) |
+| `RansacSolver` | centro com maior consenso de pontos, refinado pela média | sim (semente fixa) | não | [geocoder-ransac-solver](geocoder-ransac-solver/README.md) |
+| `GeoMedianSolver` | ponto que minimiza a soma das distâncias (Weiszfeld) | sim | não | [geocoder-geomedian-solver](geocoder-geomedian-solver/README.md) |
+| `DbscanSolver` | centróide do maior cluster por densidade | sim | não | [geocoder-dbscan-solver](geocoder-dbscan-solver/README.md) |
+| `MarkovSolver` | posterior bayesiana amostrada por MCMC | não | **sim (95%)** | [geocoder-markov-solver](geocoder-markov-solver/README.md) |
+| `KdeSolver` | pico da densidade de kernel (mean-shift) | sim | não | [geocoder-kde-solver](geocoder-kde-solver/README.md) |
+
+## Qual usar?
+
+A página `/evaluation` do serviço roda todos os solvers nos exemplos sintéticos (com verdade conhecida) e a página de
+cada problema sugere o melhor para o formato dos pontos. Erro médio, em metros, por tipo de problema:
+
+| Tipo | Gmm | Ransac | GeoMedian | Dbscan | Markov | Kde |
+|---|--:|--:|--:|--:|--:|--:|
+| Poucos pontos (≤ 5) | 10,4 | 10,4 | 14,0 | 10,4 | ~12 | 16,8 |
+| Duas entradas | 0,6 | 0,6 | 7,2 | 0,6 | dezenas | 0,6 |
+| Com outliers | 1,4 | 1,4 | 1,5 | 1,5 | ~1,4 | 2,4 |
+| Alongado | 6,3 | 12,8 | 5,7 | 15,9 | 3,5 | 48,9 |
+| Ruído alto | 2,2 | 2,2 | 3,5 | 5,0 | 2,5 | 16,3 |
+| Limpo | 0,5 | 0,6 | 0,7 | 0,8 | 0,7 | 2,7 |
+
+O `MarkovSolver` é estocástico, então os números dele variam entre execuções. Os exemplos são poucos (15), então
+use a tabela como orientação, não como garantia. Os dados reais não têm verdade conhecida e não entram na avaliação.
+
+Regras práticas:
+
+- **Quer só o melhor palpite, sem ajustes:** `GmmSolver`.
+- **Precisa saber a incerteza** ("a verdade está a até X m com 95%"): `MarkovSolver`.
+- **O local tem mais de uma entrada** ou grupos separados: `DbscanSolver`, `KdeSolver`, `RansacSolver` ou `GmmSolver`.
+  Evite `GeoMedianSolver` e `MarkovSolver` (ficam entre os grupos).
+- **Local alongado** (campus, rua): `MarkovSolver` ou `GeoMedianSolver`.
+- **Linha de base** simples e explicável: `GeoMedianSolver`.
+
+## Como o resultado é calculado (visão comum)
+
+1. Projeta lat/lng em metros em torno do centróide.
+2. Estima o centro $\hat\mu$ por um critério robusto (cada solver tem o seu).
+3. Reprojeta para lat/lng e calcula a confiança.
+
+A mediana de uma distância 2D com ruído gaussiano isotrópico $\sigma$ vale $\sigma\sqrt{2\ln 2}\approx1{,}177\,\sigma$
+(distribuição de Rayleigh). Vários solvers usam essa relação para estimar $\sigma$ sem ser afetados por outliers.
+
+## Como adicionar um solver
+
+1. Copie um módulo existente (`build.gradle.kts`) para `geocoder-solvers/geocoder-<nome>-solver` e inclua-o em
+   `settings.gradle.kts`.
+2. Estenda `Solver` (`name` único e `solveFlow` devolvendo `Flow<GeocoderSolution>`).
+3. Registre a classe em `src/main/resources/META-INF/services/br.com.sf.geocoder.core.solver.spi.Solver`.
+4. Adicione `implementation(project(...))` em `geocoder-app/build.gradle.kts`.
+5. Escreva testes (veja os existentes) e um README neste formato: ideia, fórmulas, vantagens, desvantagens, limitações.
+
+Ele aparece automaticamente na lista de solvers, na comparação e na avaliação.

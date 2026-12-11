@@ -1,8 +1,11 @@
 # Smart Geocoder Inference Engine
 
-Kotlin + Spring Boot (WebFlux) + Apache Camel + jOOQ, with a Vue 3 web client.
+Estimate where a place really is from a history of noisy coordinates. Kotlin + Spring Boot (WebFlux) + Apache Camel +
+jOOQ, with a Vue 3 web client.
 
-## What is?
+![Solving a problem and comparing the solvers](docs/images/solve-all.gif)
+
+## What is it?
 
 Given a set of historical coordinates for the same place, a *solver* estimates the most accurate coordinate, usually
 more accurate than any single point of the original data.
@@ -10,62 +13,79 @@ more accurate than any single point of the original data.
 A common use case is when a deliverer has to deliver something in a huge place such as a shopping mall or a university
 campus. Using the common Geocoding APIs to convert the address to coordinates, the result is not accurate enough to
 deliver the product in the right place. To overcome that problem, this project uses the history of coordinates from
-previous events to determine an accurate coordinate.
+previous events (GPS of past deliveries, geocoder answers, customer pins) to determine an accurate coordinate.
 
-### Features
+## Features
 
-* Six solvers that can run side by side on the same problem and be compared on a map and in a table;
-* **Evaluation** (`/evaluation`): every solver is run on synthetic examples with a known true location, and the mean,
-median and worst error are reported, overall and per kind of problem (few points, two entrances, outliers, elongated,
-noisy, clean);
-* **Automatic suggestion**: the kind of problem is detected from the shape of its points and the solver page suggests
-the solver that did best on that kind (`GET /api/problems/{id}/recommendation`);
-* Example problems in New York, Fortaleza, São Paulo and England created at startup in the `dev` profile;
-* Address search worldwide (OpenStreetMap Nominatim), Portuguese and English interface, light and dark themes.
+- **Six solvers** that run side by side on the same problem and are compared on a map and in a table or chart.
+- **Evaluation**: every solver is run on synthetic examples with a known true location, and the mean, median and
+worst error are reported, overall and per kind of problem.
+- **Automatic suggestion**: the kind of problem is detected from the shape of its points and the solver page suggests
+the solver that did best on that kind.
+- **Live updates** over WebSocket while a solver runs, with cancel and clean.
+- **Address search** worldwide (OpenStreetMap Nominatim) to place or check points on the map.
+- **Example problems** in New York, Fortaleza, São Paulo and England, created at startup in the `dev` profile.
+- Portuguese and English interface, light and dark themes, responsive down to a phone.
 
-### Project Modules
+## Solvers
 
-The project uses a [hexagonal architecture](https://jmgarridopaz.github.io/content/articles.html) and was broken into
-the following modules:
+Each solver has its own documentation with the idea, the formulas, advantages, disadvantages and limitations.
 
-* geocoder-core: domain modules with main business logic (no Spring, Camel, jOOQ, Hazelcast or Jackson);
-* geocoder-repository: adapter module for relational database persistence using jOOQ;
-* geocoder-solvers: modules containing several solvers;
-* geocoder-webcli: webclient app (SPA) using Vue 3, built and served by `geocoder-app`;
-* geocoder-app: webserver application using Spring Boot.
+| Solver | How it works | Docs |
+|---|---|---|
+| `GmmSolver` | Gaussian (the place) + uniform background (wrong geocodings), fitted with EM | [read more](geocoder-solvers/geocoder-gmm-solver/README.md) |
+| `RansacSolver` | Center with the largest consensus of points, refined by the inlier mean | [read more](geocoder-solvers/geocoder-ransac-solver/README.md) |
+| `GeoMedianSolver` | Point that minimizes the sum of distances (Weiszfeld), a robust baseline | [read more](geocoder-solvers/geocoder-geomedian-solver/README.md) |
+| `DbscanSolver` | Centroid of the largest density cluster, noise ignored | [read more](geocoder-solvers/geocoder-dbscan-solver/README.md) |
+| `MarkovSolver` | Bayesian posterior sampled with Metropolis-Hastings, with a 95% credible radius | [read more](geocoder-solvers/geocoder-markov-solver/README.md) |
+| `KdeSolver` | Peak of a Gaussian kernel density estimate (mean-shift) | [read more](geocoder-solvers/geocoder-kde-solver/README.md) |
 
-The `geocoder-solvers` module contains several submodules that use different solver strategies. They are:
+How to choose between them, and how to add a new one: [geocoder-solvers/README.md](geocoder-solvers/README.md).
 
-* geocoder-markov-solver: Bayesian model sampled with Metropolis-Hastings (Markov chains), with a credible radius;
-* geocoder-kde-solver: mode of a Gaussian kernel density estimate (mean-shift);
-* geocoder-geomedian-solver: geometric median (Weiszfeld), a robust baseline;
-* geocoder-dbscan-solver: centroid of the largest density cluster (DBSCAN);
-* geocoder-gmm-solver: EM fit of a Gaussian plus a uniform background of wrong geocodings;
-* geocoder-ransac-solver: consensus search with inlier refinement (RANSAC).
+## Screenshots
 
-A solver based on the Gravitational Search Algorithm is an idea, not a module yet.
+The problem list: search, run, copy, edit and delete.
 
-### Screenshots
+![Problems list](docs/images/1-problems.png)
 
-1. Problems List
+The editor: click the map or search an address to add points.
 
-![Problems List](docs/images/1-problems.png)
+![Problem editor](docs/images/2-problem-editor.png)
 
-2. Problem Creation or Edition
+A problem ready to be solved: pick a solver (the suggested one comes selected) or run them all.
 
-![Problem Creation or Edition](docs/images/2-problem_create_or_edit.png)
+![Problem solver](docs/images/3-solver.png)
 
-3. Problem Solver
+After "Run all": every estimate on the map, the consensus, and the comparison table with confidence, radius and
+distance to the consensus.
 
-![Problem Solver](docs/images/3-problem_solver.png)
+![Solver comparison](docs/images/4-solver-comparison.png)
 
-4. Problem Solver Solved
+The evaluation of the solvers against known truth, overall and per kind of problem.
 
-![Problem Solver Solved](docs/images/4-problem_solver_resolved.png)
+![Evaluation](docs/images/5-evaluation.png)
 
-Solver View
+Responsive, with a dark theme:
 
-### How to run
+| Phone: solver | Phone: list | Dark theme |
+|---|---|---|
+| <img src="docs/images/6-mobile-solver.png" width="220"> | <img src="docs/images/7-mobile-problems.png" width="220"> | <img src="docs/images/8-solver-dark.png" width="420"> |
+
+## Usage
+
+### Run every solver and compare
+
+![Run all solvers](docs/images/solve-all.gif)
+
+### Evaluate the solvers
+
+![Evaluation](docs/images/evaluation.gif)
+
+### Search an address while editing
+
+![Address search](docs/images/address-search.gif)
+
+## How to run
 
 The toolchain is JDK 21 (see `mise.toml`: `mise install`) and Docker. You need a PostgreSQL database; the compose file
 starts one:
@@ -83,19 +103,53 @@ Then run the application (API and web client) on http://localhost:8080:
 `bootRun` uses the `dev` profile, which creates the example problems at startup. A deployed instance (jar or
 container) does not: set `GEOCODER_SAMPLE_DATA_ENABLED=true` to ask for them. Swagger UI is at `/swagger-ui.html`.
 
-### Development
+### Use the API
+
+```shell
+# list the solvers
+curl localhost:8080/api/solver/solver-names
+
+# create a problem
+curl -X POST localhost:8080/api/problems -H 'Content-Type: application/json' \
+-d '{"id":0,"name":"Mall entrance","points":[{"lat":-3.7373,"lng":-38.6169},{"lat":-3.7374,"lng":-38.6170},{"lat":-3.7372,"lng":-38.6168},{"lat":-3.7380,"lng":-38.6200}]}'
+
+# solve it (replace 1 by the id returned) and read the result
+curl -X POST localhost:8080/api/solver/1/solve/GmmSolver
+curl localhost:8080/api/solver/1/solution
+
+# which solver is best for this problem?
+curl localhost:8080/api/problems/1/recommendation
+```
+
+The full reference is in [docs/api.md](docs/api.md).
+
+## Project modules
+
+The project uses a [hexagonal architecture](https://jmgarridopaz.github.io/content/articles.html):
+
+- `geocoder-core`: domain with the main business logic (no Spring, Camel, jOOQ, Hazelcast or Jackson);
+- `geocoder-repository`: adapter for relational database persistence using jOOQ;
+- `geocoder-solvers`: one module per solver;
+- `geocoder-webcli`: web client (SPA) using Vue 3, built and served by `geocoder-app`;
+- `geocoder-app`: web server application using Spring Boot.
+
+## Documentation
+
+The guides are in Portuguese:
+
+- [Architecture](docs/architecture.md): modules, ports, the flow of a solve, persistence;
+- [API](docs/api.md): endpoints, payloads, WebSocket;
+- [Evaluation and suggestion](docs/evaluation.md): how solvers are scored and how the suggestion is made;
+- [Development](docs/development.md): running, tests, coverage floor, API contract, CI;
+- [Solvers](geocoder-solvers/README.md): comparison and one document per algorithm.
+
+## Development
 
 ```shell
 ./gradlew spotlessApply   # format (ktlint)
 ./gradlew build           # compile, test (integration tests use Testcontainers, so Docker is needed), coverage floor
 ```
 
-* Coverage is measured with JaCoCo; `build` fails when a module drops below its floor (`buildSrc`, `geocoder.base`).
-Reports are in `<module>/build/reports/jacoco/test/html`.
-* The REST contract is guarded by `ApiContractTest` (backend) and `contract.test.ts` (web client), which keep
-`geocoder-webcli/src/api/contract.json` and the generated `api.d.ts` in sync with the API. After an intended API
-change, see the comment in `ApiContractTest`.
-* To add a solver: create a module under `geocoder-solvers/` (copy an existing one), extend
-`br.com.sf.geocoder.core.solver.spi.Solver`, list the class in `META-INF/services/br.com.sf.geocoder.core.solver.spi.Solver`,
-add the module to `settings.gradle.kts` and as an `implementation` of `geocoder-app`. It then shows up in the
-evaluation automatically.
+- Coverage is measured with JaCoCo; `build` fails when a module drops below its floor.
+- The REST contract is guarded by `ApiContractTest` (backend) and `contract.test.ts` (web client).
+- To add a solver, see [geocoder-solvers/README.md](geocoder-solvers/README.md#como-adicionar-um-solver).
