@@ -135,7 +135,9 @@ function statusOf(row: GeocoderSummary) {
 					<span class="badge badge-sm shrink-0" :class="statusOf(row).cls">{{ statusOf(row).label }}</span>
 				</div>
 				<p class="mt-1 text-xs opacity-60">
-					{{ t('problems.cardMeta', { id: row.id, points: row.nLocations, runs: row.numSolverRequests }) }}
+					{{
+						t('problems.cardMeta', { id: row.id, points: row.nLocations ?? 0, runs: row.numSolverRequests })
+					}}
 				</p>
 				<div class="mt-3 flex items-center gap-2">
 					<router-link :to="`/solve/${row.id}`" class="btn btn-primary btn-sm grow">{{
