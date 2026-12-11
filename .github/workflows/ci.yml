@@ -54,3 +54,12 @@ jobs:
           name: test-reports
           path: "**/build/reports/tests/"
           if-no-files-found: ignore
+
+      # `build` already fails when a module drops below its coverage floor (see buildSrc geocoder.base)
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-reports
+          path: "**/build/reports/jacoco/test/html/"
+          if-no-files-found: ignore

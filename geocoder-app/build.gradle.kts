@@ -48,6 +48,11 @@ dependencies {
 }
 
 tasks {
+	bootRun {
+		// local runs get the example data; deployed ones (jar/container) do not unless a profile or env var asks
+		systemProperty("spring.profiles.active", System.getenv("SPRING_PROFILES_ACTIVE") ?: "dev")
+	}
+
 	processResources {
 		// example data for the bootstrap seeder (see SampleProblems); not duplicated in the module
 		from("$rootDir/sample/locations") {

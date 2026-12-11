@@ -6,6 +6,7 @@ plugins {
     kotlin("jvm")
     id("com.diffplug.spotless")
     id("net.saliman.properties")
+    jacoco
 }
 
 repositories {
@@ -17,6 +18,10 @@ java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(21))
     }
+}
+
+jacoco {
+    toolVersion = "0.8.14"
 }
 
 dependencies {
@@ -40,6 +45,41 @@ tasks {
 
 	withType<Test> {
 		useJUnitPlatform()
+		finalizedBy("jacocoTestReport")
+	}
+
+	withType<JacocoReport> {
+		dependsOn(withType<Test>())
+		reports {
+			xml.required.set(true)
+			html.required.set(true)
+		}
+		classDirectories.setFrom(
+			files(
+				classDirectories.files.map {
+					fileTree(it) {
+						// generated code is not ours to cover
+						exclude("**/generated/**", "**/jooq/**")
+					}
+				},
+			),
+		)
+	}
+
+	// the floor itself is set per module below (see coverageFloor)
+	withType<JacocoCoverageVerification> {
+		dependsOn(withType<Test>())
+		classDirectories.setFrom(
+			files(
+				classDirectories.files.map {
+					fileTree(it) { exclude("**/generated/**", "**/jooq/**") }
+				},
+			),
+		)
+	}
+
+	named("check") {
+		dependsOn("jacocoTestCoverageVerification")
 	}
 
     register<Jar>("sourcesJar") {
@@ -64,5 +104,27 @@ spotless {
         ktlint("1.8.0")
             .setEditorConfigPath("${rootProject.projectDir}/.editorconfig")
 //    licenseHeaderFile()
+    }
+}
+
+// Minimum line coverage per module. A floor that only goes up: raise it when coverage improves, never lower it to
+// make a build pass. Current coverage: core ~49% (the rest is data classes and ports), app ~83%, solvers ~99%.
+val coverageFloor: Double =
+    when {
+        project.path.startsWith(":geocoder-solvers:") -> 0.95
+        project.path == ":geocoder-app" -> 0.80
+        project.path == ":geocoder-core" -> 0.45
+        else -> 0.0
+    }
+
+tasks.withType<JacocoCoverageVerification>().configureEach {
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = coverageFloor.toBigDecimal()
+            }
+        }
     }
 }
