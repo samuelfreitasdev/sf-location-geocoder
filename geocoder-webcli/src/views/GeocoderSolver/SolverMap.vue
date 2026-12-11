@@ -18,6 +18,8 @@ import { computed, ref, watchEffect } from 'vue'
 import { watchArray } from '@vueuse/core'
 import type { ComparisonRow } from './useSolverComparison'
 import { formatMeters, formatPercent } from '../../utils/format'
+import { convexHull } from '../../utils/geo'
+import { useMapResize } from '../../utils/useMapResize'
 
 const props = defineProps<{
 	solution: GeocoderSolution | null | undefined
@@ -40,11 +42,21 @@ const routerMap = ref<typeof LMap | null>(null)
 const center = ref<L.PointExpression>([0, 0])
 const zoom = ref(3)
 const minZoom = 1
-const maxZoom = 20
+const maxZoom = 22
 const mapOptions = { attributionControl: false }
 
-const layerUrl = 'https://{s}.tile.osm.org/{z}/{x}/{y}.png'
-const layerOptions = { subdomains: ['a', 'b', 'c'] }
+const layerUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+// OSM tiles stop at 19; past that Leaflet upscales them instead of requesting missing ones
+const layerOptions = { maxNativeZoom: 19, maxZoom: 22, attribution: '© OpenStreetMap' }
+
+const host = ref<HTMLElement | null>(null)
+useMapResize(
+	host,
+	() => routerMap.value?.leafletObject,
+	() => fitMap()
+)
+
+const hull = computed(() => convexHull(points.value))
 
 function pointKey(point: Coordinate): string {
 	return `${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}`
@@ -103,7 +115,7 @@ function fitMap() {
 </script>
 
 <template>
-	<div class="h-full w-full">
+	<div ref="host" class="h-full w-full">
 		<l-map
 			ref="routerMap"
 			v-model:zoom="zoom"
@@ -128,7 +140,7 @@ function fitMap() {
 					</div>
 				</l-popup>
 			</l-marker>
-			<l-polygon :lat-lngs="points"></l-polygon>
+			<l-polygon :lat-lngs="hull" :weight="1.5" :fill-opacity="0.08" dash-array="4 4"></l-polygon>
 			<l-marker
 				v-if="result"
 				:key="pointKey(result)"

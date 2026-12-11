@@ -4,6 +4,8 @@ import * as L from 'leaflet'
 import { LMap, LMarker, LPolygon, LPopup, LTileLayer } from '@vue-leaflet/vue-leaflet'
 import { computed, ref, toRef, watchEffect } from 'vue'
 import type { Coordinate } from '../../../api'
+import { convexHull } from '../../../utils/geo'
+import { useMapResize } from '../../../utils/useMapResize'
 
 const props = defineProps<{
 	points: Coordinate[]
@@ -36,11 +38,20 @@ defineExpose({ flyTo })
 const center = ref<L.PointExpression>([0, 0])
 const zoom = ref(3)
 const minZoom = 2
-const maxZoom = 18
+const maxZoom = 22
 const mapOptions = { attributionControl: false }
 
-const layerUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-const layerOptions = { subdomains: ['a', 'b', 'c'] }
+const layerUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+const layerOptions = { maxNativeZoom: 19, maxZoom: 22, attribution: '© OpenStreetMap' }
+
+const host = ref<HTMLElement | null>(null)
+useMapResize(
+	host,
+	() => routerMap.value?.leafletObject,
+	() => fitAll()
+)
+
+const hull = computed(() => convexHull(points.value))
 
 function addPoint($event: L.LeafletMouseEvent) {
 	const point: Coordinate = { lat: $event.latlng.lat, lng: $event.latlng.lng }
@@ -69,7 +80,7 @@ function pointKey(point: Coordinate): string {
 	return `(${point.lat.toFixed(4)}, ${point.lng.toFixed(4)})`
 }
 
-watchEffect(() => {
+function fitAll() {
 	const _points = points.value.concat(componentPoint?.value ? [componentPoint?.value] : [])
 	const bounds: L.LatLngBounds = L.featureGroup(_points.map((e) => new L.Marker([e.lat, e.lng]))).getBounds()
 
@@ -83,11 +94,13 @@ watchEffect(() => {
 			center.value = [componentPoint.value.lat, componentPoint.value.lng]
 		}
 	}
-})
+}
+
+watchEffect(fitAll)
 </script>
 
 <template>
-	<div class="h-full w-full">
+	<div ref="host" class="h-full w-full">
 		<l-map
 			ref="routerMap"
 			v-model:zoom="zoom"
@@ -117,7 +130,7 @@ watchEffect(() => {
 					</div>
 				</l-popup>
 			</l-marker>
-			<l-polygon :lat-lngs="points"></l-polygon>
+			<l-polygon :lat-lngs="hull" :weight="1.5" :fill-opacity="0.08" dash-array="4 4"></l-polygon>
 		</l-map>
 	</div>
 </template>
