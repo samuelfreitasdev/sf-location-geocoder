@@ -61,7 +61,7 @@ function paginate(page: number) {
 		<div class="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 p-3 text-sm">
 			<label class="flex items-center gap-2">
 				<span class="hidden opacity-70 sm:inline">{{ t('problems.perPage') }}</span>
-				<select v-model="pageSize" class="select select-bordered select-sm">
+				<select v-model="pageSize" class="select select-sm">
 					<option v-for="size in pageSizes" :key="size" :value="size">{{ size }}</option>
 				</select>
 			</label>

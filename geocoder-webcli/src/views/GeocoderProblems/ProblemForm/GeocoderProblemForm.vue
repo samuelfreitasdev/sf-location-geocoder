@@ -121,9 +121,9 @@ function pointKey(point: Coordinate) {
 			</div>
 
 			<div class="card-surface order-2 space-y-4 p-4 lg:order-1">
-				<label class="form-control w-full">
-					<span class="label-text mb-1 font-medium">{{ t('editor.name') }}</span>
-					<input v-model="problem.name" name="name" class="input input-bordered w-full" />
+				<label class="flex w-full flex-col">
+					<span class="mb-1 text-sm font-medium">{{ t('editor.name') }}</span>
+					<input v-model="problem.name" name="name" class="input w-full" />
 				</label>
 
 				<div class="flex items-center justify-between">
@@ -148,13 +148,13 @@ function pointKey(point: Coordinate) {
 								<td>
 									<input
 										v-model.number="point.lat"
-										class="input input-bordered input-sm w-full min-w-24"
+										class="input input-sm w-full min-w-24"
 									/>
 								</td>
 								<td>
 									<input
 										v-model.number="point.lng"
-										class="input input-bordered input-sm w-full min-w-24"
+										class="input input-sm w-full min-w-24"
 									/>
 								</td>
 								<td>
