@@ -85,7 +85,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.next }}
         run: |
-          jar="geocoder-app/build/libs/geocoder-app.jar"
+          jar=$(ls geocoder-app/build/libs/*.jar | grep -v -- '-plain\.jar$' | head -1)
           cp "$jar" "sf-location-geocoder-${VERSION}.jar"
           gh release create "v${VERSION}" "sf-location-geocoder-${VERSION}.jar" \
             --target "$(git rev-parse HEAD)" \
