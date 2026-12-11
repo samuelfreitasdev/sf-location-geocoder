@@ -6,6 +6,8 @@ import SolverPanel from './SolverPanel.vue'
 import { type GeocoderProblem, GeocoderSolution, type GeocoderSolutionRequest } from '../../api'
 import { type AfterFetchContext, useFetch, useWebSocket, watchOnce } from '@vueuse/core'
 import SolverMap from '../../views/GeocoderSolver/SolverMap.vue'
+import SolverComparison from './SolverComparison.vue'
+import { useSolverComparison } from './useSolverComparison'
 
 const route = useRoute()
 
@@ -21,6 +23,16 @@ const problemUrl = computed(() => `/api/problems/${route.params.id}`)
 const solveUrl = computed(() => `/api/solver/${route.params.id}/solve/${selectedSolver.value}`)
 const terminateUrl = computed(() => `/api/solver/${route.params.id}/terminate`)
 const cleanUrl = computed(() => `/api/solver/${route.params.id}/clean`)
+
+const mapBox = ref<HTMLElement | null>(null)
+const solverMap = ref<InstanceType<typeof SolverMap> | null>(null)
+
+function focusSolvers() {
+	mapBox.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+	solverMap.value?.fitSolvers()
+}
+
+const problemId = computed(() => String(route.params.id))
 
 const { status, data: wsData, open: wsOpen } = useWebSocket<string>(webSocketUrl, { immediate: true })
 
@@ -43,10 +55,20 @@ const { isFetching, data: solvers } = useFetch(solverNamesUrl, {
 	.get()
 	.json<string[]>()
 
+const solverNames = computed(() => solvers.value ?? [])
+const problemPoints = computed(() => problem.value?.points ?? [])
+const { rows, consensus, runningAll, refresh, runAll, toggleVisible } = useSolverComparison(
+	problemId,
+	solverNames,
+	problemPoints
+)
+
 const { data: solveStatus, execute: solve } = useFetch(solveUrl, {
 	immediate: false,
 	afterFetch: afterSolutionFetch,
-}).post().json<string>()
+})
+	.post()
+	.json<string>()
 
 const { execute: terminate } = useFetch(terminateUrl, { immediate: false }).post().json<string>()
 const { execute: clean } = useFetch(cleanUrl, { immediate: false }).post().json<string>()
@@ -88,6 +110,11 @@ watchOnce(solvers, () => {
 	selectedSolver.value = (solvers.value && solvers.value[0]) || ''
 })
 
+// a solver finished (or was cleared): bring the comparison table up to date
+watch(solverStatus, (status) => {
+	if (status === 'TERMINATED' || status === 'NOT_SOLVED') refresh()
+})
+
 watch(wsData, () => {
 	if (wsData.value) {
 		const payload = JSON.parse(wsData.value)
@@ -100,7 +127,6 @@ function afterSolutionFetch(ctx: AfterFetchContext) {
 	wsOpen()
 	return ctx
 }
-
 </script>
 
 <template>
@@ -121,11 +147,29 @@ function afterSolutionFetch(ctx: AfterFetchContext) {
 				/>
 			</template>
 			<template #main>
-				<solver-map
-					v-if="(problem?.points || []).length > 0"
-					:solution="solution?.solution as GeocoderSolution"
-					:problem="problem"
-				/>
+				<div class="space-y-4 min-w-0 pb-24">
+					<!-- pb: clears the fixed footer -->
+					<div ref="mapBox" :style="`height: calc(100vh - ${mapFooterHeight})`" style="min-height: 600px">
+						<solver-map
+							ref="solverMap"
+							v-if="(problem?.points || []).length > 0"
+							:solution="solution?.solution as GeocoderSolution"
+							:problem="problem"
+							:rows="rows"
+							:consensus="consensus"
+						/>
+					</div>
+					<solver-comparison
+						:rows="rows"
+						:consensus="consensus"
+						:running-all="runningAll"
+						:can-run="solverNames.length > 0 && problemPoints.length > 0"
+						:n-points="problemPoints.length"
+						@run-all="runAll"
+						@toggle="toggleVisible"
+						@focus="focusSolvers"
+					/>
+				</div>
 			</template>
 		</geocoder-solver-panel-layout>
 	</geocoder-page-layout>

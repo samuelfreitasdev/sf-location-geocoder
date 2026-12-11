@@ -1,16 +1,32 @@
 <script setup lang="ts">
 import 'leaflet/dist/leaflet.css'
 import * as L from 'leaflet'
-import { LIcon, LMap, LMarker, LPolygon, LPopup, LTileLayer } from '@vue-leaflet/vue-leaflet'
+import {
+	LCircle,
+	LCircleMarker,
+	LIcon,
+	LMap,
+	LMarker,
+	LPolygon,
+	LPopup,
+	LTileLayer,
+	LTooltip,
+} from '@vue-leaflet/vue-leaflet'
 
 import type { Coordinate, GeocoderProblem, GeocoderSolution } from '../../api'
 import { computed, ref, watchEffect } from 'vue'
 import { watchArray } from '@vueuse/core'
+import type { ComparisonRow } from './useSolverComparison'
+import { formatMeters, formatPercent } from '../../utils/format'
 
 const props = defineProps<{
 	solution: GeocoderSolution | null | undefined
 	problem: GeocoderProblem | null
+	rows?: ComparisonRow[]
+	consensus?: Coordinate | null
 }>()
+
+const visibleRows = computed(() => (props.rows ?? []).filter((r) => r.visible))
 
 const points = computed(() => props.problem?.points || [])
 
@@ -41,6 +57,33 @@ watchArray(points, () => {
 watchEffect(() => {
 	fitMap()
 })
+
+// about 1 m: keeps the view from collapsing when every solver returns the same point
+const MIN_FOCUS_PAD_DEGREES = 0.00001
+
+/** Frames only the solver estimates: they usually agree within meters, hidden behind the observed points otherwise. */
+function fitSolvers() {
+	const visible = visibleRows.value
+	if (visible.length === 0) return
+	// plain arrays on purpose: like fitMap, a LatLngBounds from this Leaflet copy is rejected by the map's copy
+	const lats = visible.map((r) => r.coordinate.lat)
+	const lngs = visible.map((r) => r.coordinate.lng)
+	const south = Math.min(...lats)
+	const north = Math.max(...lats)
+	const west = Math.min(...lngs)
+	const east = Math.max(...lngs)
+	const padLat = Math.max((north - south) * 0.5, MIN_FOCUS_PAD_DEGREES)
+	const padLng = Math.max((east - west) * 0.5, MIN_FOCUS_PAD_DEGREES)
+	routerMap.value?.leafletObject?.fitBounds(
+		[
+			[south - padLat, west - padLng],
+			[north + padLat, east + padLng],
+		],
+		{ maxZoom: 19 }
+	)
+}
+
+defineExpose({ fitSolvers })
 
 function fitMap() {
 	const bounds: L.LatLngBounds = L.featureGroup(points.value.map((e) => new L.Marker([e.lat, e.lng]))).getBounds()
@@ -92,6 +135,45 @@ function fitMap() {
 			>
 				<l-icon icon-url="/result.svg" :icon-size="[40, 40]" :icon-anchor="[20, 40]" />
 			</l-marker>
+			<template v-for="row in visibleRows" :key="row.solver">
+				<l-circle
+					v-if="row.metrics?.radius95Meters"
+					:lat-lng="row.coordinate"
+					:radius="row.metrics.radius95Meters"
+					:color="row.color"
+					:weight="1"
+					:fill-opacity="0.12"
+				/>
+				<l-circle-marker
+					pane="popupPane"
+					:lat-lng="row.coordinate"
+					:radius="8"
+					color="#111"
+					:weight="1.5"
+					:fill-color="row.color"
+					:fill-opacity="1"
+				>
+					<l-tooltip>
+						<strong>{{ row.solver }}</strong
+						><br />
+						{{ row.coordinate.lat.toFixed(6) }}, {{ row.coordinate.lng.toFixed(6) }}<br />
+						Δ consenso: {{ formatMeters(row.distToConsensus) }}<br />
+						Confiança: {{ formatPercent(row.metrics?.confidence) }}
+					</l-tooltip>
+				</l-circle-marker>
+			</template>
+			<l-circle-marker
+				pane="popupPane"
+				v-if="consensus && visibleRows.length > 1"
+				:lat-lng="consensus"
+				:radius="5"
+				color="#111"
+				:weight="2"
+				fill-color="#fff"
+				:fill-opacity="1"
+			>
+				<l-tooltip>Consenso (mediana dos solvers)</l-tooltip>
+			</l-circle-marker>
 		</l-map>
 	</div>
 </template>
