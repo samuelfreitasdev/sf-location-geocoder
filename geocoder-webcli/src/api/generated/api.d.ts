@@ -68,7 +68,7 @@ export interface components {
 		GeocoderSolution: {
 			problem: components['schemas']['GeocoderProblem']
 			suggestedCoordinate: components['schemas']['Coordinate']
-			metrics?: components['schemas']['SolverMetrics']
+			metrics?: components['schemas']['SolverMetrics'] | null
 			isEmpty: boolean
 		}
 		GeocoderSolutionRequest: {
@@ -76,19 +76,19 @@ export interface components {
 			/** @enum {string} */
 			status: 'ENQUEUED' | 'NOT_SOLVED' | 'RUNNING' | 'TERMINATED'
 			/** Format: uuid */
-			solverKey?: string
+			solverKey?: string | null
 		}
 		SolverMetrics: {
 			/** Format: double */
-			confidence?: number
+			confidence?: number | null
 			/** Format: double */
-			radius95Meters?: number
+			radius95Meters?: number | null
 			/** Format: int32 */
-			inliers?: number
+			inliers?: number | null
 			/** Format: int32 */
-			totalPoints?: number
+			totalPoints?: number | null
 			/** Format: int64 */
-			durationMs?: number
+			durationMs?: number | null
 		}
 		GeocoderRequest: {
 			/** Format: uuid */
@@ -106,7 +106,7 @@ export interface components {
 			/** @enum {string} */
 			status: 'ENQUEUED' | 'NOT_SOLVED' | 'RUNNING' | 'TERMINATED'
 			coordinate: components['schemas']['Coordinate']
-			metrics?: components['schemas']['SolverMetrics']
+			metrics?: components['schemas']['SolverMetrics'] | null
 			/** Format: date-time */
 			updatedAt: string
 		}
@@ -115,7 +115,7 @@ export interface components {
 			id: number
 			name: string
 			/** Format: int32 */
-			nLocations?: number
+			nLocations: number
 			/** Format: int32 */
 			numEnqueuedRequests: number
 			/** Format: int32 */
@@ -126,42 +126,40 @@ export interface components {
 			numNotSolvedRequests: number
 			/** Format: int32 */
 			numSolverRequests: number
-			/** Format: int32 */
-			nLocations: number
 		}
 		PageGeocoderSummary: {
 			/** Format: int32 */
 			totalPages?: number
 			/** Format: int64 */
 			totalElements?: number
-			first?: boolean
-			last?: boolean
-			/** Format: int32 */
-			numberOfElements?: number
-			pageable?: components['schemas']['PageableObject']
 			/** Format: int32 */
 			size?: number
 			content?: components['schemas']['GeocoderSummary'][]
 			/** Format: int32 */
 			number?: number
 			sort?: components['schemas']['SortObject']
+			pageable?: components['schemas']['PageableObject']
+			/** Format: int32 */
+			numberOfElements?: number
+			first?: boolean
+			last?: boolean
 			empty?: boolean
 		}
 		PageableObject: {
+			/** Format: int64 */
+			offset?: number
 			paged?: boolean
 			/** Format: int32 */
 			pageNumber?: number
 			/** Format: int32 */
 			pageSize?: number
-			unpaged?: boolean
-			/** Format: int64 */
-			offset?: number
 			sort?: components['schemas']['SortObject']
+			unpaged?: boolean
 		}
 		SortObject: {
+			empty?: boolean
 			sorted?: boolean
 			unsorted?: boolean
-			empty?: boolean
 		}
 	}
 	responses: never
