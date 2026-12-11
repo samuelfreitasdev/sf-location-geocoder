@@ -52,6 +52,12 @@ dependencies {
 
 tasks {
 	processResources {
+		// example data for the bootstrap seeder (see SampleProblems); not duplicated in the module
+		from("$rootDir/sample/locations") {
+			include("locations.csv")
+			into("samples")
+		}
+
 		val webCli = ":geocoder-webcli"
 		dependsOn("$webCli:build")
 		doLast {

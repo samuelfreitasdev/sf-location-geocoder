@@ -21,7 +21,10 @@ import java.time.Duration
 import java.util.Collections.singletonList
 
 @ExtendWith(SpringExtension::class)
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+	webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+	properties = ["geocoder.sample-data.enabled=false"],
+)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class SolverControllerTest {
 	companion object {
