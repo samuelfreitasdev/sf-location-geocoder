@@ -5,58 +5,210 @@
 
 export interface paths {
 	'/api/problems/{id}/update': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
+		get?: never
 		put: operations['update']
+		post?: never
+		delete?: never
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
 	}
 	'/api/solver/{id}/terminate': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
+		get?: never
+		put?: never
 		/** @deprecated */
 		post: operations['terminate']
+		delete?: never
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
 	}
 	'/api/solver/{id}/solve/{solverName}': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
+		get?: never
+		put?: never
 		/** @deprecated */
 		post: operations['solve']
+		delete?: never
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
 	}
 	'/api/solver/{id}/clean': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
+		get?: never
+		put?: never
 		/** @deprecated */
 		post: operations['clear']
+		delete?: never
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
 	}
 	'/api/problems/{id}/copy': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
+		get?: never
+		put?: never
 		post: operations['copy']
+		delete?: never
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
 	}
 	'/api/problems': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
 		get: operations['index']
+		put?: never
 		post: operations['create']
+		delete?: never
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
 	}
 	'/api/solver/{id}/solution': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
 		/** @deprecated */
 		get: operations['solutionState']
+		put?: never
+		post?: never
+		delete?: never
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
 	}
 	'/api/solver/solver-names': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
 		/** @deprecated */
 		get: operations['solverNames']
+		put?: never
+		post?: never
+		delete?: never
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
 	}
 	'/api/solver-history/{problemId}/solutions': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
 		get: operations['solutions']
+		put?: never
+		post?: never
+		delete?: never
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
 	}
 	'/api/solver-history/{problemId}/requests/{solverName}': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
 		get: operations['requests']
+		put?: never
+		post?: never
+		delete?: never
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
 	}
 	'/api/solver-history/{problemId}/comparison': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
 		get: operations['comparison']
+		put?: never
+		post?: never
+		delete?: never
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
 	}
 	'/api/problems/{id}/recommendation': {
 		get: operations['recommendation']
 	}
 	'/api/problems/{id}': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
 		get: operations['show']
+		put?: never
+		post?: never
 		delete: operations['remove']
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
 	}
 	'/api/evaluation': {
 		get: operations['report']
 	}
 }
-
 export type webhooks = Record<string, never>
-
 export interface components {
 	schemas: {
 		Coordinate: {
@@ -220,17 +372,16 @@ export interface components {
 	headers: never
 	pathItems: never
 }
-
 export type $defs = Record<string, never>
-
-export type external = Record<string, never>
-
 export interface operations {
 	update: {
 		parameters: {
+			query?: never
+			header?: never
 			path: {
 				id: number
 			}
+			cookie?: never
 		}
 		requestBody: {
 			content: {
@@ -240,53 +391,74 @@ export interface operations {
 		responses: {
 			/** @description OK */
 			200: {
-				content: never
+				headers: {
+					[name: string]: unknown
+				}
+				content?: never
 			}
 		}
 	}
-	/** @deprecated */
 	terminate: {
 		parameters: {
+			query?: never
+			header?: never
 			path: {
 				id: number
 			}
+			cookie?: never
 		}
+		requestBody?: never
 		responses: {
 			/** @description OK */
 			200: {
+				headers: {
+					[name: string]: unknown
+				}
 				content: {
 					'application/json': 'ENQUEUED' | 'NOT_SOLVED' | 'RUNNING' | 'TERMINATED'
 				}
 			}
 		}
 	}
-	/** @deprecated */
 	solve: {
 		parameters: {
+			query?: never
+			header?: never
 			path: {
 				id: number
 				solverName: string
 			}
+			cookie?: never
 		}
+		requestBody?: never
 		responses: {
 			/** @description OK */
 			200: {
+				headers: {
+					[name: string]: unknown
+				}
 				content: {
 					'application/json': 'ENQUEUED' | 'NOT_SOLVED' | 'RUNNING' | 'TERMINATED'
 				}
 			}
 		}
 	}
-	/** @deprecated */
 	clear: {
 		parameters: {
+			query?: never
+			header?: never
 			path: {
 				id: number
 			}
+			cookie?: never
 		}
+		requestBody?: never
 		responses: {
 			/** @description OK */
 			200: {
+				headers: {
+					[name: string]: unknown
+				}
 				content: {
 					'application/json': 'ENQUEUED' | 'NOT_SOLVED' | 'RUNNING' | 'TERMINATED'
 				}
@@ -295,9 +467,12 @@ export interface operations {
 	}
 	copy: {
 		parameters: {
+			query?: never
+			header?: never
 			path: {
 				id: number
 			}
+			cookie?: never
 		}
 		requestBody: {
 			content: {
@@ -307,7 +482,10 @@ export interface operations {
 		responses: {
 			/** @description OK */
 			200: {
-				content: never
+				headers: {
+					[name: string]: unknown
+				}
+				content?: never
 			}
 		}
 	}
@@ -318,10 +496,17 @@ export interface operations {
 				size?: number
 				q?: string
 			}
+			header?: never
+			path?: never
+			cookie?: never
 		}
+		requestBody?: never
 		responses: {
 			/** @description OK */
 			200: {
+				headers: {
+					[name: string]: unknown
+				}
 				content: {
 					'application/json': components['schemas']['PageGeocoderSummary']
 				}
@@ -329,6 +514,12 @@ export interface operations {
 		}
 	}
 	create: {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
 		requestBody: {
 			content: {
 				'application/json': components['schemas']['GeocoderProblem']
@@ -337,33 +528,51 @@ export interface operations {
 		responses: {
 			/** @description Created */
 			201: {
+				headers: {
+					[name: string]: unknown
+				}
 				content: {
 					'application/json': components['schemas']['GeocoderProblem']
 				}
 			}
 		}
 	}
-	/** @deprecated */
 	solutionState: {
 		parameters: {
+			query?: never
+			header?: never
 			path: {
 				id: number
 			}
+			cookie?: never
 		}
+		requestBody?: never
 		responses: {
 			/** @description OK */
 			200: {
+				headers: {
+					[name: string]: unknown
+				}
 				content: {
 					'application/json': components['schemas']['GeocoderSolutionRequest']
 				}
 			}
 		}
 	}
-	/** @deprecated */
 	solverNames: {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
+		requestBody?: never
 		responses: {
 			/** @description OK */
 			200: {
+				headers: {
+					[name: string]: unknown
+				}
 				content: {
 					'application/json': string[]
 				}
@@ -372,13 +581,20 @@ export interface operations {
 	}
 	solutions: {
 		parameters: {
+			query?: never
+			header?: never
 			path: {
 				problemId: number
 			}
+			cookie?: never
 		}
+		requestBody?: never
 		responses: {
 			/** @description OK */
 			200: {
+				headers: {
+					[name: string]: unknown
+				}
 				content: {
 					'application/json': components['schemas']['Coordinate']
 				}
@@ -387,14 +603,21 @@ export interface operations {
 	}
 	requests: {
 		parameters: {
+			query?: never
+			header?: never
 			path: {
 				problemId: number
 				solverName: string
 			}
+			cookie?: never
 		}
+		requestBody?: never
 		responses: {
 			/** @description OK */
 			200: {
+				headers: {
+					[name: string]: unknown
+				}
 				content: {
 					'application/json': components['schemas']['GeocoderRequest'][]
 				}
@@ -403,13 +626,20 @@ export interface operations {
 	}
 	comparison: {
 		parameters: {
+			query?: never
+			header?: never
 			path: {
 				problemId: number
 			}
+			cookie?: never
 		}
+		requestBody?: never
 		responses: {
 			/** @description OK */
 			200: {
+				headers: {
+					[name: string]: unknown
+				}
 				content: {
 					'application/json': components['schemas']['SolverSolution'][]
 				}
@@ -433,13 +663,20 @@ export interface operations {
 	}
 	show: {
 		parameters: {
+			query?: never
+			header?: never
 			path: {
 				id: number
 			}
+			cookie?: never
 		}
+		requestBody?: never
 		responses: {
 			/** @description OK */
 			200: {
+				headers: {
+					[name: string]: unknown
+				}
 				content: {
 					'application/json': components['schemas']['GeocoderProblem']
 				}
@@ -448,14 +685,21 @@ export interface operations {
 	}
 	remove: {
 		parameters: {
+			query?: never
+			header?: never
 			path: {
 				id: number
 			}
+			cookie?: never
 		}
+		requestBody?: never
 		responses: {
 			/** @description OK */
 			200: {
-				content: never
+				headers: {
+					[name: string]: unknown
+				}
+				content?: never
 			}
 		}
 	}
