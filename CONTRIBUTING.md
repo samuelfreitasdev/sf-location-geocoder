@@ -1,0 +1,51 @@
+# Contributing
+
+Thanks for your interest in improving the geocoder. Bug reports, ideas, docs and code are all welcome.
+
+## Ground rules
+
+- Be kind: this project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+- Open an issue before a large change, so the approach can be discussed first.
+- Security problems go through [SECURITY.md](SECURITY.md), never a public issue.
+
+## Setting up
+
+Requirements: JDK 21 (the repo uses [mise](https://mise.jdx.dev), see `mise.toml`) and Docker.
+
+```shell
+docker compose up -d db          # local PostgreSQL
+./gradlew build                  # compile, test, coverage floor, web client
+./gradlew :geocoder-app:bootRun  # API + SPA on http://localhost:8080 (profile dev)
+```
+
+More detail lives in [docs/](docs/): architecture, API, evaluation and development.
+
+## Making a change
+
+1. Fork the repository and create a branch from `main` (`feature/...`, `fix/...`, `docs/...`).
+2. Keep the change focused. Follow the hexagonal rule: `geocoder-core` never imports Spring, Camel, jOOQ,
+   Hazelcast or Jackson.
+3. Add or update tests. JaCoCo floors are enforced per module and only go up.
+4. Run `./gradlew spotlessApply` and then `./gradlew build`. For the web client also run `npm run lint` and
+   `npm test` inside `geocoder-webcli`.
+5. Changed the REST API on purpose? Update the contract with
+   `UPDATE_API_CONTRACT=true ./gradlew :geocoder-app:test --tests '*ApiContractTest'` and `npm run generate-ts-api`.
+6. Changed the schema? Add a new Flyway migration for both `postgres` and `h2`; never edit an applied one.
+7. Open a pull request using the template. CI must be green.
+
+## Adding a solver
+
+Follow [geocoder-solvers/README.md](geocoder-solvers/README.md#como-adicionar-um-solver). Include unit tests and the
+`META-INF/services` registration.
+
+## Commit messages
+
+Short imperative subject (about 70 characters), a body that explains why when it is not obvious.
+Example: `Add a KDE solver`.
+
+## Style
+
+Kotlin is formatted by ktlint through Spotless (tabs, see `.editorconfig`). Use explicit imports, log through
+`kotlin-logging`, and keep I/O non-blocking.
+
+By contributing you agree that your work is released under the [MIT License](LICENSE).
