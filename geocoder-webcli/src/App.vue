@@ -32,6 +32,7 @@ function toggleTheme() {
 			</div>
 			<nav class="flex items-center gap-1">
 				<router-link to="/" class="btn btn-ghost btn-sm">{{ t('nav.problems') }}</router-link>
+				<router-link to="/evaluation" class="btn btn-ghost btn-sm">{{ t('nav.evaluation') }}</router-link>
 				<router-link to="/problem/new" class="btn btn-primary btn-sm hidden sm:inline-flex">
 					{{ t('nav.new') }}
 				</router-link>
