@@ -1,10 +1,13 @@
+import daisyui from 'daisyui'
+import themes from 'daisyui/src/theming/themes'
+
 /** @type {import('tailwindcss').Config} */
 export default {
 	content: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
 	theme: {
 		extend: {},
 	},
-	plugins: [require('daisyui')],
+	plugins: [daisyui],
 
 	// daisyUI config (optional)
 	daisyui: {
@@ -12,7 +15,7 @@ export default {
 		themes: [
 			{
 				light: {
-					...require('daisyui/src/theming/themes')['light'],
+					...themes['light'],
 					primary: '#4f46e5',
 					'primary-content': '#ffffff',
 					secondary: '#0ea5e9',
@@ -24,7 +27,7 @@ export default {
 					'--rounded-btn': '0.6rem',
 				},
 				dark: {
-					...require('daisyui/src/theming/themes')['dark'],
+					...themes['dark'],
 					primary: '#818cf8',
 					'primary-content': '#0b1020',
 					secondary: '#38bdf8',
