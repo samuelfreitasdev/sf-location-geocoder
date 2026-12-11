@@ -6,6 +6,18 @@ open class Coordinate(
 	val lat: Double,
 	val lng: Double,
 ) {
+	// Value equality on the position only: subclasses (e.g. SuggestedCoordinate) compare equal to a plain
+	// Coordinate at the same position, so `== Coordinate.EMPTY` and distinct-until-changed work on location.
+	override fun equals(other: Any?): Boolean {
+		if (this === other) return true
+		if (other !is Coordinate) return false
+		return lat.compareTo(other.lat) == 0 && lng.compareTo(other.lng) == 0
+	}
+
+	override fun hashCode(): Int = 31 * lat.hashCode() + lng.hashCode()
+
+	override fun toString(): String = "Coordinate(lat=$lat, lng=$lng)"
+
 	companion object {
 		val EMPTY = Coordinate(0.0, 0.0)
 	}
