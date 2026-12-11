@@ -8,6 +8,8 @@ project.layout.buildDirectory.set(file("dist"))
 
 node {
     download.set(true)
+    // Vite 8 needs Node 20.19+ or 22.12+; jsdom 31 (vitest) needs 22.15+
+    version.set("22.21.1")
 }
 
 tasks {

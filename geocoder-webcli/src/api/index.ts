@@ -8,6 +8,9 @@ type GeocoderSummary = components['schemas']['GeocoderSummary']
 type Coordinate = components['schemas']['Coordinate']
 type SolverSolution = components['schemas']['SolverSolution']
 type SolverMetrics = components['schemas']['SolverMetrics']
+type EvaluationReport = components['schemas']['EvaluationReport']
+type SolverScore = components['schemas']['SolverScore']
+type SolverRecommendation = components['schemas']['SolverRecommendation']
 
 type EditableProblem = {
 	id: number
@@ -37,5 +40,8 @@ export type {
 	Coordinate,
 	SolverSolution,
 	SolverMetrics,
+	EvaluationReport,
+	SolverScore,
+	SolverRecommendation,
 	Page,
 }
