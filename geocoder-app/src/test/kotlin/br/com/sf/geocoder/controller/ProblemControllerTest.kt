@@ -17,7 +17,10 @@ import java.util.Collections.singletonList
 
 // @Testcontainers
 @ExtendWith(SpringExtension::class)
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+	webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+	properties = ["geocoder.sample-data.enabled=false"],
+)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ProblemControllerTest {
 	companion object {

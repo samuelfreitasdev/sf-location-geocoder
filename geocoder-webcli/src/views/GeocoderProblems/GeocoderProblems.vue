@@ -5,6 +5,7 @@ import { type GeocoderSummary, Page } from '../../api'
 import { useFetch } from '@vueuse/core'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { t } from '../../i18n'
 import { AlertMessage, DeleteDialog, InputSearch, PaginatedTable } from '../../components'
 
 const route = useRoute()
@@ -30,96 +31,142 @@ const showDeleteModal = (instance: GeocoderSummary) => {
 	selectedProblem.value = instance
 	openRemove.value = true
 }
+
+function statusOf(row: GeocoderSummary) {
+	if (row.numEnqueuedRequests > 0) return { label: t('problems.status.enqueued'), cls: 'badge-warning' }
+	if (row.numRunningRequests > 0) return { label: t('problems.status.running'), cls: 'badge-success' }
+	return { label: t('problems.status.idle'), cls: 'badge-ghost' }
+}
 </script>
 
 <template>
-	<geocoder-page-layout v-slot="{ tableFooterHeight }" :is-fetching="isFetching" :error="error">
-		<main>
-			<div class="mx-2 my-2 space-x-2">
-				<alert-message
-					v-if="removeError"
-					:message="`Could not remove GeocoderProblem: ${selectedProblem?.name}`"
-					variant="error"
-				/>
+	<geocoder-page-layout :is-fetching="!page && isFetching" :error="error && !page ? error : null">
+		<alert-message
+			v-if="removeError"
+			:message="t('problems.deleteError', { name: selectedProblem?.name ?? '' })"
+			variant="error"
+			@close="removeError = false"
+		/>
 
-				<delete-dialog
-					v-model:url="removeUrl"
-					v-model:open="openRemove"
-					:message="`Are you sure you want to delete ${selectedProblem?.name} (id: ${selectedProblem?.id})?`"
-					@success-remove="fetchProblems"
-					@fail-remove="removeError = true"
-				/>
+		<delete-dialog
+			v-model:url="removeUrl"
+			v-model:open="openRemove"
+			:message="t('problems.deleteMessage', { name: selectedProblem?.name ?? '', id: selectedProblem?.id ?? 0 })"
+			@success-remove="fetchProblems"
+			@fail-remove="removeError = true"
+		/>
 
-				<h1 class="text-2xl">Problems</h1>
-				<div class="flex w-full justify-between pr-2">
-					<input-search :query="`${route.query.q || ''}`" />
-					<router-link to="/problem/new" class="btn btn-circle">
-						<v-icon name="md-add" />
-					</router-link>
-				</div>
-
-				<paginated-table :page="page" :style="`height: calc(100vh - ${tableFooterHeight})`">
-					<template #head>
-						<th>Id</th>
-						<th>Name</th>
-						<th>Num Locations</th>
-						<th>Num Solver Requests</th>
-						<th>Solver Request Status</th>
-						<th>Actions</th>
-					</template>
-					<template #show="{ row }">
-						<td>{{ row.id }}</td>
-						<td>{{ row.name }}</td>
-						<td>{{ row.nlocations }}</td>
-						<td>{{ row.numSolverRequests }}</td>
-						<td class="space-x-2">
-							<div
-								v-if="row.numEnqueuedRequests > 0"
-								class="badge badge-warning tooltip"
-								data-tip="Enqueued"
-							>
-								E
-							</div>
-							<div
-								v-else-if="row.numRunningRequests > 0"
-								class="badge badge-success tooltip"
-								data-tip="Running"
-							>
-								R
-							</div>
-							<div v-else class="badge badge-info tooltip" data-tip="Not Solving">N</div>
-						</td>
-						<td class="space-x-2">
-							<div class="tooltip" data-tip="Solve it">
-								<router-link :to="`/solve/${row.id}`" class="btn btn-sm btn-circle">
-									<v-icon name="md-playarrow" />
-								</router-link>
-							</div>
-							<div v-if="row.numSolverRequests === 0" class="tooltip" data-tip="Edit">
-								<router-link :to="`/problem/${row.id}/edit`" class="btn btn-sm btn-circle">
-									<v-icon name="md-edit-twotone" />
-								</router-link>
-							</div>
-							<div v-else class="tooltip" data-tip="Copy">
-								<router-link :to="`/problem/${row.id}/copy`" class="btn btn-sm btn-circle">
-									<v-icon name="md-contentcopy" />
-								</router-link>
-							</div>
-							<div class="tooltip" data-tip="Delete">
-								<button
-									:disabled="row.numSolverRequests > 0"
-									class="btn btn-sm btn-circle"
-									@click="showDeleteModal(row)"
-								>
-									<v-icon name="md-deleteoutline" />
-								</button>
-							</div>
-						</td>
-					</template>
-				</paginated-table>
+		<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+			<div>
+				<h1 class="text-2xl font-semibold tracking-tight">{{ t('problems.title') }}</h1>
+				<p class="text-sm opacity-70">
+					{{ t('problems.subtitle', { n: page?.totalElements ?? 0 }) }}
+				</p>
 			</div>
-		</main>
+			<router-link to="/problem/new" class="btn btn-primary btn-sm sm:hidden">{{
+				t('nav.newShort')
+			}}</router-link>
+		</div>
+
+		<div class="mb-4">
+			<input-search :query="`${route.query.q || ''}`" />
+		</div>
+
+		<paginated-table :page="page" :loading="isFetching">
+			<template #head>
+				<th class="w-16">{{ t('problems.id') }}</th>
+				<th>{{ t('problems.name') }}</th>
+				<th class="text-right">{{ t('problems.points') }}</th>
+				<th class="text-right">{{ t('problems.runs') }}</th>
+				<th>{{ t('problems.status') }}</th>
+				<th class="text-right">{{ t('problems.actions') }}</th>
+			</template>
+
+			<template #show="{ row }">
+				<td class="opacity-60">{{ row.id }}</td>
+				<td class="max-w-md font-medium">
+					<router-link :to="`/solve/${row.id}`" class="link link-hover">{{
+						row.name || t('common.noName')
+					}}</router-link>
+				</td>
+				<td class="text-right tabular-nums">{{ row.nlocations }}</td>
+				<td class="text-right tabular-nums">{{ row.numSolverRequests }}</td>
+				<td>
+					<span class="badge badge-sm" :class="statusOf(row).cls">{{ statusOf(row).label }}</span>
+				</td>
+				<td>
+					<div class="flex justify-end gap-1">
+						<router-link :to="`/solve/${row.id}`" class="btn btn-primary btn-sm">{{
+							t('problems.solve')
+						}}</router-link>
+						<router-link
+							v-if="row.numSolverRequests === 0"
+							:to="`/problem/${row.id}/edit`"
+							class="btn btn-ghost btn-sm btn-circle"
+							:aria-label="t('common.edit')"
+						>
+							<v-icon name="md-edit-twotone" />
+						</router-link>
+						<router-link
+							v-else
+							:to="`/problem/${row.id}/copy`"
+							class="btn btn-ghost btn-sm btn-circle"
+							:aria-label="t('common.copy')"
+						>
+							<v-icon name="md-contentcopy" />
+						</router-link>
+						<button
+							:disabled="row.numSolverRequests > 0"
+							class="btn btn-ghost btn-sm btn-circle"
+							:aria-label="t('common.delete')"
+							@click="showDeleteModal(row)"
+						>
+							<v-icon name="md-deleteoutline" />
+						</button>
+					</div>
+				</td>
+			</template>
+
+			<template #card="{ row }">
+				<div class="flex items-start justify-between gap-3">
+					<router-link :to="`/solve/${row.id}`" class="font-medium leading-snug">{{
+						row.name || t('common.noName')
+					}}</router-link>
+					<span class="badge badge-sm shrink-0" :class="statusOf(row).cls">{{ statusOf(row).label }}</span>
+				</div>
+				<p class="mt-1 text-xs opacity-60">
+					{{ t('problems.cardMeta', { id: row.id, points: row.nlocations, runs: row.numSolverRequests }) }}
+				</p>
+				<div class="mt-3 flex items-center gap-2">
+					<router-link :to="`/solve/${row.id}`" class="btn btn-primary btn-sm grow">{{
+						t('problems.solve')
+					}}</router-link>
+					<router-link
+						v-if="row.numSolverRequests === 0"
+						:to="`/problem/${row.id}/edit`"
+						class="btn btn-sm btn-circle"
+						:aria-label="t('common.edit')"
+					>
+						<v-icon name="md-edit-twotone" />
+					</router-link>
+					<router-link
+						v-else
+						:to="`/problem/${row.id}/copy`"
+						class="btn btn-sm btn-circle"
+						:aria-label="t('common.copy')"
+					>
+						<v-icon name="md-contentcopy" />
+					</router-link>
+					<button
+						:disabled="row.numSolverRequests > 0"
+						class="btn btn-sm btn-circle"
+						:aria-label="t('common.delete')"
+						@click="showDeleteModal(row)"
+					>
+						<v-icon name="md-deleteoutline" />
+					</button>
+				</div>
+			</template>
+		</paginated-table>
 	</geocoder-page-layout>
 </template>
-
-<style scoped></style>

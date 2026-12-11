@@ -24,6 +24,7 @@ import { OiGear } from 'oh-vue-icons/icons/oi'
 import './app.css'
 import App from './App.vue'
 import router from './router'
+import { i18nPlugin } from './i18n'
 
 const VueApexCharts = defineAsyncComponent(() => import('vue3-apexcharts'))
 
@@ -51,4 +52,9 @@ addIcons(
 	MdRemovecircle
 )
 
-createApp(App).use(router).component('apexchart', VueApexCharts).component('v-icon', OhVueIcon).mount('#app')
+createApp(App)
+	.use(router)
+	.use(i18nPlugin)
+	.component('apexchart', VueApexCharts)
+	.component('v-icon', OhVueIcon)
+	.mount('#app')

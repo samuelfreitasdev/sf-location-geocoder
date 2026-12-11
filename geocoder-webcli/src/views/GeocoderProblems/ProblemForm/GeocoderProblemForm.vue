@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { AlertMessage } from '../../../components'
-import { computed, type StyleValue, toRefs } from 'vue'
+import { AddressSearch, AlertMessage } from '../../../components'
+import { t } from '../../../i18n'
+import { computed, ref, toRefs } from 'vue'
 import { sortBy } from 'lodash'
 import type { Coordinate, EditableProblem } from '../../../api'
 import { useFetch, useVModels } from '@vueuse/core'
@@ -9,7 +10,7 @@ import GeocoderPointsMap from './GeocoderPointsMap.vue'
 const props = defineProps<{
 	persistUrl: string
 	problem: EditableProblem
-	style?: StyleValue
+	title: string
 }>()
 
 const emit = defineEmits<{
@@ -29,6 +30,8 @@ const {
 	statusCode: updateCode,
 } = creationMethod.value ? fetcher.post(problem) : fetcher.put(problem)
 const successPersist = computed(() => (updateCode.value || 0) >= 200 && (updateCode.value || 0) < 300)
+
+const pointsMap = ref<InstanceType<typeof GeocoderPointsMap> | null>(null)
 
 function errorClose() {
 	persistError.value = null
@@ -74,84 +77,102 @@ function pointKey(point: Coordinate) {
 </script>
 
 <template>
-	<div class="flex my-2 mx-2 space-x-2 h-full">
-		<div class="flex-initial flex-col w-7/12 p-3">
-			<alert-message
-				v-if="persistError"
-				message="Could not save/update VrpProblem"
-				variant="error"
-				@close="errorClose"
-			/>
-			<alert-message
-				v-if="successPersist"
-				message="Succcessfully save/update Location"
-				variant="success"
-				@close="successClose"
-			/>
+	<div>
+		<alert-message v-if="persistError" :message="t('editor.saveError')" variant="error" @close="errorClose" />
+		<alert-message v-if="successPersist" :message="t('editor.saved')" variant="success" @close="successClose" />
 
-			<div class="">
-				<label for="name" class="block font-bold mb-2"> Name </label>
-				<div>
-					<input v-model="problem.name" name="name" class="input input-bordered w-full input-xs" />
+		<div class="mb-4 flex items-center justify-between gap-3">
+			<h1 class="text-2xl font-semibold tracking-tight">{{ title }}</h1>
+			<div class="flex gap-2">
+				<router-link to="/" class="btn btn-ghost btn-sm">{{ t('common.cancel') }}</router-link>
+				<button class="btn btn-primary btn-sm" :disabled="isUpdating" @click="() => persist()">
+					{{ t('common.save') }}<span v-if="isUpdating" class="loading loading-bars loading-xs"></span>
+				</button>
+			</div>
+		</div>
+
+		<div class="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+			<!-- on small screens the map comes first: it is the easiest way to add points -->
+			<div class="card-surface relative order-1 overflow-hidden lg:order-2">
+				<div class="absolute inset-x-3 top-3 z-[1000] pl-10">
+					<address-search
+						can-add
+						@goto="(r) => pointsMap?.flyTo(r)"
+						@add="
+							(r) => {
+								addPoint({ lat: r.lat, lng: r.lng })
+								pointsMap?.flyTo(r)
+							}
+						"
+					/>
+				</div>
+				<div class="h-[55vh] min-h-[320px] lg:h-[calc(100vh-11rem)]">
+					<geocoder-points-map
+						ref="pointsMap"
+						:points="problem.points"
+						@add-point="addPoint"
+						@remove-point="removePoint"
+						@move-point="movePoint"
+					/>
 				</div>
 			</div>
 
-			<div class="mt-3 mb-3">
-				<button class="btn" @click="addEmptyPoint">
-					<v-icon name="md-addcircle" class="ui-menu-icon" />
-					Add Point
-				</button>
-			</div>
+			<div class="card-surface order-2 space-y-4 p-4 lg:order-1">
+				<label class="form-control w-full">
+					<span class="label-text mb-1 font-medium">{{ t('editor.name') }}</span>
+					<input v-model="problem.name" name="name" class="input input-bordered w-full" />
+				</label>
 
-			<div class="overflow-auto" style="max-height: 600px">
-				<table class="table table-sm table-zebra w-full">
-					<thead>
-						<tr>
-							<th>Latitude</th>
-							<th>Longitude</th>
-							<th></th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr v-for="point in sortBy(problem.points, (it) => it.lat)" :key="pointKey(point)">
-							<td>
-								<input v-model.number="point.lat" class="input input-bordered input-xs" />
-							</td>
-							<td>
-								<input v-model.number="point.lng" class="input input-bordered input-xs" />
-							</td>
-							<td>
-								<div class="tooltip" data-tip="Remove">
+				<div class="flex items-center justify-between">
+					<span class="font-medium">{{ t('editor.points', { n: problem.points.length }) }}</span>
+					<button class="btn btn-sm" @click="addEmptyPoint">
+						<v-icon name="md-addcircle" /> {{ t('editor.add') }}
+					</button>
+				</div>
+				<p class="-mt-2 text-xs opacity-60">{{ t('editor.hint') }}</p>
+
+				<div class="max-h-[50vh] overflow-auto rounded-lg border border-base-300 lg:max-h-[calc(100vh-24rem)]">
+					<table class="table table-sm table-pin-rows">
+						<thead>
+							<tr>
+								<th>{{ t('editor.latitude') }}</th>
+								<th>{{ t('editor.longitude') }}</th>
+								<th class="w-10"></th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr v-for="point in sortBy(problem.points, (it) => it.lat)" :key="pointKey(point)">
+								<td>
+									<input
+										v-model.number="point.lat"
+										class="input input-bordered input-sm w-full min-w-24"
+									/>
+								</td>
+								<td>
+									<input
+										v-model.number="point.lng"
+										class="input input-bordered input-sm w-full min-w-24"
+									/>
+								</td>
+								<td>
 									<button
-										class="primary btn btn-sm btn-circle bg-transparent/15"
+										class="btn btn-ghost btn-sm btn-circle"
+										:aria-label="t('editor.removePoint')"
 										@click="removePoint(point)"
 									>
 										<v-icon name="md-deleteoutline" />
 									</button>
-								</div>
-							</td>
-						</tr>
-					</tbody>
-				</table>
+								</td>
+							</tr>
+							<tr v-if="problem.points.length === 0">
+								<td colspan="3" class="py-6 text-center text-sm opacity-60">
+									{{ t('editor.noPoints') }}
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
 			</div>
-
-			<div class="flex flex-row-reverse pt-4">
-				<form class="space-x-2">
-					<router-link to="/" class="btn">Cancel</router-link>
-					<button class="btn btn-success" :disabled="isUpdating" @click="() => persist()">
-						Save<span v-if="isUpdating" class="loading loading-bars loading-xs"></span>
-					</button>
-				</form>
-			</div>
-		</div>
-
-		<div class="flex-auto">
-			<geocoder-points-map
-				:points="problem.points"
-				@add-point="addPoint"
-				@remove-point="removePoint"
-				@move-point="movePoint"
-			/>
 		</div>
 	</div>
 </template>

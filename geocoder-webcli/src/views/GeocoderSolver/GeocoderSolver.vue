@@ -8,6 +8,7 @@ import { type AfterFetchContext, useFetch, useWebSocket, watchOnce } from '@vueu
 import SolverMap from '../../views/GeocoderSolver/SolverMap.vue'
 import SolverComparison from './SolverComparison.vue'
 import { useSolverComparison } from './useSolverComparison'
+import { AddressSearch } from '../../components'
 
 const route = useRoute()
 
@@ -130,7 +131,7 @@ function afterSolutionFetch(ctx: AfterFetchContext) {
 </script>
 
 <template>
-	<geocoder-page-layout v-slot="{ mapFooterHeight }" :is-fetching="isFetching" :error="null">
+	<geocoder-page-layout :is-fetching="isFetching && !problem" :error="null">
 		<geocoder-solver-panel-layout>
 			<template #menu>
 				<solver-panel
@@ -140,19 +141,24 @@ function afterSolutionFetch(ctx: AfterFetchContext) {
 					:solvers="solvers || []"
 					:solver-status="solverStatus"
 					:ws-status="status"
-					:style="`height: calc(100vh - ${mapFooterHeight})`"
 					@on-solve="solveAction"
 					@on-terminate="terminateAction"
 					@on-clear="cleanAction"
 				/>
 			</template>
 			<template #main>
-				<div class="space-y-4 min-w-0 pb-24">
-					<!-- pb: clears the fixed footer -->
-					<div ref="mapBox" :style="`height: calc(100vh - ${mapFooterHeight})`" style="min-height: 600px">
+				<!-- desktop: map and comparison share the viewport, so the comparison is always in sight -->
+				<div class="flex flex-col gap-3 lg:h-[calc(100vh-6.5rem)]">
+					<div
+						ref="mapBox"
+						class="card-surface relative h-[55vh] min-h-[300px] shrink-0 overflow-hidden lg:h-auto lg:min-h-[220px] lg:flex-1"
+					>
+						<div class="absolute inset-x-3 top-3 z-[1000] pl-10 sm:max-w-md">
+							<address-search @goto="(r) => solverMap?.flyTo(r)" />
+						</div>
 						<solver-map
-							ref="solverMap"
 							v-if="(problem?.points || []).length > 0"
+							ref="solverMap"
 							:solution="solution?.solution as GeocoderSolution"
 							:problem="problem"
 							:rows="rows"

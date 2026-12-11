@@ -32,3 +32,21 @@ export function centroid(coordinates: Coordinate[]): Coordinate | null {
 		lng: coordinates.reduce((sum, c) => sum + c.lng, 0) / n,
 	}
 }
+
+/** Convex hull (Andrew's monotone chain), so the outline of unordered points does not zigzag across the map. */
+export function convexHull(points: Coordinate[]): Coordinate[] {
+	const sorted = [...points].sort((a, b) => a.lng - b.lng || a.lat - b.lat)
+	if (sorted.length < 3) return sorted
+	const cross = (o: Coordinate, a: Coordinate, b: Coordinate) =>
+		(a.lng - o.lng) * (b.lat - o.lat) - (a.lat - o.lat) * (b.lng - o.lng)
+	const build = (input: Coordinate[]) => {
+		const hull: Coordinate[] = []
+		for (const p of input) {
+			while (hull.length >= 2 && cross(hull[hull.length - 2], hull[hull.length - 1], p) <= 0) hull.pop()
+			hull.push(p)
+		}
+		hull.pop()
+		return hull
+	}
+	return [...build(sorted), ...build([...sorted].reverse())]
+}
