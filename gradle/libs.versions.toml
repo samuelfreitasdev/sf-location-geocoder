@@ -5,6 +5,8 @@ kotlin-logging = "6.0.1"
 junit = "5.10.0"
 spring-boot = "3.3.3"
 spring-dependency = "1.1.6"
+# newer than the one managed by Spring Boot 3.3: the old docker-java client (API 1.32) is rejected by Docker Engine 29+
+testcontainers = "1.21.4"
 spotless = "6.25.0"
 springdoc = "2.3.0"
 

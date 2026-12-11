@@ -9,6 +9,9 @@ plugins {
 	alias(libs.plugins.jib)
 }
 
+// overrides the Testcontainers version managed by the Spring Boot BOM (see libs.versions.toml)
+extra["testcontainers.version"] = libs.versions.testcontainers.get()
+
 dependencies {
 
 	implementation(project(":geocoder-core"))
