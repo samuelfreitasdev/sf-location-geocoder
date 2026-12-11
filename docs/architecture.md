@@ -1,0 +1,77 @@
+# Arquitetura
+
+O serviço segue a [arquitetura hexagonal](https://jmgarridopaz.github.io/content/articles.html): o domínio não conhece
+frameworks e conversa com o mundo por *ports* implementados em adaptadores.
+
+```
+            ┌────────────────────── geocoder-app (Spring Boot) ──────────────────────┐
+ HTTP/WS ──▶│ controllers · AppSocketHandler · rotas Camel · scheduler · @Configuration│
+            └───────────────┬───────────────────────────────┬────────────────────────┘
+                            │ usa                           │ implementa ports
+                   ┌────────▼────────┐               ┌──────▼───────────────┐
+                   │  geocoder-core  │◀──ports───────│  geocoder-repository │ (jOOQ/R2DBC)
+                   │ domínio + SPI   │               └──────────────────────┘
+                   └────────▲────────┘
+                            │ SPI `Solver` (ServiceLoader)
+                   ┌────────┴──────────────────┐
+                   │ geocoder-solvers:*-solver │
+                   └───────────────────────────┘
+```
+
+## Módulos
+
+| Módulo | Papel |
+|---|---|
+| `geocoder-core` | Domínio puro (Kotlin + coroutines): modelos, ports, `SolverService`, `SolverManager`, SPI `Solver`, avaliação e recomendação. **Nunca** importa Spring, Camel, jOOQ, Hazelcast ou Jackson. |
+| `geocoder-repository` | Adaptadores de persistência (jOOQ sobre PostgreSQL) que implementam os ports. Migrations Flyway. |
+| `geocoder-solvers/*` | Um módulo por algoritmo; ver [os solvers](../geocoder-solvers/README.md). |
+| `geocoder-app` | Spring Boot 4 (WebFlux): controllers REST, WebSocket, rotas Camel, Hazelcast, scheduler, seeder de exemplos. |
+| `geocoder-webcli` | SPA Vue 3 (Vite, Tailwind, daisyUI, Leaflet). O build é copiado para o `public/` do app. |
+
+## geocoder-core
+
+- `domain/model/Domain.kt`: `Coordinate`, `SuggestedCoordinate`, `GeocoderProblem`, `GeocoderSolution`,
+  `SolverMetrics`, `SolverSolution`, `SolverStatus` (`ENQUEUED`, `RUNNING`, `TERMINATED`, `NOT_SOLVED`).
+- `domain/ports/*`: persistência (`GeocoderProblemPort`, `GeocoderRequestPort`, `GeocoderSolutionPort`) e eventos
+  (`SolverEventsPort`, `BroadcastPort`).
+- `solver/SolverService`: casos de uso (enfileirar, terminar, limpar, consultar). `solver/SolverManager`: executa o
+  solver em coroutine, emite `SolutionRequestCommand` e trata cancelamento.
+- `solver/spi/Solver`: classe abstrata; filtra soluções vazias e repetidas.
+- `evaluation/*`: `ProblemClassifier` (formato dos pontos), `SolverEvaluator` (erro contra a verdade) e
+  `SolverRecommender`. Ver [avaliação](evaluation.md).
+
+## Fluxo de um *solve*
+
+```
+POST /api/solver/{id}/solve/{solver}
+   └▶ SolverService.enqueueSolverRequest ─ persiste (ENQUEUED)
+        └▶ SolverEventsPort ─ RequestSolverCommand na fila Hazelcast (Camel)
+             └▶ AsyncPipeSolver ─ SolverManager.solve ─ Solver.solve (coroutine)
+                  └▶ SolutionRequestCommand (RUNNING … TERMINATED)
+                       └▶ AsyncPipeRest.update ─ persiste ─ broadcast
+                            └▶ WebSocket /ws/solution-state/{problemId}
+```
+
+- **Cancelamento:** `/terminate` e `/clean` publicam `CancelSolverCommand` num tópico Hazelcast; o `SolverManager`
+  mantém uma lista (`blackListedKeys`) para cancelar requests ainda `ENQUEUED`.
+- **Recuperação:** um scheduler (ShedLock sobre Hazelcast) recicla requests abandonados a cada 5 minutos.
+- **Cluster:** as filas e tópicos são Hazelcast; várias instâncias do app compartilham a carga.
+
+## Persistência
+
+Tabelas: `geocoder_problem` (pontos em JSON), `geocoder_solver_request`, `geocoder_solution_request`,
+`geocoder_solution`. Migrations em `geocoder-repository/src/main/resources/db/specific/{postgres,h2}/`
+(`V<N>__descricao.sql`, nunca editar uma já aplicada). As classes jOOQ são geradas no build (`generateJooq`, exige
+Postgres com a migration aplicada).
+
+## Frontend
+
+Vue 3 + vue-router; mapas com Leaflet; componentes daisyUI; gráficos ApexCharts; i18n próprio (pt/en, guardado no
+`localStorage`). Páginas: lista de problemas, editor, página do solver (mapa, resultado, comparação) e avaliação.
+Chamadas com `useFetch` (VueUse) e tipos de `src/api/generated/api.d.ts`, gerado do OpenAPI. A busca de endereços usa o
+Nominatim do OpenStreetMap, sem país fixo.
+
+## Dados de exemplo
+
+`SampleDataSeeder` cria, no perfil `dev`, 15 problemas sintéticos (verdade conhecida no nome) e problemas reais
+anonimizados a partir de `sample/locations/locations.csv`. É idempotente por nome. Em produção fica desligado.
