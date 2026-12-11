@@ -8,7 +8,7 @@
 		"build": "run-p type-check \"build-only {@}\" --",
 		"preview": "vite preview",
 		"build-only": "vite build",
-		"generate-ts-api": "openapi-typescript http://localhost:8080/v3/api-docs.yaml --output src/api/generated/api.d.ts",
+		"generate-ts-api": "openapi-typescript ${API_DOCS_URL:-http://localhost:8080/v3/api-docs} --output src/api/generated/api.d.ts && prettier --write src/api/generated/api.d.ts",
 		"type-check": "vue-tsc",
 		"test": "vitest run",
 		"type-check-force": "vue-tsc --build --force",
