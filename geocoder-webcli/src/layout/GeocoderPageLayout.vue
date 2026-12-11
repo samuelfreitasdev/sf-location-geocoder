@@ -1,22 +1,18 @@
 <script setup lang="ts">
 import { AlertMessage } from '../components'
 
-const props = defineProps<{
+defineProps<{
 	isFetching: boolean | null
 	error: unknown | null
 }>()
 </script>
 
 <template>
-	<main v-if="props.isFetching" class="flex items-center justify-center h-full">
-		<div class="mt-32">
-			<button class="btn btn-ghost loading">Loading</button>
+	<main class="mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-6 sm:py-6">
+		<div v-if="isFetching" class="grid place-items-center py-24">
+			<span class="loading loading-ring loading-lg text-primary"></span>
 		</div>
+		<alert-message v-else-if="error" message="Falha ao carregar os dados" variant="error" />
+		<slot v-else></slot>
 	</main>
-
-	<main v-else-if="props.error" class="flex items-center justify-center h-full">
-		<alert-message message="Error! Failed to load data" variant="error" />
-	</main>
-
-	<slot v-else :table-footer-height="'270px'" :map-footer-height="'155px'" :tab-footer-height="'330px'"></slot>
 </template>

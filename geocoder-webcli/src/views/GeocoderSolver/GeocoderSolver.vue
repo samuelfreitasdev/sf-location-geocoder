@@ -130,7 +130,7 @@ function afterSolutionFetch(ctx: AfterFetchContext) {
 </script>
 
 <template>
-	<geocoder-page-layout v-slot="{ mapFooterHeight }" :is-fetching="isFetching" :error="null">
+	<geocoder-page-layout :is-fetching="isFetching && !problem" :error="null">
 		<geocoder-solver-panel-layout>
 			<template #menu>
 				<solver-panel
@@ -140,19 +140,20 @@ function afterSolutionFetch(ctx: AfterFetchContext) {
 					:solvers="solvers || []"
 					:solver-status="solverStatus"
 					:ws-status="status"
-					:style="`height: calc(100vh - ${mapFooterHeight})`"
 					@on-solve="solveAction"
 					@on-terminate="terminateAction"
 					@on-clear="cleanAction"
 				/>
 			</template>
 			<template #main>
-				<div class="space-y-4 min-w-0 pb-24">
-					<!-- pb: clears the fixed footer -->
-					<div ref="mapBox" :style="`height: calc(100vh - ${mapFooterHeight})`" style="min-height: 600px">
+				<div class="space-y-4">
+					<div
+						ref="mapBox"
+						class="card-surface h-[60vh] min-h-[360px] overflow-hidden lg:h-[calc(100vh-9rem)]"
+					>
 						<solver-map
-							ref="solverMap"
 							v-if="(problem?.points || []).length > 0"
+							ref="solverMap"
 							:solution="solution?.solution as GeocoderSolution"
 							:problem="problem"
 							:rows="rows"

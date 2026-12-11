@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, type StyleValue, toRefs } from 'vue'
+import { computed, ref, toRefs } from 'vue'
 import { type GeocoderProblem, type GeocoderSolution } from '../../api'
 import { until } from '@vueuse/core'
 import { formatCoordinate, formatDuration, formatMeters, formatPercent } from '../../utils/format'
@@ -11,7 +11,6 @@ const props = defineProps<{
 	wsStatus: string | null
 	selectedSolver: string
 	solvers: string[]
-	style?: StyleValue
 }>()
 
 const emit = defineEmits<{
@@ -21,7 +20,7 @@ const emit = defineEmits<{
 	(e: 'update:selectedSolver', val: string): void
 }>()
 
-const { problem, solverStatus, wsStatus, selectedSolver, solvers, style } = toRefs(props)
+const { problem, solverStatus, wsStatus, selectedSolver, solvers } = toRefs(props)
 
 const editorSelectedSolver = computed({
 	get: () => selectedSolver.value,
@@ -57,134 +56,99 @@ async function wrapperClear() {
 </script>
 
 <template>
-	<div class="form-control flex flex-col overflow-y-auto space-y-2" :style="style">
-		<div class="flex space-x-2">
-			<div class="basis-1/2">
-				<h1 class="text-lg">Solver for {{ problem?.name }}</h1>
-			</div>
-			<div class="basis-1/2 flex flex-row-reverse">
-				<!--				<router-link :to="`/solver-history/${solution?.problem.id}`" class="link link-primary">-->
-				<!--					Solver History »-->
-				<!--				</router-link>-->
+	<div class="card-surface space-y-4 p-4">
+		<div>
+			<router-link to="/" class="text-xs opacity-60 hover:opacity-100">← Problemas</router-link>
+			<h1 class="mt-1 text-lg font-semibold leading-snug">{{ problem?.name }}</h1>
+			<div class="mt-2 flex flex-wrap items-center gap-2">
+				<span v-if="solverStatus" class="badge badge-outline">{{ solverStatus }}</span>
+				<span class="badge" :class="isWsConnected ? 'badge-success' : 'badge-error'">
+					{{ isWsConnected ? 'ao vivo' : 'desconectado' }}
+				</span>
+				<span class="badge badge-ghost">{{ problem?.points?.length ?? 0 }} pontos</span>
 			</div>
 		</div>
-		<div class="flex flex-row-reverse space-x-2">
-			<div class="flex justify-end space-x-2">
+
+		<label class="form-control w-full">
+			<span class="label-text mb-1 font-medium">Solver</span>
+			<select v-model="editorSelectedSolver" :disabled="!isWsConnected" class="select select-bordered w-full">
+				<option v-for="solver in solvers" :key="solver" :value="solver">{{ solver }}</option>
+			</select>
+		</label>
+
+		<div class="grid grid-cols-3 gap-2">
+			<button class="btn btn-primary btn-sm" :disabled="!isWsConnected || isRunning" @click="$emit('onSolve')">
+				Resolver
+				<span v-if="isRunning" class="loading loading-bars loading-xs"></span>
+			</button>
+			<button
+				:disabled="!isWsConnected || !isRunning || waitingTermination"
+				class="btn btn-warning btn-sm"
+				@click="wrapperTermination"
+			>
+				Parar
+				<span v-if="waitingTermination" class="loading loading-bars loading-xs"></span>
+			</button>
+			<button
+				:disabled="!isWsConnected || isRunning || waitingClear"
+				class="btn btn-ghost btn-sm"
+				@click="wrapperClear"
+			>
+				Limpar
+				<span v-if="waitingClear" class="loading loading-bars loading-xs"></span>
+			</button>
+		</div>
+
+		<div v-if="solution && hasResult" class="rounded-xl bg-base-200 p-3">
+			<p class="text-xs font-medium uppercase tracking-wide opacity-60">Resultado</p>
+			<p class="mt-1 font-mono text-sm">
+				{{ formatCoordinate(solution.suggestedCoordinate.lat) }},
+				{{ formatCoordinate(solution.suggestedCoordinate.lng) }}
+			</p>
+			<dl v-if="solution.metrics" class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
 				<div>
-					<span v-if="solverStatus" class="badge badge-outline">{{ solverStatus }}</span>
+					<dt class="text-xs opacity-60">Confiança</dt>
+					<dd class="font-medium">{{ formatPercent(solution.metrics.confidence) }}</dd>
 				</div>
-				<div
-					class="tooltip tooltip-left"
-					:data-tip="`Web Socket ${isWsConnected ? 'connected' : 'disconnected'}`"
-				>
-					<span :class="`badge ${isWsConnected ? 'badge-success' : 'badge-error'}`">WS</span>
+				<div>
+					<dt class="text-xs opacity-60">Inliers</dt>
+					<dd class="font-medium">
+						{{ solution.metrics.inliers ?? '—' }} / {{ solution.metrics.totalPoints ?? '—' }}
+					</dd>
 				</div>
-			</div>
+				<div>
+					<dt class="text-xs opacity-60">Raio 95%</dt>
+					<dd class="font-medium">{{ formatMeters(solution.metrics.radius95Meters) }}</dd>
+				</div>
+				<div>
+					<dt class="text-xs opacity-60">Tempo</dt>
+					<dd class="font-medium">{{ formatDuration(solution.metrics.durationMs) }}</dd>
+				</div>
+			</dl>
 		</div>
-		<div class="flex space-x-2">
-			<label class="relative inline-flex items-center mb-4 cursor-pointer">
-				<span class="mr-3 text-sm font-medium">Solver</span>
-				<select
-					v-model="editorSelectedSolver"
-					:disabled="!isWsConnected"
-					class="select select-bordered select-xs w-full max-w-xs"
-				>
-					<option v-for="(solver, index) in solvers" :key="solver" :value="solver" :selected="index == 0">
-						{{ solver }}
-					</option>
-				</select>
-			</label>
-		</div>
-		<div class="flex justify-between">
-			<div class="card-actions">
-				<button
-					class="btn btn-sm btn-success"
-					:disabled="!isWsConnected || isRunning"
-					@click="$emit('onSolve')"
-				>
-					Solve
-					<span v-if="isRunning" class="loading loading-bars loading-xs"></span>
-				</button>
-				<button
-					:disabled="!isWsConnected || !isRunning || waitingTermination"
-					class="btn btn-sm btn-warning"
-					@click="wrapperTermination"
-				>
-					Terminate
-					<span v-if="waitingTermination" class="loading loading-bars loading-xs"></span>
-				</button>
-				<button
-					:disabled="!isWsConnected || isRunning || waitingClear"
-					class="btn btn-sm btn-error"
-					@click="wrapperClear"
-				>
-					Clear
-					<span v-if="waitingClear" class="loading loading-bars loading-xs"></span>
-				</button>
-			</div>
-		</div>
-		<div class="">
-			<div>
-				<p>Points:</p>
-				<table class="table table-zebra w-full">
+
+		<details class="rounded-xl border border-base-300">
+			<summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium">
+				Pontos observados ({{ problem?.points?.length ?? 0 }})
+			</summary>
+			<div class="max-h-64 overflow-auto">
+				<table class="table table-xs table-pin-rows">
 					<thead>
 						<tr>
-							<th>Index</th>
+							<th>#</th>
 							<th>Latitude</th>
 							<th>Longitude</th>
 						</tr>
 					</thead>
-					<tbody>
-						<tr v-for="(point, index) in problem?.points || []" v-bind:key="index">
+					<tbody class="font-mono">
+						<tr v-for="(point, index) in problem?.points || []" :key="index">
 							<td>{{ index }}</td>
 							<td>{{ formatCoordinate(point.lat) }}</td>
 							<td>{{ formatCoordinate(point.lng) }}</td>
 						</tr>
 					</tbody>
 				</table>
-
-				<div v-if="solution && hasResult" class="mt-3.5">
-					<p>Result:</p>
-
-					<table class="table table-zebra w-full">
-						<thead>
-							<tr>
-								<th>Latitude</th>
-								<th>Longitude</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr>
-								<td>{{ formatCoordinate(solution.suggestedCoordinate.lat) }}</td>
-								<td>{{ formatCoordinate(solution.suggestedCoordinate.lng) }}</td>
-							</tr>
-						</tbody>
-					</table>
-
-					<table v-if="solution.metrics" class="table table-zebra table-sm w-full mt-2">
-						<tbody>
-							<tr>
-								<td>Confidence</td>
-								<td>{{ formatPercent(solution.metrics.confidence) }}</td>
-							</tr>
-							<tr>
-								<td>Inliers</td>
-								<td>
-									{{ solution.metrics.inliers ?? '—' }} / {{ solution.metrics.totalPoints ?? '—' }}
-								</td>
-							</tr>
-							<tr>
-								<td>95% radius</td>
-								<td>{{ formatMeters(solution.metrics.radius95Meters) }}</td>
-							</tr>
-							<tr>
-								<td>Duration</td>
-								<td>{{ formatDuration(solution.metrics.durationMs) }}</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
 			</div>
-		</div>
+		</details>
 	</div>
 </template>

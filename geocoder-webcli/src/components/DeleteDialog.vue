@@ -57,23 +57,17 @@ watch(removeError, (error) => {
 </script>
 
 <template>
-	<dialog id="delete_modal" ref="modalRef" class="modal" @close="openedModal = false">
+	<dialog id="delete_modal" ref="modalRef" class="modal modal-bottom sm:modal-middle" @close="openedModal = false">
 		<div class="modal-box">
-			<form method="dialog">
-				<button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
-			</form>
-			<h3 class="font-bold text-lg text-warning">Warning!</h3>
-			<p class="py-4">{{ message }}</p>
-			<div class="modal-action space-x-2">
-				<form method="dialog">
-					<button class="btn" @click="openedModal = false">Close</button>
-				</form>
+			<h3 class="text-lg font-bold text-warning">Excluir problema</h3>
+			<p class="py-4 text-sm">{{ message }}</p>
+			<div class="modal-action">
+				<button class="btn btn-ghost" @click="openedModal = false">Cancelar</button>
 				<button :disabled="isRemoving" class="btn btn-error" @click="removeAction">
-					Delete <span v-if="isRemoving" class="loading loading-bars loading-xs"></span>
+					Excluir <span v-if="isRemoving" class="loading loading-bars loading-xs"></span>
 				</button>
 			</div>
 		</div>
+		<form method="dialog" class="modal-backdrop"><button>close</button></form>
 	</dialog>
 </template>
-
-<style scoped></style>

@@ -75,110 +75,151 @@ const headers: { key: SortKey; label: string; tip: string }[] = [
 </script>
 
 <template>
-	<div class="space-y-3">
-		<div class="flex items-center justify-between">
-			<div>
-				<h2 class="text-lg">Comparação de solvers</h2>
+	<div class="card-surface space-y-4 p-4">
+		<div class="flex flex-wrap items-start justify-between gap-3">
+			<div class="min-w-0">
+				<h2 class="text-lg font-semibold">Comparação de solvers</h2>
 				<p v-if="consensus" class="text-xs opacity-70">
-					Consenso (mediana dos solvers): {{ formatCoordinate(consensus.lat) }},
-					{{ formatCoordinate(consensus.lng) }} · {{ nPoints }} pontos observados
+					Consenso (mediana): {{ formatCoordinate(consensus.lat) }}, {{ formatCoordinate(consensus.lng) }} ·
+					{{ nPoints }} pontos
 				</p>
 			</div>
-			<button v-if="rows.length > 0" class="btn btn-sm btn-ghost ml-auto mr-2" @click="emit('focus')">
-				Zoom nos solvers
-			</button>
-			<button class="btn btn-sm btn-primary" :disabled="!canRun || runningAll" @click="emit('runAll')">
-				Run all
-				<span v-if="runningAll" class="loading loading-bars loading-xs"></span>
-			</button>
+			<div class="flex gap-2">
+				<button v-if="rows.length > 0" class="btn btn-ghost btn-sm" @click="emit('focus')">Ver no mapa</button>
+				<button class="btn btn-primary btn-sm" :disabled="!canRun || runningAll" @click="emit('runAll')">
+					Rodar todos
+					<span v-if="runningAll" class="loading loading-bars loading-xs"></span>
+				</button>
+			</div>
 		</div>
 
-		<p v-if="rows.length === 0" class="text-sm opacity-70">
-			Nenhum solver executado ainda. Use "Run all" para rodar todos e comparar.
+		<p v-if="rows.length === 0" class="rounded-xl bg-base-200 p-4 text-sm opacity-80">
+			Nenhum solver executado ainda. Use “Rodar todos” para executar todos e comparar.
 		</p>
 
-		<div v-else class="overflow-x-auto">
-			<table class="table table-zebra table-sm w-full whitespace-nowrap">
-				<thead>
-					<tr>
-						<th class="w-8"></th>
-						<th>
-							<button
-								class="link link-hover"
-								:class="{ 'font-bold': sortKey === 'solver' }"
-								@click="sortKey = 'solver'"
-							>
-								Solver
-							</button>
-						</th>
-						<th>Status</th>
-						<th>Latitude</th>
-						<th>Longitude</th>
-						<th v-for="h in headers" :key="h.key">
-							<span class="tooltip tooltip-bottom" :data-tip="h.tip">
-								<button
-									class="link link-hover"
-									:class="{ 'font-bold': sortKey === h.key }"
-									@click="sortKey = h.key"
-								>
-									{{ h.label }}
-								</button>
-							</span>
-						</th>
-						<th>Inliers</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr v-for="row in sortedRows" :key="row.solver">
-						<td>
+		<template v-else>
+			<!-- mobile: one card per solver -->
+			<ul class="space-y-2 md:hidden">
+				<li v-for="row in sortedRows" :key="row.solver" class="rounded-xl border border-base-300 p-3">
+					<div class="flex items-center justify-between gap-2">
+						<label class="flex items-center gap-2 font-medium">
 							<input
 								type="checkbox"
-								class="checkbox checkbox-xs"
+								class="checkbox checkbox-sm"
 								:checked="row.visible"
 								:style="`accent-color: ${row.color}`"
 								:aria-label="`Mostrar ${row.solver} no mapa`"
 								@change="emit('toggle', row.solver)"
 							/>
-						</td>
-						<td>
-							<span
-								class="inline-block w-3 h-3 rounded-full mr-2 align-middle"
-								:style="`background: ${row.color}`"
-							></span>
+							<span class="inline-block h-3 w-3 rounded-full" :style="`background: ${row.color}`"></span>
 							{{ row.solver }}
-						</td>
-						<td>
-							<span class="badge badge-outline badge-sm">{{ row.status }}</span>
-						</td>
-						<td class="font-mono">{{ formatCoordinate(row.coordinate.lat) }}</td>
-						<td class="font-mono">{{ formatCoordinate(row.coordinate.lng) }}</td>
-						<td>{{ formatMeters(row.distToConsensus) }}</td>
-						<td>{{ formatMeters(row.distToCentroid) }}</td>
-						<td>{{ formatPercent(row.metrics?.confidence) }}</td>
-						<td>{{ formatMeters(row.metrics?.radius95Meters) }}</td>
-						<td>{{ formatDuration(row.metrics?.durationMs) }}</td>
-						<td>
-							{{ row.metrics?.inliers ?? '—'
-							}}<span v-if="row.metrics?.totalPoints != null"> / {{ row.metrics.totalPoints }}</span>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
+						</label>
+						<span class="badge badge-outline badge-sm">{{ row.status }}</span>
+					</div>
+					<p class="mt-1 font-mono text-xs opacity-70">
+						{{ formatCoordinate(row.coordinate.lat) }}, {{ formatCoordinate(row.coordinate.lng) }}
+					</p>
+					<dl class="mt-2 grid grid-cols-3 gap-2 text-xs">
+						<div>
+							<dt class="opacity-60">Δ consenso</dt>
+							<dd class="font-medium">{{ formatMeters(row.distToConsensus) }}</dd>
+						</div>
+						<div>
+							<dt class="opacity-60">Confiança</dt>
+							<dd class="font-medium">{{ formatPercent(row.metrics?.confidence) }}</dd>
+						</div>
+						<div>
+							<dt class="opacity-60">Tempo</dt>
+							<dd class="font-medium">{{ formatDuration(row.metrics?.durationMs) }}</dd>
+						</div>
+					</dl>
+				</li>
+			</ul>
 
-		<div v-if="rows.length > 1" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-			<apexchart
-				type="bar"
-				height="220"
-				:options="barOptions('Distância ao consenso', 'm')"
-				:series="distanceSeries"
-			/>
-			<apexchart
-				type="bar"
-				height="220"
-				:options="barOptions('Tempo de execução', 'ms')"
-				:series="durationSeries"
-			/>
-		</div>
+			<!-- tablet / desktop: sortable table -->
+			<div class="hidden overflow-x-auto md:block">
+				<table class="table table-sm whitespace-nowrap">
+					<thead>
+						<tr>
+							<th class="w-8"></th>
+							<th>
+								<button
+									class="link link-hover"
+									:class="{ 'font-bold': sortKey === 'solver' }"
+									@click="sortKey = 'solver'"
+								>
+									Solver
+								</button>
+							</th>
+							<th>Status</th>
+							<th>Latitude</th>
+							<th>Longitude</th>
+							<th v-for="h in headers" :key="h.key">
+								<span class="tooltip tooltip-bottom" :data-tip="h.tip">
+									<button
+										class="link link-hover"
+										:class="{ 'font-bold': sortKey === h.key }"
+										@click="sortKey = h.key"
+									>
+										{{ h.label }}
+									</button>
+								</span>
+							</th>
+							<th>Inliers</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr v-for="row in sortedRows" :key="row.solver" class="hover">
+							<td>
+								<input
+									type="checkbox"
+									class="checkbox checkbox-xs"
+									:checked="row.visible"
+									:style="`accent-color: ${row.color}`"
+									:aria-label="`Mostrar ${row.solver} no mapa`"
+									@change="emit('toggle', row.solver)"
+								/>
+							</td>
+							<td class="font-medium">
+								<span
+									class="mr-2 inline-block h-3 w-3 rounded-full align-middle"
+									:style="`background: ${row.color}`"
+								></span>
+								{{ row.solver }}
+							</td>
+							<td>
+								<span class="badge badge-outline badge-sm">{{ row.status }}</span>
+							</td>
+							<td class="font-mono">{{ formatCoordinate(row.coordinate.lat) }}</td>
+							<td class="font-mono">{{ formatCoordinate(row.coordinate.lng) }}</td>
+							<td>{{ formatMeters(row.distToConsensus) }}</td>
+							<td>{{ formatMeters(row.distToCentroid) }}</td>
+							<td>{{ formatPercent(row.metrics?.confidence) }}</td>
+							<td>{{ formatMeters(row.metrics?.radius95Meters) }}</td>
+							<td>{{ formatDuration(row.metrics?.durationMs) }}</td>
+							<td>
+								{{ row.metrics?.inliers ?? '—'
+								}}<span v-if="row.metrics?.totalPoints != null"> / {{ row.metrics.totalPoints }}</span>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div v-if="rows.length > 1" class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+				<apexchart
+					type="bar"
+					height="220"
+					:options="barOptions('Distância ao consenso', 'm')"
+					:series="distanceSeries"
+				/>
+				<apexchart
+					type="bar"
+					height="220"
+					:options="barOptions('Tempo de execução', 'ms')"
+					:series="durationSeries"
+				/>
+			</div>
+		</template>
 	</div>
 </template>

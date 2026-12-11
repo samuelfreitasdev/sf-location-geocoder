@@ -1,3 +1,28 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+	html {
+		-webkit-text-size-adjust: 100%;
+	}
+	/* 16px on inputs stops iOS from zooming the page on focus */
+	input,
+	select,
+	textarea {
+		font-size: 16px;
+	}
+	@media (min-width: 640px) {
+		input,
+		select,
+		textarea {
+			font-size: 0.875rem;
+		}
+	}
+}
+
+@layer components {
+	.card-surface {
+		@apply rounded-2xl border border-base-300 bg-base-100 shadow-sm;
+	}
+}

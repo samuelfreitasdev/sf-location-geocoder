@@ -33,7 +33,7 @@ const minZoom = 2
 const maxZoom = 18
 const mapOptions = { attributionControl: false }
 
-const layerUrl = 'https://{s}.tile.osm.org/{z}/{x}/{y}.png'
+const layerUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
 const layerOptions = { subdomains: ['a', 'b', 'c'] }
 
 function addPoint($event: L.LeafletMouseEvent) {
@@ -81,7 +81,7 @@ watchEffect(() => {
 </script>
 
 <template>
-	<div style="height: 100%; min-height: 600px">
+	<div class="h-full w-full">
 		<l-map
 			ref="routerMap"
 			v-model:zoom="zoom"

@@ -99,7 +99,7 @@ function fitMap() {
 </script>
 
 <template>
-	<div style="height: 100%; min-height: 600px">
+	<div class="h-full w-full">
 		<l-map
 			ref="routerMap"
 			v-model:zoom="zoom"

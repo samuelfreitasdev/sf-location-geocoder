@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, toRefs } from 'vue'
+import { ref, toRefs, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const props = defineProps<{
@@ -12,51 +12,31 @@ const content = ref<string>(query.value)
 const router = useRouter()
 const route = useRoute()
 
-function handleKeypress(e: KeyboardEvent) {
-	if (e.code === 'Enter') {
-		search(content.value)
-	}
-}
+watch(query, (q) => (content.value = q))
 
 function clear() {
+	content.value = ''
 	search('')
 }
 
 function search(q: string) {
-	router.push({
-		query: {
-			...route.query,
-			q,
-		},
-	})
+	// a new search always goes back to the first page
+	router.push({ query: { ...route.query, q, page: 0 } })
 }
 </script>
 
 <template>
-	<div class="flex items-center">
-		<div class="relative w-full">
-			<div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
-				<v-icon name="md-search" />
-			</div>
-			<input
-				v-model="content"
-				class="input input-bordered block w-full p-2.5 ps-10"
-				placeholder="Search..."
-				@keypress="handleKeypress"
-			/>
-			<div class="absolute inset-y-0 end-0 flex items-center pe-3 cursor-pointer" @click="clear">
-				<v-icon name="md-close" />
-			</div>
-		</div>
-	</div>
+	<label class="input input-bordered flex w-full items-center gap-2 sm:max-w-sm">
+		<v-icon name="md-search" class="opacity-60" />
+		<input
+			v-model="content"
+			type="search"
+			class="grow"
+			placeholder="Buscar por nome…"
+			@keydown.enter="search(content)"
+		/>
+		<button v-if="content" class="btn btn-ghost btn-xs btn-circle" aria-label="Limpar" @click="clear">
+			<v-icon name="md-close" />
+		</button>
+	</label>
 </template>
-
-<style>
-.input,
-input.input {
-	height: 2rem;
-	padding-right: 0.75rem;
-	font-size: 0.875rem;
-	line-height: 2rem;
-}
-</style>

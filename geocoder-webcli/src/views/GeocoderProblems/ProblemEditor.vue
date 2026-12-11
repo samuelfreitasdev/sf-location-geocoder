@@ -14,6 +14,8 @@ const { mode } = toRefs(props)
 
 const route = useRoute()
 
+const titles = { create: 'Novo problema', update: 'Editar problema', copy: 'Copiar problema' }
+
 const defaultProblem: EditableProblem = {
 	id: -1,
 	name: '',
@@ -42,20 +44,13 @@ function afterProblemFetch(ctx: AfterFetchContext<EditableProblem>) {
 </script>
 
 <template>
-	<geocoder-page-layout v-slot="{ tabFooterHeight }" :is-fetching="isFetching" :error="error">
-		<main>
-			<geocoder-problem-form
-				v-if="data"
-				v-model:problem="data"
-				:persist-url="persistUrl"
-				:style="`height: calc(100vh - ${tabFooterHeight})`"
-			/>
-			<geocoder-problem-form
-				v-else
-				v-model:problem="defaultProblem"
-				:persist-url="persistUrl"
-				:style="`height: calc(100vh - ${tabFooterHeight})`"
-			/>
-		</main>
+	<geocoder-page-layout :is-fetching="isFetching" :error="error">
+		<geocoder-problem-form v-if="data" v-model:problem="data" :persist-url="persistUrl" :title="titles[mode]" />
+		<geocoder-problem-form
+			v-else
+			v-model:problem="defaultProblem"
+			:persist-url="persistUrl"
+			:title="titles[mode]"
+		/>
 	</geocoder-page-layout>
 </template>

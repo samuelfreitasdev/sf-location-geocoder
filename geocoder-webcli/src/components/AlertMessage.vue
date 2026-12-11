@@ -18,32 +18,26 @@ const emit = defineEmits<{
 	(e: 'close'): void
 }>()
 
-const { message, variant } = toRefs(props)
+const { variant } = toRefs(props)
 
 const isOpen = ref(true)
 const source = ref(1)
 
+// fades the toast out and closes it
 const opacity = useTransition(source, {
-	duration: 2000,
+	duration: 4000,
 	transition: TransitionPresets.easeInOutCubic,
 	onFinished() {
 		closeAlert()
 	},
 })
 
-const icons = new Map<'info' | 'success' | 'warning' | 'error', string>([
-	['info', 'md-info-outlined'],
-	['success', 'md-checkcircle-outlined'],
-	['warning', 'md-warningamber-round'],
-	['error', 'md-cancel-outlined'],
-])
-
-const alerts = new Map<'info' | 'success' | 'warning' | 'error', string>([
-	['info', 'alert-info'],
-	['success', 'alert-success'],
-	['warning', 'alert-warning'],
-	['error', 'alert-error'],
-])
+const alerts = {
+	info: 'alert-info',
+	success: 'alert-success',
+	warning: 'alert-warning',
+	error: 'alert-error',
+} as const
 
 function closeAlert() {
 	isOpen.value = false
@@ -52,21 +46,15 @@ function closeAlert() {
 </script>
 
 <template>
-	<div v-if="isOpen" role="alert" :class="`alert fixed ${alerts.get(variant)}`" :style="{ opacity }">
-		<v-icon :name="icons.get(variant)" />
-		<div>
-			<h3 class="font-bold capitalize">{{ variant }}</h3>
-			<div class="text-xs">{{ message }}</div>
-		</div>
-		<button v-if="closable" class="btn btn-xs btn-circle" @click="closeAlert()">X</button>
+	<div
+		v-if="isOpen"
+		role="alert"
+		:class="`alert ${alerts[variant]} fixed bottom-4 left-1/2 z-[1200] w-[min(92vw,28rem)] -translate-x-1/2 shadow-lg`"
+		:style="{ opacity }"
+	>
+		<span class="text-sm">{{ message }}</span>
+		<button v-if="closable" class="btn btn-xs btn-circle btn-ghost" aria-label="Fechar" @click="closeAlert()">
+			✕
+		</button>
 	</div>
 </template>
-
-<style scoped>
-.alert {
-	padding-top: 6px;
-	padding-bottom: 6px;
-	z-index: 1001;
-	width: 98%;
-}
-</style>
