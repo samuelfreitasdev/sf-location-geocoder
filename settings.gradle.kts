@@ -10,3 +10,8 @@ include("geocoder-app")
 include("geocoder-repository")
 
 include("geocoder-solvers:geocoder-markov-solver")
+include("geocoder-solvers:geocoder-kde-solver")
+include("geocoder-solvers:geocoder-geomedian-solver")
+include("geocoder-solvers:geocoder-dbscan-solver")
+include("geocoder-solvers:geocoder-gmm-solver")
+include("geocoder-solvers:geocoder-ransac-solver")
