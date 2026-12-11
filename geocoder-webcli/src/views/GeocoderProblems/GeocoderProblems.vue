@@ -49,7 +49,7 @@ function statusOf(row: GeocoderSummary) {
 		/>
 
 		<delete-dialog
-			v-model:url="removeUrl"
+			:url="removeUrl"
 			v-model:open="openRemove"
 			:message="t('problems.deleteMessage', { name: selectedProblem?.name ?? '', id: selectedProblem?.id ?? 0 })"
 			@success-remove="fetchProblems"

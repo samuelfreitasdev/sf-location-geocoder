@@ -51,11 +51,5 @@ function afterProblemFetch(ctx: AfterFetchContext<EditableProblem>) {
 <template>
 	<geocoder-page-layout :is-fetching="isFetching" :error="error">
 		<geocoder-problem-form v-if="data" v-model:problem="data" :persist-url="persistUrl" :title="titles[mode]" />
-		<geocoder-problem-form
-			v-else
-			v-model:problem="defaultProblem"
-			:persist-url="persistUrl"
-			:title="titles[mode]"
-		/>
 	</geocoder-page-layout>
 </template>

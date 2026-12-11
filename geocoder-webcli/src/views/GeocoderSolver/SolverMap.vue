@@ -170,8 +170,7 @@ function fitMap() {
 					:fill-opacity="1"
 				>
 					<l-tooltip>
-						<strong>{{ row.solver }}</strong
-						><br />
+						<strong>{{ row.solver }}</strong><br />
 						{{ row.coordinate.lat.toFixed(6) }}, {{ row.coordinate.lng.toFixed(6) }}<br />
 						Δ consenso: {{ formatMeters(row.distToConsensus) }}<br />
 						Confiança: {{ formatPercent(row.metrics?.confidence) }}
