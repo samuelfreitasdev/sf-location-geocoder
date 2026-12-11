@@ -18,7 +18,7 @@
 		"@headlessui/vue": "^1.7.20",
 		"@vue-leaflet/vue-leaflet": "^0.10.1",
 		"@vueuse/core": "^10.9.0",
-		"apexcharts": "^3.49.0",
+		"apexcharts": "^8.10.0",
 		"autoprefixer": "^10.4.19",
 		"core-js": "^3.35.0",
 		"leaflet": "^1.9.4",
