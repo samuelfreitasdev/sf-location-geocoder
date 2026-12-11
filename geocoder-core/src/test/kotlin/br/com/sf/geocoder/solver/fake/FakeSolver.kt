@@ -12,12 +12,11 @@ class FakeSolver : Solver() {
 	override fun solveFlow(
 		initialSolution: GeocoderSolution,
 		config: SolverConfig,
-	): Flow<GeocoderSolution> {
-		return callbackFlow {
+	): Flow<GeocoderSolution> =
+		callbackFlow {
 			val coordinate = initialSolution.problem.points.first()
 			val result = GeocoderSolution(initialSolution.problem, coordinate)
 			send(result)
 			close()
 		}
-	}
 }

@@ -1,29 +1,29 @@
 [versions]
-kotlin = "1.9.22"
-kotlin-coroutines = "1.8.0"
-kotlin-logging = "6.0.1"
-junit = "5.10.0"
-spring-boot = "3.3.3"
-spring-dependency = "1.1.6"
+kotlin = "2.2.21"
+kotlin-coroutines = "1.10.2"
+kotlin-logging = "7.0.14"
+junit = "5.12.2"
+spring-boot = "3.5.16"
+spring-dependency = "1.1.7"
 # newer than the one managed by Spring Boot 3.3: the old docker-java client (API 1.32) is rejected by Docker Engine 29+
 testcontainers = "1.21.4"
-spotless = "6.25.0"
-springdoc = "2.3.0"
+spotless = "7.2.1"
+springdoc = "2.8.17"
 
 
 
 
 
 
-jackson = "2.15.3"
-flyway = "9.17.0"
-jooq = "3.19.1"
-hazelcast = "5.3.1"
-camel = "4.7.0"
-hawtio = "4.0.0"
-h2 = "2.2.224"
-postgres = "42.7.2"
-shedlock = "5.10.2"
+jackson = "2.19.4"
+flyway = "11.20.3"
+jooq = "3.19.40"
+hazelcast = "5.5.0"
+camel = "4.14.9"
+hawtio = "4.7.0"
+h2 = "2.3.232"
+postgres = "42.7.15"
+shedlock = "6.11.0"
 sfl4j = "2.0.7"
 gradle-jooq = "9.0"
 gradle-node = "7.0.2"
@@ -58,7 +58,7 @@ kotlin-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-te
 
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit" }
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit" }
-junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version = "1.10.2" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version = "1.12.2" }
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version.ref = "junit" }
 
 testcontainers-junit = { module = "org.testcontainers:junit-jupiter" }
@@ -76,6 +76,7 @@ spring-testcontainers = { module = "org.springframework.boot:spring-boot-testcon
 
 springdoc-openapi = { module = "org.springdoc:springdoc-openapi-starter-webflux-ui", version.ref = "springdoc" }
 flyway = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
+flyway-postgres = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
 
 jackson-core = { module = "com.fasterxml.jackson.core:jackson-core", version.ref = "jackson" }
 jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations", version.ref = "jackson" }
@@ -106,12 +107,12 @@ hawtio = { module = "io.hawt:hawtio-springboot", version.ref = "hawtio" }
 hawtio-local-jvm-mbean = { module = "io.hawt:hawtio-local-jvm-mbean", version.ref = "hawtio" }
 hawtio-log = { module = "io.hawt:hawtio-log", version.ref = "hawtio" }
 hawtio-log-logback = { module = "io.hawt:hawtio-log-logback", version.ref = "hawtio" }
-camel-spring-boot-xml-starter = { module = "org.apache.camel.springboot:camel-spring-boot-xml-starter", version = "4.6.0" }
+camel-spring-boot-xml-starter = { module = "org.apache.camel.springboot:camel-spring-boot-xml-starter", version = "4.14.9" }
 
 
 [bundles]
 kotlin = ["kotlin-stdlib", "kotlin-reflect", "kotlin-logging"]
-spring = ["spring-webflux", "spring-actuator", "spring-jooq", "spring-r2dbc", "flyway"]
+spring = ["spring-webflux", "spring-actuator", "spring-jooq", "spring-r2dbc", "flyway", "flyway-postgres"]
 spring-test = ["spring-test", "spring-testcontainers"]
 jooq = ["jooq-core", "jooq-kotlin", "jooq-kotlin-coroutines"]
 jackson = ["jackson-core", "jackson-annotations", "jackson-databind", "jackson-kotlin"]

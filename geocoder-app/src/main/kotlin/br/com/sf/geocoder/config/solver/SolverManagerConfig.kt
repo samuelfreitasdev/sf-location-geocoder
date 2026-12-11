@@ -11,7 +11,5 @@ class SolverManagerConfig {
 	@Bean(destroyMethod = "destroy")
 	fun vrpSolverManager(
 		@Value("\${solver.termination.time-limit:60}") timeLimit: Duration,
-	): SolverManager {
-		return SolverManager(timeLimit)
-	}
+	): SolverManager = SolverManager(timeLimit)
 }

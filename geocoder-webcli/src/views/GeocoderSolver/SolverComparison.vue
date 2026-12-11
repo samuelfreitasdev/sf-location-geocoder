@@ -22,12 +22,22 @@ const emit = defineEmits<{
 type SortKey = 'solver' | 'distToConsensus' | 'distToCentroid' | 'confidence' | 'radius95Meters' | 'durationMs'
 const sortKey = ref<SortKey>('solver')
 const open = ref(true)
+const view = ref<'table' | 'charts'>('table')
 
 function valueOf(row: ComparisonRow, key: SortKey): number | string {
 	if (key === 'solver') return row.solver
 	if (key === 'distToConsensus' || key === 'distToCentroid') return row[key] ?? Infinity
 	return row.metrics?.[key] ?? Infinity
 }
+
+// the estimate closest to the consensus of all solvers
+const best = computed(() => {
+	const ranked = props.rows.filter((r) => r.distToConsensus != null)
+	if (ranked.length < 2) return null
+	return ranked.reduce((a, b) => ((a.distToConsensus ?? Infinity) <= (b.distToConsensus ?? Infinity) ? a : b)).solver
+})
+
+const maxDistance = computed(() => Math.max(1e-9, ...props.rows.map((r) => r.distToConsensus ?? 0)))
 
 // confidence is better when higher; every other numeric column is better when lower
 const sortedRows = computed(() =>
@@ -113,6 +123,20 @@ const headers = computed<{ key: SortKey; label: string; tip: string }[]>(() => [
 			</p>
 
 			<template v-else>
+				<div v-if="rows.length > 1" role="tablist" class="tabs tabs-boxed hidden w-fit md:inline-flex">
+					<button role="tab" class="tab" :class="{ 'tab-active': view === 'table' }" @click="view = 'table'">
+						{{ t('compare.tabTable') }}
+					</button>
+					<button
+						role="tab"
+						class="tab"
+						:class="{ 'tab-active': view === 'charts' }"
+						@click="view = 'charts'"
+					>
+						{{ t('compare.tabCharts') }}
+					</button>
+				</div>
+
 				<!-- mobile: one card per solver -->
 				<ul class="space-y-2 md:hidden">
 					<li v-for="row in sortedRows" :key="row.solver" class="rounded-xl border border-base-300 p-3">
@@ -155,7 +179,7 @@ const headers = computed<{ key: SortKey; label: string; tip: string }[]>(() => [
 				</ul>
 
 				<!-- tablet / desktop: sortable table -->
-				<div class="hidden overflow-x-auto md:block">
+				<div v-show="view === 'table'" class="hidden overflow-x-auto md:block">
 					<table class="table table-sm whitespace-nowrap">
 						<thead>
 							<tr>
@@ -204,13 +228,26 @@ const headers = computed<{ key: SortKey; label: string; tip: string }[]>(() => [
 										:style="`background: ${row.color}`"
 									></span>
 									{{ row.solver }}
+									<span
+										v-if="row.solver === best"
+										class="tooltip ml-1 text-warning"
+										:data-tip="t('compare.best')"
+										>★</span
+									>
 								</td>
 								<td>
 									<span class="badge badge-outline badge-sm">{{ row.status }}</span>
 								</td>
 								<td class="font-mono">{{ formatCoordinate(row.coordinate.lat) }}</td>
 								<td class="font-mono">{{ formatCoordinate(row.coordinate.lng) }}</td>
-								<td>{{ formatMeters(row.distToConsensus) }}</td>
+								<td class="min-w-28">
+									{{ formatMeters(row.distToConsensus) }}
+									<progress
+										class="progress progress-primary block h-1 w-full"
+										:value="row.distToConsensus ?? 0"
+										:max="maxDistance"
+									></progress>
+								</td>
 								<td>{{ formatMeters(row.distToCentroid) }}</td>
 								<td>{{ formatPercent(row.metrics?.confidence) }}</td>
 								<td>{{ formatMeters(row.metrics?.radius95Meters) }}</td>
@@ -226,7 +263,11 @@ const headers = computed<{ key: SortKey; label: string; tip: string }[]>(() => [
 					</table>
 				</div>
 
-				<div v-if="rows.length > 1" class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+				<div
+					v-if="rows.length > 1"
+					:class="view === 'charts' ? 'grid' : 'hidden md:hidden'"
+					class="grid-cols-1 gap-4 xl:grid-cols-2"
+				>
 					<apexchart
 						type="bar"
 						height="220"

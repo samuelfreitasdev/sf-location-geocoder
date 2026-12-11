@@ -17,6 +17,7 @@ dependencies {
 	runtimeOnly(libs.pg.r2dbc)
 	jooqGenerator(libs.pg.jdbc)
 	flywayMigration(libs.pg.jdbc)
+	flywayMigration(libs.flyway.postgres)
 }
 
 tasks.flywayMigrate {

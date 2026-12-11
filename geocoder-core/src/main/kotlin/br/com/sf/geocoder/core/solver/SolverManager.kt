@@ -26,8 +26,12 @@ import java.util.concurrent.ConcurrentHashMap
 
 private val logger = KotlinLogging.logger {}
 
-class SolverManager(timeLimit: Duration) {
-	private class UserCancellationException(val clear: Boolean) : CancellationException("User cancellation command.")
+class SolverManager(
+	timeLimit: Duration,
+) {
+	private class UserCancellationException(
+		val clear: Boolean,
+	) : CancellationException("User cancellation command.")
 
 	private val supervisorJob = SupervisorJob()
 	private val managerScope = CoroutineScope(supervisorJob + Dispatchers.Default)
@@ -60,16 +64,14 @@ class SolverManager(timeLimit: Duration) {
 					bestSolution = timed
 					logger.info { "onEach: $solverKey | ${bestSolution.suggestedCoordinate} ($solverName)" }
 					channel.send(wrapCommand(GeocoderSolutionRequest(timed, SolverStatus.RUNNING, solverKey)))
-				}
-				.onCompletion { ex ->
+				}.onCompletion { ex ->
 					logger.info { "onEnd: $solverKey | ${bestSolution.suggestedCoordinate} ($solverName)" }
 					if (!bestSolution.isEmpty()) bestSolution = bestSolution.withDuration(startNanos)
 					val solRequest = GeocoderSolutionRequest(bestSolution, SolverStatus.TERMINATED, solverKey)
 					val shouldClear = ex is UserCancellationException && ex.clear
 					channel.send(wrapCommand(solRequest, shouldClear))
 					channel.close()
-				}
-				.launchIn(managerScope)
+				}.launchIn(managerScope)
 
 		return channel.receiveAsFlow()
 	}

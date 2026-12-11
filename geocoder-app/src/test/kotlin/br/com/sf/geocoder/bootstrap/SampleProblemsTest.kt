@@ -50,7 +50,11 @@ class SampleProblemsTest {
 	@Test
 	fun `the true location is written in the name and the cluster is centered on it`() {
 		val problem = SampleProblems.synthetic().first { "Cluster único" in it.name }
-		val (lat, lng) = problem.name.substringAfter("verdade ").split(',').map { it.toDouble() }
+		val (lat, lng) =
+			problem.name
+				.substringAfter("verdade ")
+				.split(',')
+				.map { it.toDouble() }
 		val mean = Coordinate(problem.points.map { it.lat }.average(), problem.points.map { it.lng }.average())
 		assertTrue(metersBetween(mean, Coordinate(lat, lng)) < 5.0)
 	}
@@ -58,7 +62,11 @@ class SampleProblemsTest {
 	@Test
 	fun `the outlier scenario has far away wrong points`() {
 		val problem = SampleProblems.synthetic().first { "Outliers" in it.name }
-		val (lat, lng) = problem.name.substringAfter("verdade ").split(',').map { it.toDouble() }
+		val (lat, lng) =
+			problem.name
+				.substringAfter("verdade ")
+				.split(',')
+				.map { it.toDouble() }
 		val truth = Coordinate(lat, lng)
 		assertEquals(6, problem.points.count { metersBetween(it, truth) > 700.0 })
 	}

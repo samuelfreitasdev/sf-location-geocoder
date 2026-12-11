@@ -43,12 +43,14 @@ class GeocoderProblemJooqAdapter(
 				sumStatuses(SolverStatus.RUNNING),
 				sumStatuses(SolverStatus.TERMINATED),
 				sumStatuses(SolverStatus.NOT_SOLVED),
-			)
-			.from(GEOCODER_PROBLEM)
-			.leftJoin(GEOCODER_SOLVER_REQUEST).on(GEOCODER_SOLVER_REQUEST.PROBLEM_ID.eq(GEOCODER_PROBLEM.ID))
+			).from(GEOCODER_PROBLEM)
+			.leftJoin(GEOCODER_SOLVER_REQUEST)
+			.on(GEOCODER_SOLVER_REQUEST.PROBLEM_ID.eq(GEOCODER_PROBLEM.ID))
 			.where(GEOCODER_PROBLEM.NAME.likeIgnoreCase("${query.trim()}%"))
 			.groupBy(GEOCODER_PROBLEM)
-			.limit(offset, limit).asFlow().map { (p, total, enqueued, running, terminated, notSolved) ->
+			.limit(offset, limit)
+			.asFlow()
+			.map { (p, total, enqueued, running, terminated, notSolved) ->
 				toProblem(p).let {
 					GeocoderSummary(
 						id = it.id,
@@ -66,40 +68,43 @@ class GeocoderProblemJooqAdapter(
 
 	override suspend fun count(query: String): Long {
 		val (total) =
-			dsl.selectCount()
+			dsl
+				.selectCount()
 				.from(GEOCODER_PROBLEM)
 				.where(GEOCODER_PROBLEM.NAME.likeIgnoreCase("${query.trim()}%"))
 				.awaitSingle()
 		return total.toLong()
 	}
 
-	override suspend fun getById(problemId: Long): GeocoderProblem? {
-		return dsl.selectFrom(GEOCODER_PROBLEM)
+	override suspend fun getById(problemId: Long): GeocoderProblem? =
+		dsl
+			.selectFrom(GEOCODER_PROBLEM)
 			.where(GEOCODER_PROBLEM.ID.eq(problemId))
 			.awaitFirstOrNull()
 			?.let(::toProblem)
-	}
 
 	override suspend fun create(problem: GeocoderProblem): GeocoderProblem {
 		val now = Instant.now()
 
-		dsl.transactionCoroutine { trx ->
-			trx.dsl()
-				.insertInto(GEOCODER_PROBLEM)
-				.set(GEOCODER_PROBLEM.NAME, problem.name)
-				.set(GEOCODER_PROBLEM.POINTS, JSON.json(mapper.toJson(problem.points)))
-				.set(GEOCODER_PROBLEM.CREATED_AT, now)
-				.set(GEOCODER_PROBLEM.UPDATED_AT, now)
-				.returning()
-				.awaitSingle()
-		}
-			.let {
+		dsl
+			.transactionCoroutine { trx ->
+				trx
+					.dsl()
+					.insertInto(GEOCODER_PROBLEM)
+					.set(GEOCODER_PROBLEM.NAME, problem.name)
+					.set(GEOCODER_PROBLEM.POINTS, JSON.json(mapper.toJson(problem.points)))
+					.set(GEOCODER_PROBLEM.CREATED_AT, now)
+					.set(GEOCODER_PROBLEM.UPDATED_AT, now)
+					.returning()
+					.awaitSingle()
+			}.let {
 				return toProblem(it)
 			}
 	}
 
 	override suspend fun deleteById(problemId: Long) {
-		dsl.deleteFrom(GEOCODER_PROBLEM)
+		dsl
+			.deleteFrom(GEOCODER_PROBLEM)
 			.where(GEOCODER_PROBLEM.ID.eq(problemId))
 			.awaitFirstOrNull()
 	}
@@ -110,7 +115,8 @@ class GeocoderProblemJooqAdapter(
 	) {
 		val now = Instant.now()
 
-		dsl.update(GEOCODER_PROBLEM)
+		dsl
+			.update(GEOCODER_PROBLEM)
 			.set(GEOCODER_PROBLEM.NAME, problem.name)
 			.set(GEOCODER_PROBLEM.POINTS, JSON.json(mapper.toJson(problem.points)))
 			.set(GEOCODER_PROBLEM.UPDATED_AT, now)
@@ -118,11 +124,10 @@ class GeocoderProblemJooqAdapter(
 			.awaitSingle()
 	}
 
-	private fun toProblem(p: GeocoderProblemRecord): GeocoderProblem {
-		return GeocoderProblem(
+	private fun toProblem(p: GeocoderProblemRecord): GeocoderProblem =
+		GeocoderProblem(
 			id = p.id!!,
 			name = p.name,
 			points = mapper.fromJson(p.points.data()),
 		)
-	}
 }

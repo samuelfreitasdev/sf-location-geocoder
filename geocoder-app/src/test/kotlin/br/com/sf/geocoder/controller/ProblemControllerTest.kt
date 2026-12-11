@@ -57,40 +57,45 @@ class ProblemControllerTest {
 		`try to delete the problem`(problemCreated)
 	}
 
-	private fun `given a problem`(): GeocoderProblem {
-		return GeocoderProblem(
+	private fun `given a problem`(): GeocoderProblem =
+		GeocoderProblem(
 			0L,
 			"Teste",
 			singletonList(
 				Coordinate(1.0, 1.0),
 			),
 		)
-	}
 
 	private fun `try to submit the problem`(problem: GeocoderProblem): GeocoderProblem {
 		// Creating problem
-		return webTestClient.post()
+		return webTestClient
+			.post()
 			.uri("/api/problems")
 			.bodyValue(problem)
 			.exchange()
-			.expectStatus().isCreated
+			.expectStatus()
+			.isCreated
 			.returnResult<GeocoderProblem>()
 			.responseBody
 			.blockFirst()!!
 	}
 
 	private fun `try to get the problem`(problem: GeocoderProblem) {
-		webTestClient.get()
+		webTestClient
+			.get()
 			.uri("/api/problems/${problem.id}")
 			.exchange()
-			.expectStatus().isOk
+			.expectStatus()
+			.isOk
 	}
 
 	private fun `try to delete the problem`(problem: GeocoderProblem) {
 		// Deleting problem
-		webTestClient.delete()
+		webTestClient
+			.delete()
 			.uri("/api/problems/${problem.id}")
 			.exchange()
-			.expectStatus().isOk
+			.expectStatus()
+			.isOk
 	}
 }

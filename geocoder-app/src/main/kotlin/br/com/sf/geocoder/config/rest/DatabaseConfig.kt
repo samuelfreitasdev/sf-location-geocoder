@@ -7,16 +7,13 @@ import org.jooq.ExecuteListenerProvider
 import org.jooq.SQLDialect
 import org.jooq.conf.Settings
 import org.jooq.impl.DSL
-import org.jooq.impl.DefaultExecuteListenerProvider
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.autoconfigure.flyway.FlywayProperties
-import org.springframework.boot.autoconfigure.jooq.JooqExceptionTranslator
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.core.annotation.Order
 import org.springframework.data.r2dbc.config.EnableR2dbcAuditing
 import org.springframework.r2dbc.connection.TransactionAwareConnectionFactoryProxy
 
@@ -29,14 +26,9 @@ class DatabaseConfig(
 	private val cfi: ConnectionFactory,
 ) {
 	@Bean
-	@Order(0)
-	fun jooqExceptionTranslatorExecuteListenerProvider(): DefaultExecuteListenerProvider {
-		return DefaultExecuteListenerProvider(JooqExceptionTranslator())
-	}
-
-	@Bean
 	fun jooqDslContext(executeListenerProviders: ObjectProvider<ExecuteListenerProvider>): DSLContext =
-		DSL.using(TransactionAwareConnectionFactoryProxy(cfi))
+		DSL
+			.using(TransactionAwareConnectionFactoryProxy(cfi))
 			.configuration()
 			.set(sqlDialect)
 			.set(*executeListenerProviders.orderedStream().toList().toTypedArray())
@@ -46,13 +38,13 @@ class DatabaseConfig(
 	@Bean(initMethod = "migrate")
 	@ConditionalOnProperty(prefix = "spring.flyway", name = ["enabled"], havingValue = "true", matchIfMissing = false)
 	fun flyway(flywayProperties: FlywayProperties): Flyway =
-		Flyway.configure()
+		Flyway
+			.configure()
 			.dataSource(
 				flywayProperties.url,
 				flywayProperties.user,
 				flywayProperties.password,
-			)
-			.locations(*flywayProperties.locations.toTypedArray())
+			).locations(*flywayProperties.locations.toTypedArray())
 			.baselineOnMigrate(true)
 			.load()
 }

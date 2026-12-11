@@ -2,7 +2,6 @@
 import { AddressSearch, AlertMessage } from '../../../components'
 import { t } from '../../../i18n'
 import { computed, ref, toRefs } from 'vue'
-import { sortBy } from 'lodash'
 import type { Coordinate, EditableProblem } from '../../../api'
 import { useFetch, useVModels } from '@vueuse/core'
 import GeocoderPointsMap from './GeocoderPointsMap.vue'
@@ -67,8 +66,12 @@ function movePoint(prev: Coordinate, updated: Coordinate) {
 	copy.splice(idx, 1, updated)
 	problem.value = {
 		...problem.value,
-		...{ points: sortBy(copy, (it) => it.lat) },
+		...{ points: byLatitude(copy) },
 	}
+}
+
+function byLatitude(points: Coordinate[]) {
+	return [...points].sort((a, b) => a.lat - b.lat)
 }
 
 function pointKey(point: Coordinate) {
@@ -141,7 +144,7 @@ function pointKey(point: Coordinate) {
 							</tr>
 						</thead>
 						<tbody>
-							<tr v-for="point in sortBy(problem.points, (it) => it.lat)" :key="pointKey(point)">
+							<tr v-for="point in byLatitude(problem.points)" :key="pointKey(point)">
 								<td>
 									<input
 										v-model.number="point.lat"

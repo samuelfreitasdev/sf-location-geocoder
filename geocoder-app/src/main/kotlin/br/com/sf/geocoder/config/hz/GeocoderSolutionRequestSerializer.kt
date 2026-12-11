@@ -25,11 +25,7 @@ class GeocoderSolutionRequestSerializer : CompactSerializer<GeocoderSolutionRequ
 		writer.writeString("solverKey", request.solverKey?.toString())
 	}
 
-	override fun getTypeName(): String {
-		return "GeocoderSolutionRequest"
-	}
+	override fun getTypeName(): String = "GeocoderSolutionRequest"
 
-	override fun getCompactClass(): Class<GeocoderSolutionRequest> {
-		return GeocoderSolutionRequest::class.java
-	}
+	override fun getCompactClass(): Class<GeocoderSolutionRequest> = GeocoderSolutionRequest::class.java
 }

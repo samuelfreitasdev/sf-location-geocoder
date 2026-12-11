@@ -24,11 +24,7 @@ class RequestSolverCommandSerializer : CompactSerializer<RequestSolverCommand> {
 		writer.writeString("solverName", cmd.solverName)
 	}
 
-	override fun getTypeName(): String {
-		return "RequestSolverCommand"
-	}
+	override fun getTypeName(): String = "RequestSolverCommand"
 
-	override fun getCompactClass(): Class<RequestSolverCommand> {
-		return RequestSolverCommand::class.java
-	}
+	override fun getCompactClass(): Class<RequestSolverCommand> = RequestSolverCommand::class.java
 }

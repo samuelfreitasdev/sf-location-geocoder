@@ -44,11 +44,10 @@ class GeocoderSolutionJooqAdapter(
 				serde.fromJson(sol.get(GEOCODER_SOLUTION.SUGGESTEDCOORDINATE)?.data().orEmpty())
 			} ?: Coordinate.EMPTY
 
-	override suspend fun currentSolutionRequest(problemId: Long): GeocoderSolutionRequest? {
-		return currentSolutionRequestQuery(dsl, problemId)
+	override suspend fun currentSolutionRequest(problemId: Long): GeocoderSolutionRequest? =
+		currentSolutionRequestQuery(dsl, problemId)
 			.awaitFirstOrNull()
 			?.let(::convertRecordToSolutionRequest)
-	}
 
 	private fun currentSolutionRequestQuery(
 		dsl: DSLContext,
@@ -56,8 +55,10 @@ class GeocoderSolutionJooqAdapter(
 	) = dsl
 		.select(GEOCODER_PROBLEM, GEOCODER_SOLUTION, GEOCODER_SOLVER_REQUEST)
 		.from(GEOCODER_PROBLEM)
-		.leftJoin(GEOCODER_SOLUTION).on(GEOCODER_SOLUTION.GEOCODER_PROBLEM_ID.eq(GEOCODER_PROBLEM.ID))
-		.leftJoin(GEOCODER_SOLVER_REQUEST).on(GEOCODER_SOLVER_REQUEST.PROBLEM_ID.eq(GEOCODER_PROBLEM.ID))
+		.leftJoin(GEOCODER_SOLUTION)
+		.on(GEOCODER_SOLUTION.GEOCODER_PROBLEM_ID.eq(GEOCODER_PROBLEM.ID))
+		.leftJoin(GEOCODER_SOLVER_REQUEST)
+		.on(GEOCODER_SOLVER_REQUEST.PROBLEM_ID.eq(GEOCODER_PROBLEM.ID))
 		.where(GEOCODER_PROBLEM.ID.eq(problemId))
 		.orderBy(GEOCODER_SOLVER_REQUEST.UPDATED_AT.desc())
 		.limit(1)
@@ -74,16 +75,19 @@ class GeocoderSolutionJooqAdapter(
 				serde.fromJson(problem.points.data()),
 			)
 		val suggestedCoordinate =
-			solution.get(GEOCODER_SOLUTION.SUGGESTEDCOORDINATE)
+			solution
+				.get(GEOCODER_SOLUTION.SUGGESTEDCOORDINATE)
 				?.let { serde.fromJson(it.data()) }
 				?: Coordinate.EMPTY
 
 		val metrics =
-			solution.get(GEOCODER_SOLUTION.METRICS)
+			solution
+				.get(GEOCODER_SOLUTION.METRICS)
 				?.let { serde.fromJson<SolverMetrics>(it.data()) }
 
 		val status =
-			solverRequest.get(GEOCODER_SOLVER_REQUEST.STATUS)
+			solverRequest
+				.get(GEOCODER_SOLVER_REQUEST.STATUS)
 				?.let(SolverStatus::valueOf)
 				?: SolverStatus.NOT_SOLVED
 
@@ -111,7 +115,8 @@ class GeocoderSolutionJooqAdapter(
 		return dsl.transactionCoroutine { trx ->
 			// Lock the problem row first. Deleting a problem locks it and then cascades to its requests, so taking the
 			// locks in the same order here keeps a delete issued while a solver is storing its result from deadlocking.
-			trx.dsl()
+			trx
+				.dsl()
 				.select(GEOCODER_PROBLEM.ID)
 				.from(GEOCODER_PROBLEM)
 				.where(GEOCODER_PROBLEM.ID.eq(problemId))
@@ -119,7 +124,8 @@ class GeocoderSolutionJooqAdapter(
 				.awaitFirstOrNull()
 				?: throw IllegalStateException("Problem $problemId no longer exists")
 
-			trx.dsl()
+			trx
+				.dsl()
 				.update(GEOCODER_SOLVER_REQUEST)
 				.set(GEOCODER_SOLVER_REQUEST.STATUS, if (clear) SolverStatus.NOT_SOLVED.name else solverStatus.name)
 				.set(GEOCODER_SOLVER_REQUEST.UPDATED_AT, now)
@@ -127,12 +133,15 @@ class GeocoderSolutionJooqAdapter(
 				.awaitSingle()
 
 			val (numSolutions) =
-				dsl.selectCount().from(GEOCODER_SOLUTION)
+				dsl
+					.selectCount()
+					.from(GEOCODER_SOLUTION)
 					.where(GEOCODER_SOLUTION.GEOCODER_PROBLEM_ID.eq(problemId))
 					.awaitSingle()
 
 			if (numSolutions == 0) {
-				trx.dsl()
+				trx
+					.dsl()
 					.insertInto(GEOCODER_SOLUTION)
 					.set(GEOCODER_SOLUTION.GEOCODER_PROBLEM_ID, problemId)
 					.set(GEOCODER_SOLUTION.SUGGESTEDCOORDINATE, jsonCoordinate)
@@ -141,7 +150,8 @@ class GeocoderSolutionJooqAdapter(
 					.set(GEOCODER_SOLUTION.UPDATED_AT, now)
 					.awaitSingle()
 			} else {
-				trx.dsl()
+				trx
+					.dsl()
 					.update(GEOCODER_SOLUTION)
 					.set(GEOCODER_SOLUTION.SUGGESTEDCOORDINATE, jsonCoordinate)
 					.set(GEOCODER_SOLUTION.METRICS, jsonMetrics)
@@ -153,7 +163,8 @@ class GeocoderSolutionJooqAdapter(
 			upsertSolverSolution(trx.dsl(), problemId, uuid, solverStatus, coordinate, jsonMetrics, clear, now)
 
 			if (!clear) {
-				trx.dsl()
+				trx
+					.dsl()
 					.insertInto(GEOCODER_SOLUTION_REQUEST)
 					.set(GEOCODER_SOLUTION_REQUEST.REQUEST_KEY, uuid)
 					.set(GEOCODER_SOLUTION_REQUEST.PROBLEM_ID, problemId)
@@ -185,8 +196,7 @@ class GeocoderSolutionJooqAdapter(
 					metrics = row.metrics?.let { serde.fromJson<SolverMetrics>(it.data()) },
 					updatedAt = row.updatedAt,
 				)
-			}
-			.toList()
+			}.toList()
 
 	/**
 	 * Keeps the latest result of each solver, so solvers can be compared. A run that ended without any coordinate
@@ -203,7 +213,8 @@ class GeocoderSolutionJooqAdapter(
 		now: Instant,
 	) {
 		val solver =
-			dsl.select(GEOCODER_SOLVER_REQUEST.SOLVER)
+			dsl
+				.select(GEOCODER_SOLVER_REQUEST.SOLVER)
 				.from(GEOCODER_SOLVER_REQUEST)
 				.where(GEOCODER_SOLVER_REQUEST.REQUEST_KEY.eq(uuid))
 				.awaitFirstOrNull()
@@ -211,7 +222,8 @@ class GeocoderSolutionJooqAdapter(
 				?: return
 
 		if (clear) {
-			dsl.deleteFrom(GEOCODER_SOLVER_SOLUTION)
+			dsl
+				.deleteFrom(GEOCODER_SOLVER_SOLUTION)
 				.where(GEOCODER_SOLVER_SOLUTION.PROBLEM_ID.eq(problemId))
 				.and(GEOCODER_SOLVER_SOLUTION.SOLVER.eq(solver))
 				.awaitSingle()
@@ -220,7 +232,8 @@ class GeocoderSolutionJooqAdapter(
 		if (coordinate == Coordinate.EMPTY) return
 
 		val jsonCoordinate = JSON.json(serde.toJson(coordinate))
-		dsl.insertInto(GEOCODER_SOLVER_SOLUTION)
+		dsl
+			.insertInto(GEOCODER_SOLVER_SOLUTION)
 			.set(GEOCODER_SOLVER_SOLUTION.PROBLEM_ID, problemId)
 			.set(GEOCODER_SOLVER_SOLUTION.SOLVER, solver)
 			.set(GEOCODER_SOLVER_SOLUTION.REQUEST_KEY, uuid)

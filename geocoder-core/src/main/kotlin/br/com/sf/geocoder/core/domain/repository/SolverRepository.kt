@@ -17,31 +17,24 @@ class SolverRepository(
 	suspend fun enqueue(
 		problemId: Long,
 		solverName: String,
-	): GeocoderRequest? {
-		return vrpSolverRequestPort.createRequest(
+	): GeocoderRequest? =
+		vrpSolverRequestPort.createRequest(
 			GeocoderRequest(UUID.randomUUID(), problemId, solverName, SolverStatus.ENQUEUED),
 		)
-	}
 
-	suspend fun currentSolverRequest(problemId: Long): GeocoderRequest? {
-		return vrpSolverRequestPort.currentSolverRequest(problemId)
-	}
+	suspend fun currentSolverRequest(problemId: Long): GeocoderRequest? = vrpSolverRequestPort.currentSolverRequest(problemId)
 
-	suspend fun currentSolverRequest(requestKey: UUID): GeocoderRequest? {
-		return vrpSolverRequestPort.currentSolverRequest(requestKey)
-	}
+	suspend fun currentSolverRequest(requestKey: UUID): GeocoderRequest? = vrpSolverRequestPort.currentSolverRequest(requestKey)
 
-	suspend fun currentSolutionRequest(problemId: Long): GeocoderSolutionRequest? {
-		return vrpSolverSolutionPort.currentSolutionRequest(problemId)
-	}
+	suspend fun currentSolutionRequest(problemId: Long): GeocoderSolutionRequest? = vrpSolverSolutionPort.currentSolutionRequest(problemId)
 
 	suspend fun addNewSolution(
 		sol: GeocoderSolution,
 		uuid: UUID,
 		solverStatus: SolverStatus,
 		clear: Boolean,
-	): GeocoderSolutionRequest {
-		return vrpSolverSolutionPort.upsertSolution(
+	): GeocoderSolutionRequest =
+		vrpSolverSolutionPort.upsertSolution(
 			sol.problem.id,
 			solverStatus,
 			sol.suggestedCoordinate,
@@ -49,5 +42,4 @@ class SolverRepository(
 			uuid,
 			sol.metrics,
 		)
-	}
 }

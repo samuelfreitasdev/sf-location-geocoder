@@ -24,7 +24,5 @@ class SolverServiceConfig {
 		solverRepository: SolverRepository,
 		solverEventsPort: SolverEventsPort,
 		broadcastPort: BroadcastPort,
-	): SolverService {
-		return SolverService(broadcastPort, solverEventsPort, solverRepository)
-	}
+	): SolverService = SolverService(broadcastPort, solverEventsPort, solverRepository)
 }

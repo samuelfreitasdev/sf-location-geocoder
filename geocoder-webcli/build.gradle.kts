@@ -26,8 +26,11 @@ tasks {
         args.set(listOf("run", "build"))
     }
 
-    register<Task>("test") {
-        logger.quiet("sorry, no tests at all :(")
+    register<NpmTask>("test") {
+        dependsOn(npmInstall)
+        group = "verification"
+        description = "Run the unit tests of the client"
+        args.set(listOf("run", "test"))
     }
 
     register<Delete>("clean") {

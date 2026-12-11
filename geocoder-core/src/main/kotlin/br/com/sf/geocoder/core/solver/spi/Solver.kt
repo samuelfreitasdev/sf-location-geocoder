@@ -11,7 +11,8 @@ abstract class Solver {
 	companion object {
 		fun getNamedSolvers(): Map<String, Solver> {
 			val solverFactories = mutableMapOf<String, Solver>()
-			ServiceLoader.load(Solver::class.java)
+			ServiceLoader
+				.load(Solver::class.java)
 				.iterator()
 				.forEachRemaining { solverFactories[it.name] = it }
 			return solverFactories
