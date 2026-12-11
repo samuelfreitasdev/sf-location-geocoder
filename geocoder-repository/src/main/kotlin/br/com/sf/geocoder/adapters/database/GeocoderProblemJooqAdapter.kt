@@ -48,17 +48,17 @@ class GeocoderProblemJooqAdapter(
 			.leftJoin(GEOCODER_SOLVER_REQUEST).on(GEOCODER_SOLVER_REQUEST.PROBLEM_ID.eq(GEOCODER_PROBLEM.ID))
 			.where(GEOCODER_PROBLEM.NAME.likeIgnoreCase("${query.trim()}%"))
 			.groupBy(GEOCODER_PROBLEM)
-			.limit(offset, limit).asFlow().map { (p, t, e, r, f, c) ->
+			.limit(offset, limit).asFlow().map { (p, total, enqueued, running, terminated, notSolved) ->
 				toProblem(p).let {
 					GeocoderSummary(
 						id = it.id,
 						name = it.name,
-						nLocations = e,
-						numEnqueuedRequests = r,
-						numRunningRequests = f,
-						numTerminatedRequests = c,
-						numNotSolvedRequests = t,
-						numSolverRequests = 0,
+						nLocations = it.points.size,
+						numEnqueuedRequests = enqueued,
+						numRunningRequests = running,
+						numTerminatedRequests = terminated,
+						numNotSolvedRequests = notSolved,
+						numSolverRequests = total,
 					)
 				}
 			}
