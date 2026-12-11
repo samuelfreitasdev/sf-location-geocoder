@@ -43,9 +43,15 @@ export interface paths {
 	'/api/solver-history/{problemId}/comparison': {
 		get: operations['comparison']
 	}
+	'/api/problems/{id}/recommendation': {
+		get: operations['recommendation']
+	}
 	'/api/problems/{id}': {
 		get: operations['show']
 		delete: operations['remove']
+	}
+	'/api/evaluation': {
+		get: operations['report']
 	}
 }
 
@@ -68,7 +74,7 @@ export interface components {
 		GeocoderSolution: {
 			problem: components['schemas']['GeocoderProblem']
 			suggestedCoordinate: components['schemas']['Coordinate']
-			metrics?: components['schemas']['SolverMetrics']
+			metrics?: components['schemas']['SolverMetrics'] | null
 			isEmpty: boolean
 		}
 		GeocoderSolutionRequest: {
@@ -76,19 +82,19 @@ export interface components {
 			/** @enum {string} */
 			status: 'ENQUEUED' | 'NOT_SOLVED' | 'RUNNING' | 'TERMINATED'
 			/** Format: uuid */
-			solverKey?: string
+			solverKey?: string | null
 		}
 		SolverMetrics: {
 			/** Format: double */
-			confidence?: number
+			confidence?: number | null
 			/** Format: double */
-			radius95Meters?: number
+			radius95Meters?: number | null
 			/** Format: int32 */
-			inliers?: number
+			inliers?: number | null
 			/** Format: int32 */
-			totalPoints?: number
+			totalPoints?: number | null
 			/** Format: int64 */
-			durationMs?: number
+			durationMs?: number | null
 		}
 		GeocoderRequest: {
 			/** Format: uuid */
@@ -106,16 +112,25 @@ export interface components {
 			/** @enum {string} */
 			status: 'ENQUEUED' | 'NOT_SOLVED' | 'RUNNING' | 'TERMINATED'
 			coordinate: components['schemas']['Coordinate']
-			metrics?: components['schemas']['SolverMetrics']
+			metrics?: components['schemas']['SolverMetrics'] | null
 			/** Format: date-time */
 			updatedAt: string
+		}
+		SolverRecommendation: {
+			/** @enum {string} */
+			category: 'FEW_POINTS' | 'MULTIMODAL' | 'OUTLIERS' | 'ELONGATED' | 'NOISY' | 'CLEAN'
+			solver?: string | null
+			/** Format: double */
+			expectedErrorMeters?: number | null
+			/** Format: int32 */
+			basedOnCases: number
 		}
 		GeocoderSummary: {
 			/** Format: int64 */
 			id: number
 			name: string
 			/** Format: int32 */
-			nLocations?: number
+			nLocations: number
 			/** Format: int32 */
 			numEnqueuedRequests: number
 			/** Format: int32 */
@@ -126,42 +141,77 @@ export interface components {
 			numNotSolvedRequests: number
 			/** Format: int32 */
 			numSolverRequests: number
-			/** Format: int32 */
-			nLocations: number
 		}
 		PageGeocoderSummary: {
 			/** Format: int32 */
 			totalPages?: number
 			/** Format: int64 */
 			totalElements?: number
-			first?: boolean
-			last?: boolean
-			/** Format: int32 */
-			numberOfElements?: number
-			pageable?: components['schemas']['PageableObject']
 			/** Format: int32 */
 			size?: number
 			content?: components['schemas']['GeocoderSummary'][]
 			/** Format: int32 */
 			number?: number
 			sort?: components['schemas']['SortObject']
+			pageable?: components['schemas']['PageableObject']
+			/** Format: int32 */
+			numberOfElements?: number
+			first?: boolean
+			last?: boolean
 			empty?: boolean
 		}
 		PageableObject: {
+			/** Format: int64 */
+			offset?: number
 			paged?: boolean
 			/** Format: int32 */
 			pageNumber?: number
 			/** Format: int32 */
 			pageSize?: number
-			unpaged?: boolean
-			/** Format: int64 */
-			offset?: number
 			sort?: components['schemas']['SortObject']
+			unpaged?: boolean
 		}
 		SortObject: {
+			empty?: boolean
 			sorted?: boolean
 			unsorted?: boolean
-			empty?: boolean
+		}
+		CaseResult: {
+			caseName: string
+			/** @enum {string} */
+			category: 'FEW_POINTS' | 'MULTIMODAL' | 'OUTLIERS' | 'ELONGATED' | 'NOISY' | 'CLEAN'
+			solver: string
+			/** Format: double */
+			errorMeters?: number | null
+			/** Format: int64 */
+			durationMs: number
+		}
+		CategoryScore: {
+			/** @enum {string} */
+			category: 'FEW_POINTS' | 'MULTIMODAL' | 'OUTLIERS' | 'ELONGATED' | 'NOISY' | 'CLEAN'
+			/** Format: int32 */
+			cases: number
+			scores: components['schemas']['SolverScore'][]
+		}
+		EvaluationReport: {
+			results: components['schemas']['CaseResult'][]
+			overall: components['schemas']['SolverScore'][]
+			byCategory: components['schemas']['CategoryScore'][]
+		}
+		SolverScore: {
+			solver: string
+			/** Format: int32 */
+			cases: number
+			/** Format: int32 */
+			failures: number
+			/** Format: double */
+			meanErrorMeters?: number | null
+			/** Format: double */
+			medianErrorMeters?: number | null
+			/** Format: double */
+			worstErrorMeters?: number | null
+			/** Format: double */
+			meanDurationMs: number
 		}
 	}
 	responses: never
@@ -366,6 +416,21 @@ export interface operations {
 			}
 		}
 	}
+	recommendation: {
+		parameters: {
+			path: {
+				id: number
+			}
+		}
+		responses: {
+			/** @description OK */
+			200: {
+				content: {
+					'application/json': components['schemas']['SolverRecommendation']
+				}
+			}
+		}
+	}
 	show: {
 		parameters: {
 			path: {
@@ -391,6 +456,21 @@ export interface operations {
 			/** @description OK */
 			200: {
 				content: never
+			}
+		}
+	}
+	report: {
+		parameters: {
+			query?: {
+				refresh?: boolean
+			}
+		}
+		responses: {
+			/** @description OK */
+			200: {
+				content: {
+					'application/json': components['schemas']['EvaluationReport']
+				}
 			}
 		}
 	}
