@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-11
+
+First stable release: the API, the solvers and the web client are considered stable from here on.
+
 From here on releases are cut automatically from Conventional Commits; see the GitHub Releases page for notes.
 
 ## [0.1.0-beta] - 2026-12-11

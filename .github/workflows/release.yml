@@ -8,6 +8,11 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      version:
+        description: Force this version (for example 1.0.0) instead of computing it from the commits
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -47,7 +52,15 @@ jobs:
 
       - name: Compute the next version
         id: version
-        run: echo "next=$(.github/scripts/next-version.sh)" >> "$GITHUB_OUTPUT"
+        env:
+          FORCED: ${{ inputs.version }}
+        run: |
+          if [ -n "$FORCED" ]; then
+            [[ "$FORCED" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version: $FORCED"; exit 1; }
+            echo "next=$FORCED" >> "$GITHUB_OUTPUT"
+          else
+            echo "next=$(.github/scripts/next-version.sh)" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Nothing to release
         if: steps.version.outputs.next == ''
