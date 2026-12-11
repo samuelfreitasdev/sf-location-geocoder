@@ -12,3 +12,4 @@
 ## Test plan
 
 <!-- How you verified it. -->
+- [ ] `CHANGELOG.md` updated for user-visible changes

@@ -143,6 +143,15 @@ The guides are in Portuguese:
 - [Development](docs/development.md): running, tests, coverage floor, API contract, CI;
 - [Solvers](geocoder-solvers/README.md): comparison and one document per algorithm.
 
+## Contributing
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md) and the
+[Security Policy](SECURITY.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+Released under the [MIT License](LICENSE).
+
 ## Development
 
 ```shell
