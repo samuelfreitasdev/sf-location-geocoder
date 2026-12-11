@@ -1,0 +1,80 @@
+name: Release
+
+# Runs after CI succeeds on main. The version comes from the Conventional Commits since the latest tag
+# (see .github/scripts/next-version.sh); when no commit calls for a release, nothing happens.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: sf-location-geocoder
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Compute the next version
+        id: version
+        run: echo "next=$(.github/scripts/next-version.sh)" >> "$GITHUB_OUTPUT"
+
+      - name: Nothing to release
+        if: steps.version.outputs.next == ''
+        run: echo "No feat, fix, perf or breaking commit since the last tag."
+
+      - uses: actions/setup-java@v6
+        if: steps.version.outputs.next != ''
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+        if: steps.version.outputs.next != ''
+
+      - name: Build the application jar
+        if: steps.version.outputs.next != ''
+        run: ./gradlew :geocoder-app:bootJar -x test -Pversion=${{ steps.version.outputs.next }}
+
+      - name: Tag and publish the release
+        if: steps.version.outputs.next != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.next }}
+        run: |
+          jar="geocoder-app/build/libs/geocoder-app.jar"
+          cp "$jar" "sf-location-geocoder-${VERSION}.jar"
+          gh release create "v${VERSION}" "sf-location-geocoder-${VERSION}.jar" \
+            --target "$(git rev-parse HEAD)" \
+            --title "v${VERSION}" \
+            --generate-notes
