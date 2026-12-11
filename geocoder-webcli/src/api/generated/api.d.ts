@@ -127,7 +127,7 @@ export interface components {
 			/** Format: int32 */
 			numSolverRequests: number
 			/** Format: int32 */
-			nlocations: number
+			nLocations: number
 		}
 		PageGeocoderSummary: {
 			/** Format: int32 */

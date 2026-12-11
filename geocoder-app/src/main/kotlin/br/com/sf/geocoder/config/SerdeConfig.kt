@@ -1,9 +1,9 @@
 package br.com.sf.geocoder.config
 
 import br.com.sf.geocoder.core.serialization.Serde
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import tools.jackson.databind.ObjectMapper
 import java.lang.reflect.Type
 
 @Configuration

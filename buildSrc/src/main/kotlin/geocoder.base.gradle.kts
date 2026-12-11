@@ -61,7 +61,7 @@ spotless {
                 include("build/generated-src/**")
             }
         )
-        ktlint()
+        ktlint("1.8.0")
             .setEditorConfigPath("${rootProject.projectDir}/.editorconfig")
 //    licenseHeaderFile()
     }
