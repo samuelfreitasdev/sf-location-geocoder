@@ -47,6 +47,7 @@ class SolverRepository(
 			sol.suggestedCoordinate,
 			clear,
 			uuid,
+			sol.metrics,
 		)
 	}
 }

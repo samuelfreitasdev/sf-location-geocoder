@@ -3,6 +3,7 @@ package br.com.sf.geocoder.core.solver
 import br.com.sf.geocoder.core.domain.messages.SolutionRequestCommand
 import br.com.sf.geocoder.core.domain.model.GeocoderSolution
 import br.com.sf.geocoder.core.domain.model.GeocoderSolutionRequest
+import br.com.sf.geocoder.core.domain.model.SolverMetrics
 import br.com.sf.geocoder.core.domain.model.SolverStatus
 import br.com.sf.geocoder.core.solver.spi.Solver
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -48,18 +49,21 @@ class SolverManager(timeLimit: Duration) {
 
 		val channel = Channel<SolutionRequestCommand>()
 		var bestSolution = solution
+		val startNanos = System.nanoTime()
 
 		solverKeys[solverKey] =
 			Solver
 				.getSolverByName(solverName)
 				.solve(solution, solverConfig)
-				.onEach {
-					bestSolution = it
+				.onEach { emitted ->
+					val timed = emitted.withDuration(startNanos)
+					bestSolution = timed
 					logger.info { "onEach: $solverKey | ${bestSolution.suggestedCoordinate} ($solverName)" }
-					channel.send(wrapCommand(GeocoderSolutionRequest(it, SolverStatus.RUNNING, solverKey)))
+					channel.send(wrapCommand(GeocoderSolutionRequest(timed, SolverStatus.RUNNING, solverKey)))
 				}
 				.onCompletion { ex ->
 					logger.info { "onEnd: $solverKey | ${bestSolution.suggestedCoordinate} ($solverName)" }
+					if (!bestSolution.isEmpty()) bestSolution = bestSolution.withDuration(startNanos)
 					val solRequest = GeocoderSolutionRequest(bestSolution, SolverStatus.TERMINATED, solverKey)
 					val shouldClear = ex is UserCancellationException && ex.clear
 					channel.send(wrapCommand(solRequest, shouldClear))
@@ -86,8 +90,15 @@ class SolverManager(timeLimit: Duration) {
 		supervisorJob.cancel()
 	}
 
+	private fun GeocoderSolution.withDuration(startNanos: Long) =
+		copy(metrics = (metrics ?: SolverMetrics()).copy(durationMs = (System.nanoTime() - startNanos) / NANOS_PER_MILLI))
+
 	private fun wrapCommand(
 		solutionRequest: GeocoderSolutionRequest,
 		clear: Boolean = false,
 	) = SolutionRequestCommand(solutionRequest, clear)
+
+	private companion object {
+		const val NANOS_PER_MILLI = 1_000_000L
+	}
 }

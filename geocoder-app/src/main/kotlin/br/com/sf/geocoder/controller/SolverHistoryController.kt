@@ -2,6 +2,7 @@ package br.com.sf.geocoder.controller
 
 import br.com.sf.geocoder.core.domain.model.Coordinate
 import br.com.sf.geocoder.core.domain.model.GeocoderRequest
+import br.com.sf.geocoder.core.domain.model.SolverSolution
 import br.com.sf.geocoder.core.domain.ports.repo.GeocoderRequestPort
 import br.com.sf.geocoder.core.domain.ports.repo.GeocoderSolutionPort
 import kotlinx.coroutines.flow.Flow
@@ -37,4 +38,10 @@ class SolverHistoryController(
 				ResponseEntity.ok(it)
 			}
 	}
+
+	/** Latest result (coordinate + metrics) of every solver that has run for the problem, to compare solvers. */
+	@GetMapping("/{problemId}/comparison", produces = [MediaType.APPLICATION_JSON_VALUE])
+	suspend fun comparison(
+		@PathVariable problemId: Long,
+	): ResponseEntity<List<SolverSolution>> = ResponseEntity.ok(geocoderSolutionPort.solutionsBySolver(problemId))
 }
