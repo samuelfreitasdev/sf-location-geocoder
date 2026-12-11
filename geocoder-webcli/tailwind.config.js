@@ -1,3 +1,8 @@
+import { createRequire } from 'node:module'
+
+// the package is ESM ("type": "module") and daisyUI 4 ships CommonJS
+const require = createRequire(import.meta.url)
+
 /** @type {import('tailwindcss').Config} */
 export default {
 	content: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],

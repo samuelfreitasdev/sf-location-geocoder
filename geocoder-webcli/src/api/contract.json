@@ -1,8 +1,10 @@
 {
   "endpoints": [
     "DELETE /api/problems/{id}",
+    "GET /api/evaluation",
     "GET /api/problems",
     "GET /api/problems/{id}",
+    "GET /api/problems/{id}/recommendation",
     "GET /api/solver-history/{problemId}/comparison",
     "GET /api/solver-history/{problemId}/requests/{solverName}",
     "GET /api/solver-history/{problemId}/solutions",
@@ -16,7 +18,10 @@
     "PUT /api/problems/{id}/update"
   ],
   "schemas": {
+    "CaseResult": ["caseName", "category", "durationMs", "errorMeters?", "solver"],
+    "CategoryScore": ["cases", "category", "scores"],
     "Coordinate": ["lat", "lng"],
+    "EvaluationReport": ["byCategory", "overall", "results"],
     "GeocoderProblem": ["id", "name", "points"],
     "GeocoderRequest": ["problemId", "requestKey", "solver", "status"],
     "GeocoderSolution": ["isEmpty", "metrics?", "problem", "suggestedCoordinate"],
@@ -25,6 +30,8 @@
     "PageGeocoderSummary": ["content?", "empty?", "first?", "last?", "number?", "numberOfElements?", "pageable?", "size?", "sort?", "totalElements?", "totalPages?"],
     "PageableObject": ["offset?", "pageNumber?", "pageSize?", "paged?", "sort?", "unpaged?"],
     "SolverMetrics": ["confidence?", "durationMs?", "inliers?", "radius95Meters?", "totalPoints?"],
+    "SolverRecommendation": ["basedOnCases", "category", "expectedErrorMeters?", "solver?"],
+    "SolverScore": ["cases", "failures", "meanDurationMs", "meanErrorMeters?", "medianErrorMeters?", "solver", "worstErrorMeters?"],
     "SolverSolution": ["coordinate", "metrics?", "problemId", "solver", "status", "updatedAt"],
     "SortObject": ["empty?", "sorted?", "unsorted?"]
   }

@@ -185,6 +185,9 @@ export interface paths {
 		patch?: never
 		trace?: never
 	}
+	'/api/problems/{id}/recommendation': {
+		get: operations['recommendation']
+	}
 	'/api/problems/{id}': {
 		parameters: {
 			query?: never
@@ -200,6 +203,9 @@ export interface paths {
 		head?: never
 		patch?: never
 		trace?: never
+	}
+	'/api/evaluation': {
+		get: operations['report']
 	}
 }
 export type webhooks = Record<string, never>
@@ -262,6 +268,15 @@ export interface components {
 			/** Format: date-time */
 			updatedAt: string
 		}
+		SolverRecommendation: {
+			/** @enum {string} */
+			category: 'FEW_POINTS' | 'MULTIMODAL' | 'OUTLIERS' | 'ELONGATED' | 'NOISY' | 'CLEAN'
+			solver?: string | null
+			/** Format: double */
+			expectedErrorMeters?: number | null
+			/** Format: int32 */
+			basedOnCases: number
+		}
 		GeocoderSummary: {
 			/** Format: int64 */
 			id: number
@@ -312,6 +327,43 @@ export interface components {
 			empty?: boolean
 			sorted?: boolean
 			unsorted?: boolean
+		}
+		CaseResult: {
+			caseName: string
+			/** @enum {string} */
+			category: 'FEW_POINTS' | 'MULTIMODAL' | 'OUTLIERS' | 'ELONGATED' | 'NOISY' | 'CLEAN'
+			solver: string
+			/** Format: double */
+			errorMeters?: number | null
+			/** Format: int64 */
+			durationMs: number
+		}
+		CategoryScore: {
+			/** @enum {string} */
+			category: 'FEW_POINTS' | 'MULTIMODAL' | 'OUTLIERS' | 'ELONGATED' | 'NOISY' | 'CLEAN'
+			/** Format: int32 */
+			cases: number
+			scores: components['schemas']['SolverScore'][]
+		}
+		EvaluationReport: {
+			results: components['schemas']['CaseResult'][]
+			overall: components['schemas']['SolverScore'][]
+			byCategory: components['schemas']['CategoryScore'][]
+		}
+		SolverScore: {
+			solver: string
+			/** Format: int32 */
+			cases: number
+			/** Format: int32 */
+			failures: number
+			/** Format: double */
+			meanErrorMeters?: number | null
+			/** Format: double */
+			medianErrorMeters?: number | null
+			/** Format: double */
+			worstErrorMeters?: number | null
+			/** Format: double */
+			meanDurationMs: number
 		}
 	}
 	responses: never
@@ -594,6 +646,21 @@ export interface operations {
 			}
 		}
 	}
+	recommendation: {
+		parameters: {
+			path: {
+				id: number
+			}
+		}
+		responses: {
+			/** @description OK */
+			200: {
+				content: {
+					'application/json': components['schemas']['SolverRecommendation']
+				}
+			}
+		}
+	}
 	show: {
 		parameters: {
 			query?: never
@@ -633,6 +700,21 @@ export interface operations {
 					[name: string]: unknown
 				}
 				content?: never
+			}
+		}
+	}
+	report: {
+		parameters: {
+			query?: {
+				refresh?: boolean
+			}
+		}
+		responses: {
+			/** @description OK */
+			200: {
+				content: {
+					'application/json': components['schemas']['EvaluationReport']
+				}
 			}
 		}
 	}
