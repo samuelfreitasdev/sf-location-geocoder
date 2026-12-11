@@ -22,7 +22,8 @@ tasks {
     }
 
     register<NpmTask>("build") {
-        dependsOn(npmInstall)
+        // the unit tests (and the API contract test) run with every build, so CI covers the web client too
+        dependsOn(npmInstall, "test")
         group = "build"
         description = "Build the client bundle"
         args.set(listOf("run", "build"))
