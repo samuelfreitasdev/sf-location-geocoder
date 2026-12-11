@@ -22,8 +22,11 @@ spring:
   jackson:
     serialization:
       indent_output: true
-      write_dates_as_timestamps: false
-      write_durations_as_timestamps: false
+    # Jackson 3 moved the date and time switches out of SerializationFeature
+    datatype:
+      datetime:
+        write_dates_as_timestamps: false
+        write_durations_as_timestamps: false
   hazelcast:
     config: classpath:hazelcast.yaml
   jmx:
@@ -67,10 +70,10 @@ camel:
   component:
     hazelcast-queue:
       enabled: true
-      hazelcast-instance: geocoder
+      hazelcast-instance: "#bean:hazelcastInstance"
     hazelcast-topic:
       enabled: true
-      hazelcast-instance: geocoder
+      hazelcast-instance: "#bean:hazelcastInstance"
   main:
     dev-console-enabled: true
     name: geocoder

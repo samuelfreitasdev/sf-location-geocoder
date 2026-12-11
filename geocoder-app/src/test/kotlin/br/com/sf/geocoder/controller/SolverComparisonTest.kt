@@ -16,6 +16,7 @@ import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient
 import org.springframework.test.context.junit.jupiter.SpringExtension
 import org.springframework.test.web.reactive.server.WebTestClient
 import org.springframework.test.web.reactive.server.expectBody
@@ -24,6 +25,7 @@ import org.testcontainers.containers.PostgreSQLContainer
 import java.time.Duration
 
 @ExtendWith(SpringExtension::class)
+@AutoConfigureWebTestClient
 @SpringBootTest(
 	webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
 	properties = ["geocoder.sample-data.enabled=false"],
@@ -172,7 +174,7 @@ class SolverComparisonTest {
 				.responseBody!!
 
 		assertTrue(summary.contains("\"id\" : ${problem.id}"), summary)
-		assertTrue(summary.contains("\"nlocations\" : 13"), summary)
+		assertTrue(summary.contains("\"nLocations\" : 13"), summary)
 		assertTrue(summary.contains("\"numSolverRequests\" : 1"), summary)
 	}
 }
