@@ -2,6 +2,7 @@ package br.com.sf.geocoder.bootstrap
 
 import br.com.sf.geocoder.core.domain.model.Coordinate
 import br.com.sf.geocoder.core.domain.model.GeocoderProblem
+import br.com.sf.geocoder.core.evaluation.EvaluationCase
 import java.util.Locale
 import java.util.Random
 import kotlin.math.cos
@@ -74,6 +75,16 @@ object SampleProblems {
 			),
 			problem("Inglaterra · Manchester · Ruído alto · σ 20 m · 45 pts", MANCHESTER, gaussian(MANCHESTER, 45, 20.0, seed = 23)),
 		)
+
+	private val TRUTH_PATTERN = Regex("""verdade (-?\d+\.\d+),(-?\d+\.\d+)""")
+
+	/** True location written in the name of a synthetic example, or null when the name carries none. */
+	fun truthOf(name: String): Coordinate? =
+		TRUTH_PATTERN.find(name)?.destructured?.let { (lat, lng) -> Coordinate(lat.toDouble(), lng.toDouble()) }
+
+	/** Synthetic examples as evaluation cases: the points to solve and the truth to compare against. */
+	fun evaluationCases(): List<EvaluationCase> =
+		synthetic().mapNotNull { problem -> truthOf(problem.name)?.let { EvaluationCase(problem.name, problem, it) } }
 
 	/**
 	 * Real delivery coordinates from a CSV with a DESCRIPTION column (grouped: one problem per description) and

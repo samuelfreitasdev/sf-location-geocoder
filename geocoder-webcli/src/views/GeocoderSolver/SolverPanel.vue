@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, toRefs } from 'vue'
-import { type GeocoderProblem, type GeocoderSolution } from '../../api'
+import { type GeocoderProblem, type GeocoderSolution, type SolverRecommendation } from '../../api'
 import { until } from '@vueuse/core'
 import { t } from '../../i18n'
 import { formatCoordinate, formatDuration, formatMeters, formatPercent } from '../../utils/format'
@@ -12,6 +12,7 @@ const props = defineProps<{
 	wsStatus: string | null
 	selectedSolver: string
 	solvers: string[]
+	recommendation?: SolverRecommendation | null
 }>()
 
 const emit = defineEmits<{
@@ -76,6 +77,32 @@ async function wrapperClear() {
 				<option v-for="solver in solvers" :key="solver" :value="solver">{{ solver }}</option>
 			</select>
 		</label>
+
+		<div
+			v-if="recommendation?.solver"
+			class="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 p-2 text-sm"
+		>
+			<div class="min-w-0">
+				<p class="text-xs font-medium uppercase tracking-wide opacity-60">{{ t('solver.suggested') }}</p>
+				<p class="truncate font-medium">{{ recommendation.solver }}</p>
+				<p class="text-xs opacity-60">
+					{{
+						t('solver.suggestedWhy', {
+							category: t(`category.${recommendation.category}`),
+							error: formatMeters(recommendation.expectedErrorMeters),
+							n: recommendation.basedOnCases,
+						})
+					}}
+				</p>
+			</div>
+			<button
+				class="btn btn-primary btn-outline btn-xs"
+				:disabled="editorSelectedSolver === recommendation.solver"
+				@click="editorSelectedSolver = recommendation.solver"
+			>
+				{{ t('solver.useSuggested') }}
+			</button>
+		</div>
 
 		<div class="grid grid-cols-3 gap-2">
 			<button class="btn btn-primary btn-sm" :disabled="!isWsConnected || isRunning" @click="$emit('onSolve')">
