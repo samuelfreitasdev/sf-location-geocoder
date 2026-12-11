@@ -1,46 +1,15 @@
-# web-client
+# geocoder-webcli
 
-This template should help get you started developing with Vue 3 in Vite.
+Web client (SPA) of the geocoder: Vue 3, Vite, Tailwind CSS 4 + daisyUI 5, Leaflet maps and ApexCharts.
+It is built by Gradle and served by `geocoder-app`.
 
-## Recommended IDE Setup
-
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur) + [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=Vue.vscode-typescript-vue-plugin).
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=Vue.vscode-typescript-vue-plugin) to make the TypeScript language service aware of `.vue` types.
-
-If the standalone TypeScript plugin doesn't feel fast enough to you, Volar has also implemented a [Take Over Mode](https://github.com/johnsoncodehk/volar/discussions/471#discussioncomment-1361669) that is more performant. You can enable it by the following steps:
-
-1. Disable the built-in TypeScript Extension
-    1) Run `Extensions: Show Built-in Extensions` from VSCode's command palette
-    2) Find `TypeScript and JavaScript Language Features`, right click and select `Disable (Workspace)`
-2. Reload the VSCode window by running `Developer: Reload Window` from the command palette.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vitejs.dev/config/).
-
-## Project Setup
-
-```sh
-npm install
+```shell
+npm run dev          # dev server on :3000, proxies /api and /ws to API_TARGET (default http://localhost:8080)
+npm run build        # type-check + production bundle
+npm test             # vitest (utilities, i18n and the API contract)
+npm run lint         # eslint (flat config), npm run format for prettier
+npm run generate-ts-api   # regenerate src/api/generated/api.d.ts from the running backend (API_DOCS_URL to change)
 ```
 
-### Compile and Hot-Reload for Development
-
-```sh
-npm run dev
-```
-
-### Type-Check, Compile and Minify for Production
-
-```sh
-npm run build
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
-```
+`src/api/generated/api.d.ts` is generated: do not edit it by hand. After an intended API change see
+`ApiContractTest` in `geocoder-app`.
