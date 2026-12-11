@@ -16,10 +16,10 @@ previous events to determine an accurate coordinate.
 
 * Six solvers that can run side by side on the same problem and be compared on a map and in a table;
 * **Evaluation** (`/evaluation`): every solver is run on synthetic examples with a known true location, and the mean,
-  median and worst error are reported, overall and per kind of problem (few points, two entrances, outliers, elongated,
-  noisy, clean);
+median and worst error are reported, overall and per kind of problem (few points, two entrances, outliers, elongated,
+noisy, clean);
 * **Automatic suggestion**: the kind of problem is detected from the shape of its points and the solver page suggests
-  the solver that did best on that kind (`GET /api/problems/{id}/recommendation`);
+the solver that did best on that kind (`GET /api/problems/{id}/recommendation`);
 * Example problems in New York, Fortaleza, São Paulo and England created at startup in the `dev` profile;
 * Address search worldwide (OpenStreetMap Nominatim), Portuguese and English interface, light and dark themes.
 
@@ -91,11 +91,11 @@ container) does not: set `GEOCODER_SAMPLE_DATA_ENABLED=true` to ask for them. Sw
 ```
 
 * Coverage is measured with JaCoCo; `build` fails when a module drops below its floor (`buildSrc`, `geocoder.base`).
-  Reports are in `<module>/build/reports/jacoco/test/html`.
+Reports are in `<module>/build/reports/jacoco/test/html`.
 * The REST contract is guarded by `ApiContractTest` (backend) and `contract.test.ts` (web client), which keep
-  `geocoder-webcli/src/api/contract.json` and the generated `api.d.ts` in sync with the API. After an intended API
-  change, see the comment in `ApiContractTest`.
+`geocoder-webcli/src/api/contract.json` and the generated `api.d.ts` in sync with the API. After an intended API
+change, see the comment in `ApiContractTest`.
 * To add a solver: create a module under `geocoder-solvers/` (copy an existing one), extend
-  `br.com.sf.geocoder.core.solver.spi.Solver`, list the class in `META-INF/services/br.com.sf.geocoder.core.solver.spi.Solver`,
-  add the module to `settings.gradle.kts` and as an `implementation` of `geocoder-app`. It then shows up in the
-  evaluation automatically.
+`br.com.sf.geocoder.core.solver.spi.Solver`, list the class in `META-INF/services/br.com.sf.geocoder.core.solver.spi.Solver`,
+add the module to `settings.gradle.kts` and as an `implementation` of `geocoder-app`. It then shows up in the
+evaluation automatically.
