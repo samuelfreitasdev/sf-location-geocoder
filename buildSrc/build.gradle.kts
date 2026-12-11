@@ -16,4 +16,6 @@ dependencies {
     implementation(libs.gradleplugin.kotlin)
     implementation(libs.gradleplugin.spotless)
     implementation(libs.gradleplugin.properties)
+    // the Flyway Gradle plugin discovers its database support on the build classpath (Flyway 10+ split it out)
+    implementation(libs.flyway.postgres)
 }
