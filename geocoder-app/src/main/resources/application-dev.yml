@@ -1,0 +1,4 @@
+# Local development (activated by `./gradlew :geocoder-app:bootRun`): start with example data to try the solvers on.
+geocoder:
+  sample-data:
+    enabled: ${GEOCODER_SAMPLE_DATA_ENABLED:true}

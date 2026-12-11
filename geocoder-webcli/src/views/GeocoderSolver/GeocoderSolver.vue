@@ -3,8 +3,13 @@ import { GeocoderPageLayout, GeocoderSolverPanelLayout } from '../../layout'
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import SolverPanel from './SolverPanel.vue'
-import { type GeocoderProblem, GeocoderSolution, type GeocoderSolutionRequest } from '../../api'
-import { type AfterFetchContext, useFetch, useWebSocket, watchOnce } from '@vueuse/core'
+import {
+	type GeocoderProblem,
+	GeocoderSolution,
+	type GeocoderSolutionRequest,
+	type SolverRecommendation,
+} from '../../api'
+import { type AfterFetchContext, useFetch, useWebSocket } from '@vueuse/core'
 import SolverMap from '../../views/GeocoderSolver/SolverMap.vue'
 import SolverComparison from './SolverComparison.vue'
 import NotFound from '../NotFound.vue'
@@ -57,6 +62,9 @@ const { isFetching, data: solvers } = useFetch(solverNamesUrl, {
 	.get()
 	.json<string[]>()
 
+const recommendationUrl = computed(() => `/api/problems/${route.params.id}/recommendation`)
+const { data: recommendation } = useFetch(recommendationUrl, { immediate: true }).get().json<SolverRecommendation>()
+
 const solverNames = computed(() => solvers.value ?? [])
 const problemPoints = computed(() => problem.value?.points ?? [])
 const { rows, consensus, runningAll, refresh, runAll, toggleVisible } = useSolverComparison(
@@ -108,8 +116,14 @@ async function cleanAction() {
 	}
 }
 
-watchOnce(solvers, () => {
-	selectedSolver.value = (solvers.value && solvers.value[0]) || ''
+// start on the solver the evaluation recommends for this kind of problem, when it is available
+const initialChoiceDone = ref(false)
+watch([solvers, recommendation], () => {
+	if (initialChoiceDone.value || !solvers.value?.length) return
+	const suggested = recommendation.value?.solver
+	selectedSolver.value = suggested && solvers.value.includes(suggested) ? suggested : solvers.value[0]
+	// wait for the recommendation before settling, unless it failed to load
+	if (recommendation.value) initialChoiceDone.value = true
 })
 
 // a solver finished (or was cleared): bring the comparison table up to date
@@ -141,6 +155,7 @@ function afterSolutionFetch(ctx: AfterFetchContext) {
 					:solution="solution?.solution as GeocoderSolution"
 					:problem="problem"
 					:solvers="solvers || []"
+					:recommendation="recommendation"
 					:solver-status="solverStatus"
 					:ws-status="status"
 					@on-solve="solveAction"

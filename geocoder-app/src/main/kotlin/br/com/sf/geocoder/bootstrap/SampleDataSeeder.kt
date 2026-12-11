@@ -17,7 +17,7 @@ private val logger = KotlinLogging.logger {}
  * Creates the example problems at startup, so there is always data to try the solvers on.
  *
  * Idempotent: a problem is only created when none with the same name exists, so restarting does not duplicate
- * anything (a deleted example comes back on the next start). Turn it off with `geocoder.sample-data.enabled=false`.
+ * anything (a deleted example comes back on the next start). Only active with the `dev` profile (bootRun) or `geocoder.sample-data.enabled=true`.
  */
 @Component
 @ConditionalOnProperty(prefix = "geocoder.sample-data", name = ["enabled"], havingValue = "true")

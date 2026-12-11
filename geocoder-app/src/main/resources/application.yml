@@ -42,8 +42,9 @@ spring:
 geocoder:
   sample-data:
     # creates the example problems (synthetic with known truth + anonymized real ones) at startup; idempotent.
-    # Set GEOCODER_SAMPLE_DATA_ENABLED=false in production.
-    enabled: ${GEOCODER_SAMPLE_DATA_ENABLED:true}
+    # Off by default so production never gets example data: the `dev` profile (used by bootRun) turns it on,
+    # or set GEOCODER_SAMPLE_DATA_ENABLED=true.
+    enabled: ${GEOCODER_SAMPLE_DATA_ENABLED:false}
 
 camel:
   route:
