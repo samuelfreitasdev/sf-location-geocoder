@@ -41,7 +41,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       # formatting + compile + unit tests + integration tests (Testcontainers) + webcli build
       - name: Build
