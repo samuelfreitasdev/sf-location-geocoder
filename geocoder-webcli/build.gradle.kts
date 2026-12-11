@@ -8,6 +8,8 @@ project.layout.buildDirectory.set(file("dist"))
 
 node {
     download.set(true)
+    // Vite 7+ needs Node 20.19+ or 22.12+
+    version.set("22.12.0")
 }
 
 tasks {
