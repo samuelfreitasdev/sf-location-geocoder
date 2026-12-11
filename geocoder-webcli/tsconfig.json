@@ -12,6 +12,7 @@
 		"allowImportingTsExtensions": true,
 		"resolveJsonModule": true,
 		"isolatedModules": true,
+		"types": ["vite/client", "node"],
 		"noEmit": true,
 
 		/* Linting */
@@ -20,6 +21,6 @@
 		"noUnusedParameters": true,
 		"noFallthroughCasesInSwitch": true
 	},
-	"include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.vue"],
+	"include": ["env.d.ts", "src/**/*.ts", "src/**/*.d.ts", "src/**/*.vue"],
 	"references": [{ "path": "./tsconfig.node.json" }]
 }
