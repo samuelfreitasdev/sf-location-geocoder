@@ -138,3 +138,5 @@ Regras práticas:
    a área.
 
 Ele aparece automaticamente na lista de solvers, na comparação e na avaliação.
+
+Todo documento de solver termina com referências numeradas a obras publicadas e diz quais escolhas são do próprio projeto. O documento de um solver novo faz o mesmo.

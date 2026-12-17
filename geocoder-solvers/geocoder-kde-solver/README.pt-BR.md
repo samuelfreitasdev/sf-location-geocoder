@@ -48,6 +48,8 @@ altura = exp(−d² / (2 × h²))
 `exp(x)` é o número 2,718 elevado a `x`. No próprio ponto (`d = 0`) a altura é 1. A uma distância `h`, é 0,61. A `2 × h`,
 é 0,14. A `3 × h`, é quase 0.
 
+Fontes: [1].
+
 ### Passo 2: somar os montinhos
 
 A altura da montanha em um lugar é a soma das alturas de todos os pontos (o sinal `Σ` significa "some para todos").
@@ -55,6 +57,8 @@ A altura da montanha em um lugar é a soma das alturas de todos os pontos (o sin
 ```text
 montanha(lugar) = Σ exp(−dᵢ² / (2 × h²))          (dᵢ é a distância até o ponto número i)
 ```
+
+Fontes: [1], [2].
 
 ### Passo 3: escolher a largura `h`
 
@@ -72,6 +76,8 @@ Para que pontos absurdos não aumentem `h`, `σ` é o menor entre dois valores: 
 em relação à média) e a **largura da metade central** dos dados (do ponto que está em 25% até o que está em 75% da lista
 ordenada) dividida por 1,34.
 
+Fontes: [2].
+
 ### Passo 4: subir a montanha
 
 Parados em um lugar, olhamos os pontos ao redor. Fazemos uma média em que cada ponto pesa a altura que ele põe ali, e
@@ -81,6 +87,8 @@ andamos até essa média. Repetindo, chegamos a um topo.
 peso = exp(−d² / (2 × h²))
 novo lugar = Σ(peso × ponto) / Σ peso
 ```
+
+Fontes: [3], [4].
 
 ## 5. O algoritmo
 
@@ -98,6 +106,8 @@ SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
 4. confiança = fração dos pontos a até 4 × h desse topo
 ```
 Partir de todos os pontos garante que nenhum morro seja esquecido.
+
+Fontes: [4].
 
 ## 6. Quanto custa rodar
 
@@ -162,10 +172,6 @@ ajuste que mais importa é `h`.
 
 Cerca de 0,6 m em duas entradas; cerca de 49 m em lugares compridos.
 
-## 11. Para saber mais
-
-Silverman (1986), *Density Estimation*; Comaniciu e Meer (2002), sobre mean-shift.
-
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
@@ -180,3 +186,25 @@ Silverman (1986), *Density Estimation*; Comaniciu e Meer (2002), sobre mean-shif
 | `h` | tamanho de cada montinho, em metros |
 | `k` | número de repetições |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+
+## Referências
+
+Uma **referência** é uma obra publicada (artigo ou livro) que dá base ao que está escrito aqui. Os números entre colchetes, como [1], apontam para a lista abaixo. **DOI** é o número de identificação permanente de uma publicação: clicando nele abre a página da editora, mas o texto completo pode ser pago. Os títulos ficam no idioma original, para você conseguir procurá-los.
+
+1. Parzen, E. (1962). On estimation of a probability density function and mode. *The Annals of Mathematical Statistics*, 33(3), 1065–1076. DOI: [10.1214/aoms/1177704472](https://doi.org/10.1214/aoms/1177704472)
+    - Sustenta: somar um montinho por ponto para estimar onde os dados se concentram, e ficar com o topo mais alto.
+2. Silverman, B. W. (1986). *Density Estimation for Statistics and Data Analysis*. Chapman and Hall. DOI: [10.1201/9781315140919](https://doi.org/10.1201/9781315140919)
+    - Sustenta: a regra prática para escolher a largura dos montinhos.
+3. Fukunaga, K.; Hostetler, L. (1975). The estimation of the gradient of a density function, with applications in pattern recognition. *IEEE Transactions on Information Theory*, 21(1), 32–40. DOI: [10.1109/TIT.1975.1055330](https://doi.org/10.1109/TIT.1975.1055330)
+    - Sustenta: a origem da subida por médias ponderadas repetidas (mean shift).
+4. Comaniciu, D.; Meer, P. (2002). Mean shift: a robust approach toward feature space analysis. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 24(5), 603–619. DOI: [10.1109/34.1000236](https://doi.org/10.1109/34.1000236)
+    - Sustenta: a subida até o topo de cada monte e por que ela chega a um.
+
+### O que é escolha deste projeto
+
+O método vem das obras acima. Os itens abaixo são decisões deste projeto e **não** foram tirados delas:
+
+- a regra de Silverman foi escrita para uma direção e com uma constante um pouco diferente; a combinação usada aqui (`σ × n^(−1/6)` com um `σ` resistente a pontos absurdos) é uma adaptação, assim como o mínimo de 0,5 m e o raio `4 × h` da confiança;
+- o custo computacional da seção 6, contado a partir do código deste projeto;
+- os resultados de testes da seção 10, produzidos por este projeto;
+- a analogia da seção 3, escrita apenas para explicar.

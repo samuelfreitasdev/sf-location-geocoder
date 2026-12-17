@@ -43,19 +43,27 @@ changes much.
 
 With the data `10, 11, 12, 13, 100`, a draw of 5 may give `10, 12, 12, 13, 100`: 12 came out twice and 11 did not.
 
+Sources: [1].
+
 ### Step 2: the centre of each sample
 
 For each sample we find the geometric median: start at the mean and repeat a mean where each point weighs `1 / distance`,
 until it stops moving (Weiszfeld's method, explained in [GeoMedianSolver](../geocoder-geomedian-solver/README.md)).
 
+Sources: [2].
+
 ### Step 3: combine the 200 answers
 
 The **final answer** is the median (middle value) of the 200 positions, taken separately east-west and north-south.
+
+Sources: [1].
 
 ### Step 4: measure the doubt
 
 We measure the distance from each of the 200 answers to the final one and sort them. The 190th is the 95% radius, because 190
 is 95% of 200. Answers close together give a small radius; spread out, a large one.
+
+Sources: [3].
 
 ## 5. The algorithm
 
@@ -76,6 +84,8 @@ OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
 5. confidence = share of points within 2 × (median of the distances), at least 1 m
 ```
 A seed makes the draws repeat, which is useful in tests.
+
+Sources: [1], [3].
 
 ## 6. What it costs to run
 
@@ -140,10 +150,6 @@ median for your calculation.
 
 Mean error about 3.9 m.
 
-## 11. To learn more
-
-Efron (1979), the paper that introduced the bootstrap.
-
 ## Symbols
 
 | Symbol | Meaning |
@@ -155,3 +161,23 @@ Efron (1979), the paper that introduced the bootstrap.
 | `B` | number of resamples |
 | `k` | number of repetitions |
 | `O(…)` | how work grows when the input grows |
+
+## References
+
+A **reference** is a published work (article or book) that backs what is written here. The numbers in square brackets, such as [1], point to the list below. A **DOI** is the permanent identification number of a publication: clicking it opens the publisher's page, although the full text may be paid.
+
+1. Efron, B. (1979). Bootstrap methods: another look at the jackknife. *The Annals of Statistics*, 7(1), 1–26. DOI: [10.1214/aos/1176344552](https://doi.org/10.1214/aos/1176344552)
+    - Supports: the bootstrap: draw with replacement many times to measure the doubt of an estimate.
+2. Weiszfeld, E. (1937). Sur le point pour lequel la somme des distances de n points donnés est minimum. *Tohoku Mathematical Journal*, 43, 355–386. English translation by F. Plastria (2009), *Annals of Operations Research*, 167, 7–41. DOI: [10.1007/s10479-008-0352-z](https://doi.org/10.1007/s10479-008-0352-z)
+    - Supports: the repeated weighted mean (weight = 1 / distance) that finds the geometric median.
+3. Efron, B.; Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. Chapman and Hall/CRC. DOI: [10.1201/9780429246593](https://doi.org/10.1201/9780429246593)
+    - Supports: how many draws to make and how to build a 95% margin from the sorted results.
+
+### What is this project's own choice
+
+The method comes from the works above. The points below are decisions of this project and are **not** taken from them:
+
+- using the geometric median on each sample, 200 samples, taking the median of the 200 answers and the way the confidence is computed;
+- the computational cost in section 6, counted from this project's code;
+- the test results in section 10, produced by this project;
+- the analogy in section 3, written only to explain.

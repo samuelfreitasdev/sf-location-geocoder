@@ -48,6 +48,8 @@ Procurar um objeto no escuro, um passo de cada vez. Se o novo lugar explica melh
 pontos que vi?". A regra de Bayes diz que, sem preferência inicial por nenhum lugar, os lugares que explicam melhor os
 pontos são os mais prováveis.
 
+Fontes: [1].
+
 ### Passo 2: quão provável é um ponto
 
 Usamos o desenho do sino: perto do centro é comum, longe é raro. Misturamos dois sinos com o mesmo centro:
@@ -63,6 +65,8 @@ pontos, com no mínimo 20 m. Cada sino é calculado assim, com `d` = distância 
 sino(d, largura) = exp(−d² / (2 × largura²)) / (2 × 3,14159 × largura²)
 ```
 
+Fontes: [2].
+
 ### Passo 3: juntar todos os pontos
 
 A chance de ver todos os pontos é a **multiplicação** das chances de cada um. Multiplicar muitos números pequenos produz
@@ -71,6 +75,8 @@ um número que o computador arredonda para zero. Por isso somamos os logaritmos,
 ```text
 nota(lugar) = ln(chance do ponto 1) + ln(chance do ponto 2) + ... 
 ```
+
+Fontes: [1].
 
 ### Passo 4: o passeio
 
@@ -87,6 +93,8 @@ aceita se ln(número sorteado entre 0 e 1) < nota(novo) − nota(atual)
 
 O mesmo é feito para a largura `σ`: propomos um valor novo e aceitamos ou não.
 
+Fontes: [3], [4].
+
 ### Passo 5: o resultado
 
 A resposta é a **média** das posições anotadas. O raio de 95% é a distância, a partir da resposta, que contém 95 de cada
@@ -94,11 +102,15 @@ A resposta é a **média** das posições anotadas. O raio de 95% é a distânci
 
 A **confiança** é a fração dos pontos que parecem ter vindo do sino estreito, ou seja, que parecem medidas normais.
 
+Fontes: [1].
+
 ### Passo 6: conferir
 
 Quatro passeios independentes devem chegar à mesma região. O número **R-hat** compara o quanto os quatro passeios
 diferem entre si com o quanto cada um se espalha. Perto de 1, concordam. A partir de 1,1, não confiamos, e a confiança
 vira 0.
+
+Fontes: [1], [5].
 
 ## 5. O algoritmo
 
@@ -125,6 +137,8 @@ SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
 6. calcule o R-hat; confiança = fração de pontos bons, ou 0 se R-hat ≥ 1,1
 ```
 Depois do aquecimento o tamanho do passo não muda mais, para o método continuar matematicamente correto.
+
+Fontes: [3], [4], [6].
 
 ## 6. Quanto custa rodar
 
@@ -192,10 +206,6 @@ velocidade de propagação de uma doença. Troque só a função que calcula a n
 
 O melhor em lugares compridos (cerca de 3 m) e fraco em duas entradas. Os números variam entre execuções.
 
-## 11. Para saber mais
-
-Gelman e outros, *Bayesian Data Analysis*; Metropolis (1953) e Hastings (1970); Gelman e Rubin (1992).
-
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
@@ -210,3 +220,29 @@ Gelman e outros, *Bayesian Data Analysis*; Metropolis (1953) e Hastings (1970); 
 | `W` | espalhamento de todos os pontos |
 | `c, i` | número de cadeias e de passos por cadeia |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+
+## Referências
+
+Uma **referência** é uma obra publicada (artigo ou livro) que dá base ao que está escrito aqui. Os números entre colchetes, como [1], apontam para a lista abaixo. **DOI** é o número de identificação permanente de uma publicação: clicando nele abre a página da editora, mas o texto completo pode ser pago. Os títulos ficam no idioma original, para você conseguir procurá-los.
+
+1. Gelman, A.; Carlin, J. B.; Stern, H. S.; Dunson, D. B.; Vehtari, A.; Rubin, D. B. (2013). *Bayesian Data Analysis*, 3rd ed. Chapman and Hall/CRC. DOI: [10.1201/b16018](https://doi.org/10.1201/b16018)
+    - Sustenta: livro-texto sobre a regra de Bayes, somas de logaritmos, aquecimento, ajuste do passo e leitura do R-hat.
+2. Box, G. E. P.; Tiao, G. C. (1968). A Bayesian approach to some outlier problems. *Biometrika*, 55(1), 119–129. DOI: [10.1093/biomet/55.1.119](https://doi.org/10.1093/biomet/55.1.119)
+    - Sustenta: tratar erros grosseiros misturando um sino estreito com um largo, usando a regra de Bayes.
+3. Metropolis, N.; Rosenbluth, A. W.; Rosenbluth, M. N.; Teller, A. H.; Teller, E. (1953). Equation of state calculations by fast computing machines. *The Journal of Chemical Physics*, 21(6), 1087–1092. DOI: [10.1063/1.1699114](https://doi.org/10.1063/1.1699114)
+    - Sustenta: a regra que sempre aceita uma melhora e às vezes aceita uma piora.
+4. Hastings, W. K. (1970). Monte Carlo sampling methods using Markov chains and their applications. *Biometrika*, 57(1), 97–109. DOI: [10.1093/biomet/57.1.97](https://doi.org/10.1093/biomet/57.1.97)
+    - Sustenta: a forma geral dessa regra, usada para passear pelos lugares prováveis.
+5. Gelman, A.; Rubin, D. B. (1992). Inference from iterative simulation using multiple sequences. *Statistical Science*, 7(4), 457–472. DOI: [10.1214/ss/1177011136](https://doi.org/10.1214/ss/1177011136)
+    - Sustenta: rodar vários passeios e compará-los com o R-hat.
+6. Roberts, G. O.; Gelman, A.; Gilks, W. R. (1997). Weak convergence and optimal scaling of random walk Metropolis algorithms. *The Annals of Applied Probability*, 7(1), 110–120. DOI: [10.1214/aoap/1034625254](https://doi.org/10.1214/aoap/1034625254)
+    - Sustenta: por que a proporção de passos aceitos importa e não deve ser nem muito alta nem muito baixa.
+
+### O que é escolha deste projeto
+
+O método vem das obras acima. Os itens abaixo são decisões deste projeto e **não** foram tirados delas:
+
+- a mistura de 80% / 20%, o mínimo de 20 m para `W`, as 4 cadeias de 4 000 passos, os 1 000 passos de aquecimento e a meta de 30% de passos aceitos;
+- o custo computacional da seção 6, contado a partir do código deste projeto;
+- os resultados de testes da seção 10, produzidos por este projeto;
+- a analogia da seção 3, escrita apenas para explicar.

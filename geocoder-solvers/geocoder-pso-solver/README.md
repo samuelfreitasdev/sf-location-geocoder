@@ -55,6 +55,8 @@ score(place) = Σ ln(1 + (d / σ)²)
 
 `σ` is estimated as the median of the distances to the median point, divided by 1.177.
 
+Sources: [1], [2].
+
 ### Step 2: moving an explorer
 
 Each explorer has a position `x` and a velocity `v` (how much it moves per round). Every round:
@@ -67,6 +69,8 @@ x = x + v
 ```
 
 `r₁` and `r₂` are random numbers between 0 and 1.
+
+Sources: [3], [4], [5].
 
 ### Step 3: an example on a line
 
@@ -95,6 +99,8 @@ OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
 5. confidence = share of points within 3 × σ
 ```
 The velocity limit stops a particle from flying far off the map.
+
+Sources: [3], [6].
 
 ## 6. What it costs to run
 
@@ -158,10 +164,6 @@ sensor. Replace the scoring function and the size of the position.
 
 Mean error about 4.3 m; about 1.2 m with wrong points.
 
-## 11. To learn more
-
-Kennedy and Eberhart (1995), the paper that introduced PSO.
-
 ## Symbols
 
 | Symbol | Meaning |
@@ -178,3 +180,29 @@ Kennedy and Eberhart (1995), the paper that introduced PSO.
 | `P, I` | number of particles and of rounds |
 | `log n` | how many times n is halved until reaching 1 |
 | `O(…)` | how work grows when the input grows |
+
+## References
+
+A **reference** is a published work (article or book) that backs what is written here. The numbers in square brackets, such as [1], point to the list below. A **DOI** is the permanent identification number of a publication: clicking it opens the publisher's page, although the full text may be paid.
+
+1. Zhang, Z. (1997). Parameter estimation techniques: a tutorial with application to conic fitting. *Image and Vision Computing*, 15(1), 59–76. DOI: [10.1016/S0262-8856(96)01112-2](https://doi.org/10.1016/S0262-8856(96)01112-2)
+    - Supports: scores that restrain wrong points, among them the one with ln(1 + (d / σ)²), known as Cauchy.
+2. Beckmann, P. (1964). Rayleigh distribution and its generalizations. *Journal of Research of the National Bureau of Standards, Section D*, 68D, 927. DOI: [10.6028/jres.068D.092](https://doi.org/10.6028/jres.068D.092)
+    - Supports: the Rayleigh distribution, which describes the size of an error in two directions; its median is √(2 × ln 2) × σ ≈ 1.177 × σ.
+3. Kennedy, J.; Eberhart, R. (1995). Particle swarm optimization. *Proceedings of ICNN'95, International Conference on Neural Networks*, 4, 1942–1948. DOI: [10.1109/ICNN.1995.488968](https://doi.org/10.1109/ICNN.1995.488968)
+    - Supports: the particle swarm: each explorer is pulled towards its own best and the group's best.
+4. Shi, Y.; Eberhart, R. (1998). A modified particle swarm optimizer. *IEEE International Conference on Evolutionary Computation*, 69–73. DOI: [10.1109/ICEC.1998.699146](https://doi.org/10.1109/ICEC.1998.699146)
+    - Supports: the factor that keeps part of the previous velocity (inertia).
+5. Clerc, M.; Kennedy, J. (2002). The particle swarm: explosion, stability, and convergence in a multidimensional complex space. *IEEE Transactions on Evolutionary Computation*, 6(1), 58–73. DOI: [10.1109/4235.985692](https://doi.org/10.1109/4235.985692)
+    - Supports: where the values near 0.72 and 1.49 come from.
+6. Eberhart, R. C.; Shi, Y. (2000). Comparing inertia weights and constriction factors in particle swarm optimization. *Proceedings of the 2000 Congress on Evolutionary Computation*, 1, 84–88. DOI: [10.1109/CEC.2000.870279](https://doi.org/10.1109/CEC.2000.870279)
+    - Supports: tests of those values together with a velocity limit.
+
+### What is this project's own choice
+
+The method comes from the works above. The points below are decisions of this project and are **not** taken from them:
+
+- the score applied to this location problem, the 30 particles, the 120 rounds, the starting positions and the radius `3 × σ` of the confidence;
+- the computational cost in section 6, counted from this project's code;
+- the test results in section 10, produced by this project;
+- the analogy in section 3, written only to explain.

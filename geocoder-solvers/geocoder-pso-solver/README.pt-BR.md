@@ -56,6 +56,8 @@ em "quantos erros normais". O `ln` segura os pontos muito distantes:
 
 `σ` é estimado como a mediana das distâncias até o ponto mediano, dividida por 1,177.
 
+Fontes: [1], [2].
+
 ### Passo 2: mover um explorador
 
 Cada explorador tem uma posição `x` e uma velocidade `v` (quanto ele anda por rodada). A cada rodada:
@@ -68,6 +70,8 @@ x = x + v
 ```
 
 `r₁` e `r₂` são números sorteados entre 0 e 1.
+
+Fontes: [3], [4], [5].
 
 ### Passo 3: um exemplo numa linha
 
@@ -96,6 +100,8 @@ SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
 5. confiança = fração dos pontos a até 3 × σ
 ```
 O limite de velocidade impede que uma partícula saia voando para longe do mapa.
+
+Fontes: [3], [6].
 
 ## 6. Quanto custa rodar
 
@@ -160,10 +166,6 @@ antenas, calibrar um sensor. Troque a função de nota e o tamanho da posição.
 
 Erro médio de cerca de 4,3 m; cerca de 1,2 m com pontos errados.
 
-## 11. Para saber mais
-
-Kennedy e Eberhart (1995), artigo que apresentou o PSO.
-
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
@@ -180,3 +182,29 @@ Kennedy e Eberhart (1995), artigo que apresentou o PSO.
 | `P, I` | número de partículas e de rodadas |
 | `log n` | quantas vezes se divide n ao meio até chegar em 1 |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+
+## Referências
+
+Uma **referência** é uma obra publicada (artigo ou livro) que dá base ao que está escrito aqui. Os números entre colchetes, como [1], apontam para a lista abaixo. **DOI** é o número de identificação permanente de uma publicação: clicando nele abre a página da editora, mas o texto completo pode ser pago. Os títulos ficam no idioma original, para você conseguir procurá-los.
+
+1. Zhang, Z. (1997). Parameter estimation techniques: a tutorial with application to conic fitting. *Image and Vision Computing*, 15(1), 59–76. DOI: [10.1016/S0262-8856(96)01112-2](https://doi.org/10.1016/S0262-8856(96)01112-2)
+    - Sustenta: notas que freiam pontos errados, entre elas a que usa ln(1 + (d / σ)²), conhecida como Cauchy.
+2. Beckmann, P. (1964). Rayleigh distribution and its generalizations. *Journal of Research of the National Bureau of Standards, Section D*, 68D, 927. DOI: [10.6028/jres.068D.092](https://doi.org/10.6028/jres.068D.092)
+    - Sustenta: a distribuição de Rayleigh, que descreve o tamanho de um erro em duas direções; a mediana dela é √(2 × ln 2) × σ ≈ 1,177 × σ.
+3. Kennedy, J.; Eberhart, R. (1995). Particle swarm optimization. *Proceedings of ICNN'95, International Conference on Neural Networks*, 4, 1942–1948. DOI: [10.1109/ICNN.1995.488968](https://doi.org/10.1109/ICNN.1995.488968)
+    - Sustenta: o enxame de partículas: cada explorador é puxado para o próprio melhor e para o melhor do grupo.
+4. Shi, Y.; Eberhart, R. (1998). A modified particle swarm optimizer. *IEEE International Conference on Evolutionary Computation*, 69–73. DOI: [10.1109/ICEC.1998.699146](https://doi.org/10.1109/ICEC.1998.699146)
+    - Sustenta: o fator que mantém parte da velocidade anterior (inércia).
+5. Clerc, M.; Kennedy, J. (2002). The particle swarm: explosion, stability, and convergence in a multidimensional complex space. *IEEE Transactions on Evolutionary Computation*, 6(1), 58–73. DOI: [10.1109/4235.985692](https://doi.org/10.1109/4235.985692)
+    - Sustenta: de onde vêm os valores próximos de 0,72 e 1,49.
+6. Eberhart, R. C.; Shi, Y. (2000). Comparing inertia weights and constriction factors in particle swarm optimization. *Proceedings of the 2000 Congress on Evolutionary Computation*, 1, 84–88. DOI: [10.1109/CEC.2000.870279](https://doi.org/10.1109/CEC.2000.870279)
+    - Sustenta: testes desses valores junto com um limite de velocidade.
+
+### O que é escolha deste projeto
+
+O método vem das obras acima. Os itens abaixo são decisões deste projeto e **não** foram tirados delas:
+
+- a nota aplicada a este problema de localização, as 30 partículas, as 120 rodadas, as posições iniciais e o raio `3 × σ` da confiança;
+- o custo computacional da seção 6, contado a partir do código deste projeto;
+- os resultados de testes da seção 10, produzidos por este projeto;
+- a analogia da seção 3, escrita apenas para explicar.

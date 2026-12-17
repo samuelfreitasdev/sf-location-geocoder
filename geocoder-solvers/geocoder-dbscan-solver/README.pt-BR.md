@@ -42,10 +42,14 @@ Em uma foto aérea de uma praça, você enxerga onde há gente reunida e quem es
 
 Um ponto é **central** se há pelo menos 4 pontos, contando ele, a uma distância de até `ε`.
 
+Fontes: [1].
+
 ### Passo 2: como o grupo cresce
 
 Começamos em um ponto central e colocamos os vizinhos dele no grupo. Cada vizinho que também é central traz os vizinhos
 dele, e assim por diante, como uma corrente. Quem não for alcançado fica como ruído ou começa outro grupo.
+
+Fontes: [1].
 
 ### Passo 3: escolher o raio `ε`
 
@@ -57,6 +61,8 @@ pegamos a mediana (o valor do meio) dessas distâncias de todos os pontos:
 ```
 
 Se os pontos estão apertados, `ε` sai pequeno; se estão espalhados, sai grande. O 1,5 dá uma folga.
+
+Fontes: [1], [2].
 
 ### Passo 4: um exemplo
 
@@ -91,6 +97,8 @@ SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
 4. se não houver grupo: responda o ponto mediano, com confiança 0
 5. confiança = tamanho do maior grupo / n
 ```
+
+Fontes: [1], [2].
 
 ## 6. Quanto custa rodar
 
@@ -158,10 +166,6 @@ frequenta. Basta definir o que é "distância" no seu problema.
 
 Ótimo com pontos errados e com duas entradas (cerca de 0,6 m); pior em lugares compridos (cerca de 16 m).
 
-## 11. Para saber mais
-
-Ester, Kriegel, Sander e Xu (1996), artigo que apresentou o DBSCAN.
-
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
@@ -173,3 +177,21 @@ Ester, Kriegel, Sander e Xu (1996), artigo que apresentou o DBSCAN.
 | `ε (épsilon)` | raio para dois pontos serem vizinhos |
 | `log n` | quantas vezes se divide n ao meio até chegar em 1 |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+
+## Referências
+
+Uma **referência** é uma obra publicada (artigo ou livro) que dá base ao que está escrito aqui. Os números entre colchetes, como [1], apontam para a lista abaixo. **DOI** é o número de identificação permanente de uma publicação: clicando nele abre a página da editora, mas o texto completo pode ser pago. Os títulos ficam no idioma original, para você conseguir procurá-los.
+
+1. Ester, M.; Kriegel, H.-P.; Sander, J.; Xu, X. (1996). A density-based algorithm for discovering clusters in large spatial databases with noise. *Proceedings of the 2nd International Conference on Knowledge Discovery and Data Mining (KDD-96)*, 226–231. [PDF](https://cdn.aaai.org/KDD/1996/KDD96-037.pdf)
+    - Sustenta: o método DBSCAN: pontos núcleo, grupos que crescem pelos vizinhos, ruído, e a escolha do raio pela distância até o 4º vizinho.
+2. Schubert, E.; Sander, J.; Ester, M.; Kriegel, H.-P.; Xu, X. (2017). DBSCAN revisited, revisited: why and how you should (still) use DBSCAN. *ACM Transactions on Database Systems*, 42(3), 1–21. DOI: [10.1145/3068335](https://doi.org/10.1145/3068335)
+    - Sustenta: o custo do DBSCAN, que no pior caso cresce com o quadrado do número de pontos, e orientações para escolher os parâmetros.
+
+### O que é escolha deste projeto
+
+O método vem das obras acima. Os itens abaixo são decisões deste projeto e **não** foram tirados delas:
+
+- o fator 1,5 aplicado à mediana da distância ao 4º vizinho, o mínimo de 1 m e responder com a média do maior grupo;
+- o custo computacional da seção 6, contado a partir do código deste projeto;
+- os resultados de testes da seção 10, produzidos por este projeto;
+- a analogia da seção 3, escrita apenas para explicar.

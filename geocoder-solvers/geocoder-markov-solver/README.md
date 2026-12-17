@@ -48,6 +48,8 @@ It is hard to answer "where is the centre?" directly. It is easy to answer "if t
 points I saw be?". Bayes' rule says that, with no initial preference for any place, the places that explain the points best
 are the most likely.
 
+Sources: [1].
+
 ### Step 2: how likely is one point
 
 We use the bell drawing: near the centre is common, far is rare. We mix two bells with the same centre:
@@ -63,6 +65,8 @@ at least 20 m. Each bell is computed like this, with `d` = distance from the poi
 bell(d, width) = exp(−d² / (2 × width²)) / (2 × 3.14159 × width²)
 ```
 
+Sources: [2].
+
 ### Step 3: join all the points
 
 The chance of seeing all points is the **product** of each one's chance. Multiplying many small numbers produces a number the
@@ -71,6 +75,8 @@ computer rounds to zero. So we add logarithms, which keep the same comparison.
 ```text
 score(place) = ln(chance of point 1) + ln(chance of point 2) + ...
 ```
+
+Sources: [1].
 
 ### Step 4: the walk
 
@@ -87,6 +93,8 @@ accept if ln(random number between 0 and 1) < score(new) − score(current)
 
 The same is done for the width `σ`: propose a new value and accept or not.
 
+Sources: [3], [4].
+
 ### Step 5: the result
 
 The answer is the **mean** of the positions written down. The 95% radius is the distance from the answer holding 95 out of
@@ -94,10 +102,14 @@ every 100 of them.
 
 The **confidence** is the share of points that seem to come from the narrow bell, that is, that look like normal measurements.
 
+Sources: [1].
+
 ### Step 6: check
 
 Four independent walks must reach the same region. The number **R-hat** compares how much the four walks differ from each
 other with how much each one spreads. Near 1 they agree. From 1.1 on we do not trust it, and the confidence becomes 0.
+
+Sources: [1], [5].
 
 ## 5. The algorithm
 
@@ -124,6 +136,8 @@ OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
 6. compute R-hat; confidence = share of good points, or 0 if R-hat ≥ 1.1
 ```
 After warm-up the step size no longer changes, so the method stays mathematically correct.
+
+Sources: [3], [4], [6].
 
 ## 6. What it costs to run
 
@@ -190,10 +204,6 @@ spreads. Replace only the scoring function; the walk and R-hat stay the same.
 
 The best in long places (about 3 m) and weak with two entrances. Numbers vary between runs.
 
-## 11. To learn more
-
-Gelman et al., *Bayesian Data Analysis*; Metropolis (1953) and Hastings (1970); Gelman and Rubin (1992).
-
 ## Symbols
 
 | Symbol | Meaning |
@@ -208,3 +218,29 @@ Gelman et al., *Bayesian Data Analysis*; Metropolis (1953) and Hastings (1970); 
 | `W` | spread of all the points |
 | `c, i` | number of chains and of steps per chain |
 | `O(…)` | how work grows when the input grows |
+
+## References
+
+A **reference** is a published work (article or book) that backs what is written here. The numbers in square brackets, such as [1], point to the list below. A **DOI** is the permanent identification number of a publication: clicking it opens the publisher's page, although the full text may be paid.
+
+1. Gelman, A.; Carlin, J. B.; Stern, H. S.; Dunson, D. B.; Vehtari, A.; Rubin, D. B. (2013). *Bayesian Data Analysis*, 3rd ed. Chapman and Hall/CRC. DOI: [10.1201/b16018](https://doi.org/10.1201/b16018)
+    - Supports: textbook for Bayes' rule, sums of logarithms, warm-up, step tuning and reading R-hat.
+2. Box, G. E. P.; Tiao, G. C. (1968). A Bayesian approach to some outlier problems. *Biometrika*, 55(1), 119–129. DOI: [10.1093/biomet/55.1.119](https://doi.org/10.1093/biomet/55.1.119)
+    - Supports: modelling gross errors by mixing a narrow bell with a wide one, and using Bayes' rule.
+3. Metropolis, N.; Rosenbluth, A. W.; Rosenbluth, M. N.; Teller, A. H.; Teller, E. (1953). Equation of state calculations by fast computing machines. *The Journal of Chemical Physics*, 21(6), 1087–1092. DOI: [10.1063/1.1699114](https://doi.org/10.1063/1.1699114)
+    - Supports: the rule that always accepts an improvement and sometimes accepts a worsening.
+4. Hastings, W. K. (1970). Monte Carlo sampling methods using Markov chains and their applications. *Biometrika*, 57(1), 97–109. DOI: [10.1093/biomet/57.1.97](https://doi.org/10.1093/biomet/57.1.97)
+    - Supports: the general form of that rule, used to walk through the likely places.
+5. Gelman, A.; Rubin, D. B. (1992). Inference from iterative simulation using multiple sequences. *Statistical Science*, 7(4), 457–472. DOI: [10.1214/ss/1177011136](https://doi.org/10.1214/ss/1177011136)
+    - Supports: running several walks and comparing them with R-hat.
+6. Roberts, G. O.; Gelman, A.; Gilks, W. R. (1997). Weak convergence and optimal scaling of random walk Metropolis algorithms. *The Annals of Applied Probability*, 7(1), 110–120. DOI: [10.1214/aoap/1034625254](https://doi.org/10.1214/aoap/1034625254)
+    - Supports: why the share of accepted steps matters and should be neither very high nor very low.
+
+### What is this project's own choice
+
+The method comes from the works above. The points below are decisions of this project and are **not** taken from them:
+
+- the 80% / 20% mixture, the 20 m minimum for `W`, the 4 chains of 4,000 steps, the 1,000 warm-up steps and the target of 30% accepted steps;
+- the computational cost in section 6, counted from this project's code;
+- the test results in section 10, produced by this project;
+- the analogy in section 3, written only to explain.

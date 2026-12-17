@@ -48,6 +48,8 @@ We assume each coordinate is one of two kinds:
 - **wrong:** anywhere inside a rectangle around all the points. The area of that rectangle is called `A`, in square metres.
   Since a wrong point may fall anywhere, every square metre has the same chance: `1 / A`.
 
+Sources: [1], [2].
+
 ### Step 2: a number for "how many are good"
 
 We call the share of good points `π` (Greek letter "pi"). Careful: here it is **not** 3.14. `π = 0.8` means we assume 80%
@@ -65,6 +67,8 @@ Let `d` be the distance, in metres, from the point to the current centre.
 `exp(x)` is the number 2.718 raised to `x`. With a negative exponent the result shrinks as `d` grows. Dividing by
 `2 × 3.14159 × σ²` makes the bell "add up to 1" in total: a wide bell must be lower.
 
+Sources: [1].
+
 ### Step 4: the chance that the point is good
 
 It is the part of the "good" score in the total of both. We call this chance `r`:
@@ -74,6 +78,8 @@ r = "good" score / ("good" score + "wrong" score)
 ```
 
 **Example:** if "good" gave 0.009 and "wrong" gave 0.001, then `r = 0.009 / 0.010 = 0.9`, a 90% chance of being good.
+
+Sources: [3].
 
 ### Step 5: correct the centre
 
@@ -87,6 +93,8 @@ new centre y = Σ(r × y) / Σ r
 **Example** with three points on a line at 10, 12 and 100, with `r` equal to 1, 1 and 0.01:
 `(1×10 + 1×12 + 0.01×100) / (1 + 1 + 0.01) = 23 / 2.01 ≈ 11.4`. The plain mean would give 40.7.
 
+Sources: [2], [3].
+
 ### Step 6: correct the width and the share
 
 ```text
@@ -94,9 +102,13 @@ new σ² = Σ(r × d²) / (2 × Σ r)      (divided by 2 because there are two d
 new π  = Σ r / n                     (n is the number of points)
 ```
 
+Sources: [2].
+
 ### Step 7: repeat
 
 With a new centre, `σ` and `π`, the chances `r` change. We repeat steps 3 to 6 until the centre stops moving.
+
+Sources: [3].
 
 ## 5. The algorithm
 
@@ -121,6 +133,8 @@ OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
 The number `1.177` comes from a property of error in two dimensions: half of the points lie within `1.177 × σ` of the
 centre. So dividing the median distance by 1.177 estimates `σ`. The code also keeps `σ` above 0.5 m, keeps `π` between
 0.01 and 0.99 and uses at least 1 km² for `A`.
+
+Sources: [3], [4].
 
 ## 6. What it costs to run
 
@@ -185,10 +199,6 @@ on the map by the difference between values, and the area `A` by the width of th
 
 Mean error about 2.5 m, the best in the project; worst case about 10 m.
 
-## 11. To learn more
-
-Dempster, Laird and Rubin (1977), the paper that introduced EM; Bishop, *Pattern Recognition and Machine Learning*, ch. 9.
-
 ## Symbols
 
 | Symbol | Meaning |
@@ -206,3 +216,25 @@ Dempster, Laird and Rubin (1977), the paper that introduced EM; Bishop, *Pattern
 | `k` | number of repetitions |
 | `log n` | how many times n is halved until reaching 1 |
 | `O(…)` | how work grows when the input grows |
+
+## References
+
+A **reference** is a published work (article or book) that backs what is written here. The numbers in square brackets, such as [1], point to the list below. A **DOI** is the permanent identification number of a publication: clicking it opens the publisher's page, although the full text may be paid.
+
+1. Banfield, J. D.; Raftery, A. E. (1993). Model-based Gaussian and non-Gaussian clustering. *Biometrics*, 49(3), 803–821. DOI: [10.2307/2532201](https://doi.org/10.2307/2532201)
+    - Supports: mixing bell curves with an extra "noise" group spread over the whole area.
+2. Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*, chapter 9. Springer. ISBN 978-0387310732.
+    - Supports: textbook explanation of mixtures of bell curves and of the formulas that correct centre, width and shares.
+3. Dempster, A. P.; Laird, N. M.; Rubin, D. B. (1977). Maximum likelihood from incomplete data via the EM algorithm. *Journal of the Royal Statistical Society, Series B*, 39(1), 1–22. DOI: [10.1111/j.2517-6161.1977.tb01600.x](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x)
+    - Supports: the EM method: estimate each point's chance, then correct the values, and repeat.
+4. Beckmann, P. (1964). Rayleigh distribution and its generalizations. *Journal of Research of the National Bureau of Standards, Section D*, 68D, 927. DOI: [10.6028/jres.068D.092](https://doi.org/10.6028/jres.068D.092)
+    - Supports: the Rayleigh distribution, which describes the size of an error in two directions; its median is √(2 × ln 2) × σ ≈ 1.177 × σ.
+
+### What is this project's own choice
+
+The method comes from the works above. The points below are decisions of this project and are **not** taken from them:
+
+- the starting share of good points (0.8), its limits (0.01 to 0.99), the smallest `σ` (0.5 m), the smallest area (1 km²) and the limit of 200 rounds;
+- the computational cost in section 6, counted from this project's code;
+- the test results in section 10, produced by this project;
+- the analogy in section 3, written only to explain.

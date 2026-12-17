@@ -53,6 +53,8 @@ t = 3 × σ           (never less than 1 metre)
 
 Three times the typical error covers almost every good point.
 
+Sources: [1].
+
 ### Step 2: count votes
 
 For a candidate we count how many points are within a distance of `t` or less.
@@ -64,16 +66,22 @@ For a candidate we count how many points are within a distance of `t` or less.
 | 100 | 100 | 1 |
 | 12 | 10, 11, 12, 13 | 4 |
 
+Sources: [2].
+
 ### Step 3: why random drawing works
 
 If half the points are good, the chance that one draw gives a bad point is `1/2`. The chance that **two** draws in a row are
 bad is `1/2 × 1/2 = 1/4`. For **ten** in a row it is `1/2` multiplied ten times, about `0.001`. With 200 draws it is almost
 impossible never to get a good one.
 
+Sources: [2].
+
 ### Step 4: improve the winner
 
 The winner is one of the observed points, but the real centre may lie between them. So we take the **mean of the votes**: in
 the example, `(10 + 11 + 12 + 13) / 4 = 11.5`. The 100 never enters.
+
+Sources: [2].
 
 ## 5. The algorithm
 
@@ -93,6 +101,8 @@ OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
 4. confidence = final number of votes / n
 ```
 The seed is fixed (42), so running again gives the same answer.
+
+Sources: [2].
 
 ## 6. What it costs to run
 
@@ -157,10 +167,6 @@ line, 3 for a circle. Then it is always counting votes and keeping the best.
 
 Mean error about 3.4 m, the second best.
 
-## 11. To learn more
-
-Fischler and Bolles (1981), the paper that introduced RANSAC.
-
 ## Symbols
 
 | Symbol | Meaning |
@@ -174,3 +180,21 @@ Fischler and Bolles (1981), the paper that introduced RANSAC.
 | `m` | number of candidates drawn |
 | `log n` | how many times n is halved until reaching 1 |
 | `O(…)` | how work grows when the input grows |
+
+## References
+
+A **reference** is a published work (article or book) that backs what is written here. The numbers in square brackets, such as [1], point to the list below. A **DOI** is the permanent identification number of a publication: clicking it opens the publisher's page, although the full text may be paid.
+
+1. Beckmann, P. (1964). Rayleigh distribution and its generalizations. *Journal of Research of the National Bureau of Standards, Section D*, 68D, 927. DOI: [10.6028/jres.068D.092](https://doi.org/10.6028/jres.068D.092)
+    - Supports: the Rayleigh distribution, which describes the size of an error in two directions; its median is √(2 × ln 2) × σ ≈ 1.177 × σ.
+2. Fischler, M. A.; Bolles, R. C. (1981). Random sample consensus: a paradigm for model fitting with applications to image analysis and automated cartography. *Communications of the ACM*, 24(6), 381–395. DOI: [10.1145/358669.358692](https://doi.org/10.1145/358669.358692)
+    - Supports: the RANSAC method: draw candidates, count who agrees, keep the winner and refit it using those who agreed.
+
+### What is this project's own choice
+
+The method comes from the works above. The points below are decisions of this project and are **not** taken from them:
+
+- using a single point as the candidate, the distance `t = 3 × σ`, the number of draws `min(200, 2 × n)`, the 5 refits and the fixed seed 42;
+- the computational cost in section 6, counted from this project's code;
+- the test results in section 10, produced by this project;
+- the analogy in section 3, written only to explain.

@@ -49,6 +49,8 @@ nota(lugar) = Σ ln(1 + (d / σ)²)
 `Σ` significa "some para todos os pontos", `d` é a distância do lugar até um ponto e `ln` é o logaritmo, que faz pontos
 muito distantes contarem pouco. `σ` é a mediana das distâncias até o ponto mediano, dividida por 1,177.
 
+Fontes: [1], [2].
+
 ### Passo 2: dar um passo
 
 Sorteamos um lugar próximo e calculamos a diferença `ΔL` (lê-se "delta L", e significa "quanto mudou"):
@@ -59,6 +61,8 @@ Sorteamos um lugar próximo e calculamos a diferença `ΔL` (lê-se "delta L", e
 
 Se `ΔL` é zero ou negativo, melhorou (ou empatou): aceitamos.
 
+Fontes: [3].
+
 ### Passo 3: e quando piora?
 
 Aceitamos com chance `exp(−ΔL / T)`, onde `exp(x)` é 2,718 elevado a `x`. Para uma piora de 1:
@@ -68,6 +72,8 @@ Aceitamos com chance `exp(−ΔL / T)`, onde `exp(x)` é 2,718 elevado a `x`. Pa
 | 2 | 61% |
 | 0,5 | 14% |
 | 0,1 | 0,005% |
+
+Fontes: [3], [4].
 
 ### Passo 4: esfriar
 
@@ -80,6 +86,8 @@ T = 2 × (0,001 / 2)^(j / 1500)
 
 No começo, `j = 0` e `T = 2`. No fim, `T` fica perto de 0,001. O tamanho do passo diminui do mesmo jeito, começando em
 um quarto do tamanho da área dos pontos e terminando em `σ / 50`.
+
+Fontes: [4].
 
 ## 5. O algoritmo
 
@@ -101,6 +109,8 @@ SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
 4. confiança = fração dos pontos a até 3 × σ
 ```
 Guardar o melhor visto é importante, porque o explorador pode sair dele depois.
+
+Fontes: [4].
 
 ## 6. Quanto custa rodar
 
@@ -168,10 +178,6 @@ mudança na solução (trocar duas cidades de posição) e a nota pelo custo do 
 
 Erro médio de cerca de 4,3 m; cerca de 1,2 m com pontos errados.
 
-## 11. Para saber mais
-
-Kirkpatrick, Gelatt e Vecchi (1983), artigo que apresentou o método.
-
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
@@ -190,3 +196,25 @@ Kirkpatrick, Gelatt e Vecchi (1983), artigo que apresentou o método.
 | `R, I` | número de reinícios e de passos |
 | `log n` | quantas vezes se divide n ao meio até chegar em 1 |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+
+## Referências
+
+Uma **referência** é uma obra publicada (artigo ou livro) que dá base ao que está escrito aqui. Os números entre colchetes, como [1], apontam para a lista abaixo. **DOI** é o número de identificação permanente de uma publicação: clicando nele abre a página da editora, mas o texto completo pode ser pago. Os títulos ficam no idioma original, para você conseguir procurá-los.
+
+1. Zhang, Z. (1997). Parameter estimation techniques: a tutorial with application to conic fitting. *Image and Vision Computing*, 15(1), 59–76. DOI: [10.1016/S0262-8856(96)01112-2](https://doi.org/10.1016/S0262-8856(96)01112-2)
+    - Sustenta: notas que freiam pontos errados, entre elas a que usa ln(1 + (d / σ)²), conhecida como Cauchy.
+2. Beckmann, P. (1964). Rayleigh distribution and its generalizations. *Journal of Research of the National Bureau of Standards, Section D*, 68D, 927. DOI: [10.6028/jres.068D.092](https://doi.org/10.6028/jres.068D.092)
+    - Sustenta: a distribuição de Rayleigh, que descreve o tamanho de um erro em duas direções; a mediana dela é √(2 × ln 2) × σ ≈ 1,177 × σ.
+3. Metropolis, N.; Rosenbluth, A. W.; Rosenbluth, M. N.; Teller, A. H.; Teller, E. (1953). Equation of state calculations by fast computing machines. *The Journal of Chemical Physics*, 21(6), 1087–1092. DOI: [10.1063/1.1699114](https://doi.org/10.1063/1.1699114)
+    - Sustenta: a regra que sempre aceita uma melhora e às vezes aceita uma piora.
+4. Kirkpatrick, S.; Gelatt, C. D.; Vecchi, M. P. (1983). Optimization by simulated annealing. *Science*, 220(4598), 671–680. DOI: [10.1126/science.220.4598.671](https://doi.org/10.1126/science.220.4598.671)
+    - Sustenta: o recozimento simulado: aceitar pioras conforme uma temperatura que cai devagar.
+
+### O que é escolha deste projeto
+
+O método vem das obras acima. Os itens abaixo são decisões deste projeto e **não** foram tirados delas:
+
+- a nota aplicada a este problema de localização, as temperaturas 2 e 0,001, os 4 reinícios de 1 500 passos, os tamanhos de passo e o raio `3 × σ` da confiança;
+- o custo computacional da seção 6, contado a partir do código deste projeto;
+- os resultados de testes da seção 10, produzidos por este projeto;
+- a analogia da seção 3, escrita apenas para explicar.

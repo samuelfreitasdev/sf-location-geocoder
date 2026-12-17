@@ -43,21 +43,29 @@ resultado muda muito.
 
 Com os dados `10, 11, 12, 13, 100`, um sorteio de 5 pode dar `10, 12, 12, 13, 100`: o 12 saiu duas vezes e o 11 não saiu.
 
+Fontes: [1].
+
 ### Passo 2: calcular o centro de cada amostra
 
 Para cada amostra achamos a mediana geométrica: começamos na média e repetimos uma média em que cada ponto pesa
 `1 / distância`, até parar de mexer (método de Weiszfeld, explicado no
 [GeoMedianSolver](../geocoder-geomedian-solver/README.pt-BR.md)).
 
+Fontes: [2].
+
 ### Passo 3: juntar as 200 respostas
 
 A **resposta final** é a mediana (o valor do meio) das 200 posições, feita separadamente na direção leste-oeste e na
 norte-sul.
 
+Fontes: [1].
+
 ### Passo 4: medir a dúvida
 
 Medimos a distância de cada uma das 200 respostas até a resposta final e colocamos em ordem. A 190ª é o raio de 95%,
 porque 190 é 95% de 200. Respostas juntas dão raio pequeno; espalhadas, raio grande.
+
+Fontes: [3].
 
 ## 5. O algoritmo
 
@@ -78,6 +86,8 @@ SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
 5. confiança = fração dos pontos a até 2 × (mediana das distâncias), no mínimo 1 m
 ```
 Uma semente faz os sorteios se repetirem, o que é útil em testes.
+
+Fontes: [1], [3].
 
 ## 6. Quanto custa rodar
 
@@ -143,10 +153,6 @@ mediana geométrica pelo seu cálculo.
 
 Erro médio de cerca de 3,9 m.
 
-## 11. Para saber mais
-
-Efron (1979), artigo que apresentou o bootstrap.
-
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
@@ -158,3 +164,23 @@ Efron (1979), artigo que apresentou o bootstrap.
 | `B` | número de reamostragens |
 | `k` | número de repetições |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+
+## Referências
+
+Uma **referência** é uma obra publicada (artigo ou livro) que dá base ao que está escrito aqui. Os números entre colchetes, como [1], apontam para a lista abaixo. **DOI** é o número de identificação permanente de uma publicação: clicando nele abre a página da editora, mas o texto completo pode ser pago. Os títulos ficam no idioma original, para você conseguir procurá-los.
+
+1. Efron, B. (1979). Bootstrap methods: another look at the jackknife. *The Annals of Statistics*, 7(1), 1–26. DOI: [10.1214/aos/1176344552](https://doi.org/10.1214/aos/1176344552)
+    - Sustenta: o bootstrap: sortear com reposição muitas vezes para medir a incerteza de uma estimativa.
+2. Weiszfeld, E. (1937). Sur le point pour lequel la somme des distances de n points donnés est minimum. *Tohoku Mathematical Journal*, 43, 355–386. English translation by F. Plastria (2009), *Annals of Operations Research*, 167, 7–41. DOI: [10.1007/s10479-008-0352-z](https://doi.org/10.1007/s10479-008-0352-z)
+    - Sustenta: a média ponderada repetida (peso = 1 / distância) que encontra a mediana geométrica.
+3. Efron, B.; Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. Chapman and Hall/CRC. DOI: [10.1201/9780429246593](https://doi.org/10.1201/9780429246593)
+    - Sustenta: quantos sorteios fazer e como montar uma margem de 95% a partir dos resultados ordenados.
+
+### O que é escolha deste projeto
+
+O método vem das obras acima. Os itens abaixo são decisões deste projeto e **não** foram tirados delas:
+
+- usar a mediana geométrica em cada amostra, 200 amostras, tirar a mediana das 200 respostas e o cálculo da confiança;
+- o custo computacional da seção 6, contado a partir do código deste projeto;
+- os resultados de testes da seção 10, produzidos por este projeto;
+- a analogia da seção 3, escrita apenas para explicar.

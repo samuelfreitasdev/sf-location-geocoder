@@ -53,6 +53,8 @@ t = 3 × σ           (nunca menos que 1 metro)
 
 Três vezes o erro típico abrange quase todos os pontos bons.
 
+Fontes: [1].
+
 ### Passo 2: contar votos
 
 Para um candidato, contamos quantos pontos estão a uma distância menor ou igual a `t`.
@@ -64,16 +66,22 @@ Para um candidato, contamos quantos pontos estão a uma distância menor ou igua
 | 100 | 100 | 1 |
 | 12 | 10, 11, 12, 13 | 4 |
 
+Fontes: [2].
+
 ### Passo 3: por que sortear funciona
 
 Se metade dos pontos é boa, a chance de um sorteio dar um ponto ruim é `1/2`. A chance de **dois** sorteios seguidos
 darem ruim é `1/2 × 1/2 = 1/4`. Para **dez** sorteios seguidos é `1/2` multiplicado dez vezes, cerca de `0,001`. Com 200
 sorteios, é quase impossível nunca pegar um bom.
 
+Fontes: [2].
+
 ### Passo 4: melhorar o vencedor
 
 O vencedor é um dos pontos observados, mas o centro real pode estar entre eles. Então calculamos a **média dos votos**:
 no exemplo, `(10 + 11 + 12 + 13) / 4 = 11,5`. O 100 nem entra na conta.
+
+Fontes: [2].
 
 ## 5. O algoritmo
 
@@ -93,6 +101,8 @@ SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
 4. confiança = número final de votos / n
 ```
 A semente usada é fixa (42), então rodar de novo dá a mesma resposta.
+
+Fontes: [2].
 
 ## 6. Quanto custa rodar
 
@@ -158,10 +168,6 @@ para um centro, 2 para uma reta, 3 para um círculo. Depois é sempre contar vot
 
 Erro médio de cerca de 3,4 m, o segundo melhor.
 
-## 11. Para saber mais
-
-Fischler e Bolles (1981), artigo que apresentou o RANSAC.
-
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
@@ -175,3 +181,21 @@ Fischler e Bolles (1981), artigo que apresentou o RANSAC.
 | `m` | número de candidatos sorteados |
 | `log n` | quantas vezes se divide n ao meio até chegar em 1 |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+
+## Referências
+
+Uma **referência** é uma obra publicada (artigo ou livro) que dá base ao que está escrito aqui. Os números entre colchetes, como [1], apontam para a lista abaixo. **DOI** é o número de identificação permanente de uma publicação: clicando nele abre a página da editora, mas o texto completo pode ser pago. Os títulos ficam no idioma original, para você conseguir procurá-los.
+
+1. Beckmann, P. (1964). Rayleigh distribution and its generalizations. *Journal of Research of the National Bureau of Standards, Section D*, 68D, 927. DOI: [10.6028/jres.068D.092](https://doi.org/10.6028/jres.068D.092)
+    - Sustenta: a distribuição de Rayleigh, que descreve o tamanho de um erro em duas direções; a mediana dela é √(2 × ln 2) × σ ≈ 1,177 × σ.
+2. Fischler, M. A.; Bolles, R. C. (1981). Random sample consensus: a paradigm for model fitting with applications to image analysis and automated cartography. *Communications of the ACM*, 24(6), 381–395. DOI: [10.1145/358669.358692](https://doi.org/10.1145/358669.358692)
+    - Sustenta: o método RANSAC: sortear candidatos, contar quem concorda, ficar com o vencedor e reajustá-lo com quem concordou.
+
+### O que é escolha deste projeto
+
+O método vem das obras acima. Os itens abaixo são decisões deste projeto e **não** foram tirados delas:
+
+- usar um único ponto como candidato, a distância `t = 3 × σ`, o número de sorteios `min(200, 2 × n)`, os 5 reajustes e a semente fixa 42;
+- o custo computacional da seção 6, contado a partir do código deste projeto;
+- os resultados de testes da seção 10, produzidos por este projeto;
+- a analogia da seção 3, escrita apenas para explicar.

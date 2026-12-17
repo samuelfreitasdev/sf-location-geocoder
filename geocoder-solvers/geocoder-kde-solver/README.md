@@ -48,6 +48,8 @@ height = exp(−d² / (2 × h²))
 `exp(x)` is the number 2.718 raised to `x`. At the point itself (`d = 0`) the height is 1. At distance `h` it is 0.61. At
 `2 × h`, 0.14. At `3 × h`, almost 0.
 
+Sources: [1].
+
 ### Step 2: adding the piles
 
 The mountain's height at a place is the sum of the heights from all points (`Σ` means "add over all").
@@ -55,6 +57,8 @@ The mountain's height at a place is the sum of the heights from all points (`Σ`
 ```text
 mountain(place) = Σ exp(−dᵢ² / (2 × h²))          (dᵢ is the distance to point number i)
 ```
+
+Sources: [1], [2].
 
 ### Step 3: choosing the width `h`
 
@@ -71,6 +75,8 @@ So that absurd points do not enlarge `h`, `σ` is the smaller of two values: the
 the mean) and the **width of the middle half** of the data (from the point at 25% to the one at 75% of the sorted list)
 divided by 1.34.
 
+Sources: [2].
+
 ### Step 4: climbing the mountain
 
 Standing somewhere, we look at the points around. We take a mean where each point weighs the height it puts there, and walk
@@ -80,6 +86,8 @@ to that mean. Repeating, we reach a top.
 weight = exp(−d² / (2 × h²))
 new place = Σ(weight × point) / Σ weight
 ```
+
+Sources: [3], [4].
 
 ## 5. The algorithm
 
@@ -97,6 +105,8 @@ OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
 4. confidence = share of points within 4 × h of that top
 ```
 Starting from every point guarantees no hill is missed.
+
+Sources: [4].
 
 ## 6. What it costs to run
 
@@ -160,10 +170,6 @@ matters most is `h`.
 
 About 0.6 m with two entrances; about 49 m in long places.
 
-## 11. To learn more
-
-Silverman (1986), *Density Estimation*; Comaniciu and Meer (2002), on mean-shift.
-
 ## Symbols
 
 | Symbol | Meaning |
@@ -178,3 +184,25 @@ Silverman (1986), *Density Estimation*; Comaniciu and Meer (2002), on mean-shift
 | `h` | size of each pile, in metres |
 | `k` | number of repetitions |
 | `O(…)` | how work grows when the input grows |
+
+## References
+
+A **reference** is a published work (article or book) that backs what is written here. The numbers in square brackets, such as [1], point to the list below. A **DOI** is the permanent identification number of a publication: clicking it opens the publisher's page, although the full text may be paid.
+
+1. Parzen, E. (1962). On estimation of a probability density function and mode. *The Annals of Mathematical Statistics*, 33(3), 1065–1076. DOI: [10.1214/aoms/1177704472](https://doi.org/10.1214/aoms/1177704472)
+    - Supports: adding one small pile per point to estimate where the data is concentrated, and taking the highest top.
+2. Silverman, B. W. (1986). *Density Estimation for Statistics and Data Analysis*. Chapman and Hall. DOI: [10.1201/9781315140919](https://doi.org/10.1201/9781315140919)
+    - Supports: the rule of thumb for choosing the width of the piles.
+3. Fukunaga, K.; Hostetler, L. (1975). The estimation of the gradient of a density function, with applications in pattern recognition. *IEEE Transactions on Information Theory*, 21(1), 32–40. DOI: [10.1109/TIT.1975.1055330](https://doi.org/10.1109/TIT.1975.1055330)
+    - Supports: the origin of the climb by repeated weighted means (mean shift).
+4. Comaniciu, D.; Meer, P. (2002). Mean shift: a robust approach toward feature space analysis. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 24(5), 603–619. DOI: [10.1109/34.1000236](https://doi.org/10.1109/34.1000236)
+    - Supports: the climb to the top of each pile and why it reaches one.
+
+### What is this project's own choice
+
+The method comes from the works above. The points below are decisions of this project and are **not** taken from them:
+
+- Silverman's rule was written for one direction with a slightly different constant; the combination used here (`σ × n^(−1/6)` with a doubt-resistant `σ`) is an adaptation, as are the 0.5 m minimum and the radius `4 × h` of the confidence;
+- the computational cost in section 6, counted from this project's code;
+- the test results in section 10, produced by this project;
+- the analogy in section 3, written only to explain.

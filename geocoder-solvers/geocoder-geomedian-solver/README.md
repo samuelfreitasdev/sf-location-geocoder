@@ -45,11 +45,15 @@ smallest:
 sum = d₁ + d₂ + ... + dₙ        (n is the number of points)
 ```
 
+Sources: [1].
+
 ### Step 2: why not the mean
 
 The mean is the place that makes the sum of **squared** distances small (distance times itself). A point 100 m away counts
 `100 × 100 = 10,000`, while one at 10 m counts 100. The far point dominates and drags the answer. Without the square it
 counts just 100, ten times more than the other.
+
+Sources: [2].
 
 ### Step 3: getting there gradually
 
@@ -60,6 +64,8 @@ divided by its distance**: near weighs a lot, far weighs little.
 new place = Σ(point × weight) / Σ weight          (Σ means "add over all points")
 weight = 1 / distance from the point to the current place
 ```
+
+Sources: [1].
 
 ### Step 4: a full example
 
@@ -94,6 +100,8 @@ OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
 5. confidence = share of points within 2 × (median of the distances), at least 1 m
 ```
 The `max` is there so we never divide by zero when `p` falls exactly on a point.
+
+Sources: [1], [3].
 
 ## 6. What it costs to run
 
@@ -158,10 +166,6 @@ Use it to choose where to put a warehouse so you travel less to customers (give 
 
 Mean error about 3.9 m; worst case about 14 m.
 
-## 11. To learn more
-
-Weiszfeld (1937); Vardi and Zhang (2000).
-
 ## Symbols
 
 | Symbol | Meaning |
@@ -174,3 +178,23 @@ Weiszfeld (1937); Vardi and Zhang (2000).
 | `k` | number of repetitions |
 | `log n` | how many times n is halved until reaching 1 |
 | `O(…)` | how work grows when the input grows |
+
+## References
+
+A **reference** is a published work (article or book) that backs what is written here. The numbers in square brackets, such as [1], point to the list below. A **DOI** is the permanent identification number of a publication: clicking it opens the publisher's page, although the full text may be paid.
+
+1. Weiszfeld, E. (1937). Sur le point pour lequel la somme des distances de n points donnés est minimum. *Tohoku Mathematical Journal*, 43, 355–386. English translation by F. Plastria (2009), *Annals of Operations Research*, 167, 7–41. DOI: [10.1007/s10479-008-0352-z](https://doi.org/10.1007/s10479-008-0352-z)
+    - Supports: the repeated weighted mean (weight = 1 / distance) that finds the geometric median.
+2. Lopuhaä, H. P.; Rousseeuw, P. J. (1991). Breakdown points of affine equivariant estimators of multivariate location and covariance matrices. *The Annals of Statistics*, 19(1), 229–248. DOI: [10.1214/aos/1176347978](https://doi.org/10.1214/aos/1176347978)
+    - Supports: how many wrong points an estimator stands before it can be dragged anywhere: the mean stands none, the geometric median almost half.
+3. Vardi, Y.; Zhang, C.-H. (2000). The multivariate L1-median and associated data depth. *Proceedings of the National Academy of Sciences*, 97(4), 1423–1426. DOI: [10.1073/pnas.97.4.1423](https://doi.org/10.1073/pnas.97.4.1423)
+    - Supports: what goes wrong when the current place falls exactly on a data point, and a complete fix for it (this project uses a simpler guard).
+
+### What is this project's own choice
+
+The method comes from the works above. The points below are decisions of this project and are **not** taken from them:
+
+- starting at the mean, the 200-step limit, the stop at 0.0001 m, the guard against dividing by zero and the way the confidence is computed;
+- the computational cost in section 6, counted from this project's code;
+- the test results in section 10, produced by this project;
+- the analogy in section 3, written only to explain.

@@ -49,6 +49,8 @@ score(place) = Σ ln(1 + (d / σ)²)
 `Σ` means "add over all points", `d` is the distance from the place to a point and `ln` is the logarithm, which makes very
 distant points count little. `σ` is the median of the distances to the median point, divided by 1.177.
 
+Sources: [1], [2].
+
 ### Step 2: taking a step
 
 We draw a nearby place and compute the difference `ΔL` (read "delta L", meaning "how much it changed"):
@@ -59,6 +61,8 @@ We draw a nearby place and compute the difference `ΔL` (read "delta L", meaning
 
 If `ΔL` is zero or negative it improved (or tied): accept.
 
+Sources: [3].
+
 ### Step 3: and when it gets worse?
 
 We accept with chance `exp(−ΔL / T)`, where `exp(x)` is 2.718 raised to `x`. For a worsening of 1:
@@ -68,6 +72,8 @@ We accept with chance `exp(−ΔL / T)`, where `exp(x)` is 2.718 raised to `x`. 
 | 2 | 61% |
 | 0.5 | 14% |
 | 0.1 | 0.005% |
+
+Sources: [3], [4].
 
 ### Step 4: cooling
 
@@ -80,6 +86,8 @@ T = 2 × (0.001 / 2)^(j / 1500)
 
 At the start `j = 0` and `T = 2`. At the end `T` is close to 0.001. The step size shrinks the same way, from a quarter of the
 size of the points' area down to `σ / 50`.
+
+Sources: [4].
 
 ## 5. The algorithm
 
@@ -101,6 +109,8 @@ OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
 4. confidence = share of points within 3 × σ
 ```
 Keeping the best seen matters, because the explorer may leave it later.
+
+Sources: [4].
 
 ## 6. What it costs to run
 
@@ -167,10 +177,6 @@ the solution (swap two cities) and the score by your problem's cost.
 
 Mean error about 4.3 m; about 1.2 m with wrong points.
 
-## 11. To learn more
-
-Kirkpatrick, Gelatt and Vecchi (1983), the paper that introduced the method.
-
 ## Symbols
 
 | Symbol | Meaning |
@@ -189,3 +195,25 @@ Kirkpatrick, Gelatt and Vecchi (1983), the paper that introduced the method.
 | `R, I` | number of restarts and of steps |
 | `log n` | how many times n is halved until reaching 1 |
 | `O(…)` | how work grows when the input grows |
+
+## References
+
+A **reference** is a published work (article or book) that backs what is written here. The numbers in square brackets, such as [1], point to the list below. A **DOI** is the permanent identification number of a publication: clicking it opens the publisher's page, although the full text may be paid.
+
+1. Zhang, Z. (1997). Parameter estimation techniques: a tutorial with application to conic fitting. *Image and Vision Computing*, 15(1), 59–76. DOI: [10.1016/S0262-8856(96)01112-2](https://doi.org/10.1016/S0262-8856(96)01112-2)
+    - Supports: scores that restrain wrong points, among them the one with ln(1 + (d / σ)²), known as Cauchy.
+2. Beckmann, P. (1964). Rayleigh distribution and its generalizations. *Journal of Research of the National Bureau of Standards, Section D*, 68D, 927. DOI: [10.6028/jres.068D.092](https://doi.org/10.6028/jres.068D.092)
+    - Supports: the Rayleigh distribution, which describes the size of an error in two directions; its median is √(2 × ln 2) × σ ≈ 1.177 × σ.
+3. Metropolis, N.; Rosenbluth, A. W.; Rosenbluth, M. N.; Teller, A. H.; Teller, E. (1953). Equation of state calculations by fast computing machines. *The Journal of Chemical Physics*, 21(6), 1087–1092. DOI: [10.1063/1.1699114](https://doi.org/10.1063/1.1699114)
+    - Supports: the rule that always accepts an improvement and sometimes accepts a worsening.
+4. Kirkpatrick, S.; Gelatt, C. D.; Vecchi, M. P. (1983). Optimization by simulated annealing. *Science*, 220(4598), 671–680. DOI: [10.1126/science.220.4598.671](https://doi.org/10.1126/science.220.4598.671)
+    - Supports: simulated annealing: accept worsening moves according to a temperature that falls slowly.
+
+### What is this project's own choice
+
+The method comes from the works above. The points below are decisions of this project and are **not** taken from them:
+
+- the score applied to this location problem, the temperatures 2 and 0.001, the 4 restarts of 1,500 steps, the step sizes and the radius `3 × σ` of the confidence;
+- the computational cost in section 6, counted from this project's code;
+- the test results in section 10, produced by this project;
+- the analogy in section 3, written only to explain.

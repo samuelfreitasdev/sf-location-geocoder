@@ -48,6 +48,8 @@ Supomos que cada coordenada é de um tipo:
   `A`, medida em metros quadrados. Como o ponto errado pode cair em qualquer parte, cada metro quadrado tem a mesma
   chance: `1 / A`.
 
+Fontes: [1], [2].
+
 ### Passo 2: um número para "quantos são bons"
 
 Chamamos de `π` (letra grega "pi") a fração de pontos bons. Atenção: aqui **não** é o 3,14. Se `π = 0,8`, estamos
@@ -65,6 +67,8 @@ nota de "errado" = (1 − π) × 1 / A
 `exp(x)` é o número 2,718 elevado a `x`. Com expoente negativo, o resultado encolhe quando `d` cresce. A divisão por
 `2 × 3,14159 × σ²` serve para o sino "somar 1" no total: um sino largo precisa ser mais baixo.
 
+Fontes: [1].
+
 ### Passo 4: a chance de o ponto ser bom
 
 É a parte da nota "bom" no total das duas notas. Chamamos essa chance de `r`:
@@ -74,6 +78,8 @@ r = nota de "bom" / (nota de "bom" + nota de "errado")
 ```
 
 **Exemplo:** se "bom" deu 0,009 e "errado" deu 0,001, então `r = 0,009 / 0,010 = 0,9`, ou 90% de chance de ser bom.
+
+Fontes: [3].
 
 ### Passo 5: corrigir o centro
 
@@ -87,6 +93,8 @@ novo centro y = Σ(r × y) / Σ r
 **Exemplo** com três pontos numa linha, nas posições 10, 12 e 100, com `r` iguais a 1, 1 e 0,01:
 `(1×10 + 1×12 + 0,01×100) / (1 + 1 + 0,01) = 23 / 2,01 ≈ 11,4`. A média comum daria 40,7.
 
+Fontes: [2], [3].
+
 ### Passo 6: corrigir a largura e a fração
 
 ```text
@@ -94,9 +102,13 @@ novo σ² = Σ(r × d²) / (2 × Σ r)      (dividimos por 2 porque há duas dir
 novo π  = Σ r / n                     (n é o número de pontos)
 ```
 
+Fontes: [2].
+
 ### Passo 7: repetir
 
 Com centro, `σ` e `π` novos, as chances `r` mudam. Repetimos os passos 3 a 6 até o centro parar de se mexer.
+
+Fontes: [3].
 
 ## 5. O algoritmo
 
@@ -121,6 +133,8 @@ SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
 O número `1,177` vem de uma propriedade do erro em duas dimensões: metade dos pontos fica a menos de `1,177 × σ` do
 centro. Então basta dividir a mediana das distâncias por 1,177 para estimar `σ`. O código também impede que `σ` fique
 menor que 0,5 m, mantém `π` entre 0,01 e 0,99 e usa pelo menos 1 km² para `A`.
+
+Fontes: [3], [4].
 
 ## 6. Quanto custa rodar
 
@@ -186,10 +200,6 @@ distância no mapa pela diferença entre valores, e a área `A` pela largura da 
 
 Erro médio de cerca de 2,5 m, o melhor do projeto; pior caso cerca de 10 m.
 
-## 11. Para saber mais
-
-Dempster, Laird e Rubin (1977), artigo que apresentou o EM; Bishop, *Pattern Recognition and Machine Learning*, cap. 9.
-
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
@@ -207,3 +217,25 @@ Dempster, Laird e Rubin (1977), artigo que apresentou o EM; Bishop, *Pattern Rec
 | `k` | número de repetições |
 | `log n` | quantas vezes se divide n ao meio até chegar em 1 |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+
+## Referências
+
+Uma **referência** é uma obra publicada (artigo ou livro) que dá base ao que está escrito aqui. Os números entre colchetes, como [1], apontam para a lista abaixo. **DOI** é o número de identificação permanente de uma publicação: clicando nele abre a página da editora, mas o texto completo pode ser pago. Os títulos ficam no idioma original, para você conseguir procurá-los.
+
+1. Banfield, J. D.; Raftery, A. E. (1993). Model-based Gaussian and non-Gaussian clustering. *Biometrics*, 49(3), 803–821. DOI: [10.2307/2532201](https://doi.org/10.2307/2532201)
+    - Sustenta: misturar curvas em sino com um grupo extra de "ruído" espalhado pela área toda.
+2. Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*, chapter 9. Springer. ISBN 978-0387310732.
+    - Sustenta: explicação em livro-texto das misturas de curvas em sino e das fórmulas que corrigem centro, largura e proporções.
+3. Dempster, A. P.; Laird, N. M.; Rubin, D. B. (1977). Maximum likelihood from incomplete data via the EM algorithm. *Journal of the Royal Statistical Society, Series B*, 39(1), 1–22. DOI: [10.1111/j.2517-6161.1977.tb01600.x](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x)
+    - Sustenta: o método EM: estimar a chance de cada ponto, corrigir os valores e repetir.
+4. Beckmann, P. (1964). Rayleigh distribution and its generalizations. *Journal of Research of the National Bureau of Standards, Section D*, 68D, 927. DOI: [10.6028/jres.068D.092](https://doi.org/10.6028/jres.068D.092)
+    - Sustenta: a distribuição de Rayleigh, que descreve o tamanho de um erro em duas direções; a mediana dela é √(2 × ln 2) × σ ≈ 1,177 × σ.
+
+### O que é escolha deste projeto
+
+O método vem das obras acima. Os itens abaixo são decisões deste projeto e **não** foram tirados delas:
+
+- a proporção inicial de pontos bons (0,8), seus limites (0,01 a 0,99), o menor `σ` (0,5 m), a menor área (1 km²) e o limite de 200 rodadas;
+- o custo computacional da seção 6, contado a partir do código deste projeto;
+- os resultados de testes da seção 10, produzidos por este projeto;
+- a analogia da seção 3, escrita apenas para explicar.

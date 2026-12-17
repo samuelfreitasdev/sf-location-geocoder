@@ -45,11 +45,15 @@ em que esta soma é a menor:
 soma = d₁ + d₂ + ... + dₙ        (n é o número de pontos)
 ```
 
+Fontes: [1].
+
 ### Passo 2: por que não a média
 
 A média é o lugar que diminui a soma das distâncias **ao quadrado** (distância vezes ela mesma). Um ponto a 100 m conta
 `100 × 100 = 10 000`, enquanto um a 10 m conta 100. O ponto distante domina e puxa a resposta. Sem o quadrado, ele
 conta apenas 100, dez vezes mais que o outro.
+
+Fontes: [2].
 
 ### Passo 3: chegar lá aos poucos
 
@@ -60,6 +64,8 @@ que cada ponto tem **peso igual a 1 dividido pela distância**: perto pesa muito
 novo lugar = Σ(ponto × peso) / Σ peso          (Σ significa "some para todos os pontos")
 peso = 1 / distância do ponto até o lugar atual
 ```
+
+Fontes: [1].
 
 ### Passo 4: um exemplo completo
 
@@ -94,6 +100,8 @@ SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
 5. confiança = fração dos pontos a até 2 × (mediana das distâncias), no mínimo 1 m
 ```
 O `máx` existe para nunca dividir por zero quando `p` cai exatamente sobre um ponto.
+
+Fontes: [1], [3].
 
 ## 6. Quanto custa rodar
 
@@ -159,10 +167,6 @@ ou como uma "média que não se deixa enganar" para qualquer conjunto de medidas
 
 Erro médio de cerca de 3,9 m; pior caso cerca de 14 m.
 
-## 11. Para saber mais
-
-Weiszfeld (1937); Vardi e Zhang (2000).
-
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
@@ -175,3 +179,23 @@ Weiszfeld (1937); Vardi e Zhang (2000).
 | `k` | número de repetições |
 | `log n` | quantas vezes se divide n ao meio até chegar em 1 |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+
+## Referências
+
+Uma **referência** é uma obra publicada (artigo ou livro) que dá base ao que está escrito aqui. Os números entre colchetes, como [1], apontam para a lista abaixo. **DOI** é o número de identificação permanente de uma publicação: clicando nele abre a página da editora, mas o texto completo pode ser pago. Os títulos ficam no idioma original, para você conseguir procurá-los.
+
+1. Weiszfeld, E. (1937). Sur le point pour lequel la somme des distances de n points donnés est minimum. *Tohoku Mathematical Journal*, 43, 355–386. English translation by F. Plastria (2009), *Annals of Operations Research*, 167, 7–41. DOI: [10.1007/s10479-008-0352-z](https://doi.org/10.1007/s10479-008-0352-z)
+    - Sustenta: a média ponderada repetida (peso = 1 / distância) que encontra a mediana geométrica.
+2. Lopuhaä, H. P.; Rousseeuw, P. J. (1991). Breakdown points of affine equivariant estimators of multivariate location and covariance matrices. *The Annals of Statistics*, 19(1), 229–248. DOI: [10.1214/aos/1176347978](https://doi.org/10.1214/aos/1176347978)
+    - Sustenta: quantos pontos errados um estimador aguenta antes de poder ser arrastado para qualquer lugar: a média não aguenta nenhum, a mediana geométrica quase a metade.
+3. Vardi, Y.; Zhang, C.-H. (2000). The multivariate L1-median and associated data depth. *Proceedings of the National Academy of Sciences*, 97(4), 1423–1426. DOI: [10.1073/pnas.97.4.1423](https://doi.org/10.1073/pnas.97.4.1423)
+    - Sustenta: o que dá errado quando o lugar atual cai exatamente em cima de um ponto, e uma correção completa (este projeto usa uma proteção mais simples).
+
+### O que é escolha deste projeto
+
+O método vem das obras acima. Os itens abaixo são decisões deste projeto e **não** foram tirados delas:
+
+- começar na média, o limite de 200 passos, a parada em 0,0001 m, a proteção contra divisão por zero e o cálculo da confiança;
+- o custo computacional da seção 6, contado a partir do código deste projeto;
+- os resultados de testes da seção 10, produzidos por este projeto;
+- a analogia da seção 3, escrita apenas para explicar.

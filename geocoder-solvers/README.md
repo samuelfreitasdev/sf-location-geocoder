@@ -138,3 +138,5 @@ Rules of thumb:
    is not assumed to know the field.
 
 It shows up automatically in the solver list, the comparison and the evaluation.
+
+Every solver document ends with numbered references to published works, and says which choices are this project's own. A new solver document does the same.

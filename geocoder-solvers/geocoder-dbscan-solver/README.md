@@ -42,10 +42,14 @@ In an aerial photo of a square you see where people are gathered and who is alon
 
 A point is **core** if at least 4 points, itself included, are within distance `ε`.
 
+Sources: [1].
+
 ### Step 2: how the group grows
 
 We start at a core point and put its neighbours in the group. Each neighbour that is also core brings its own neighbours,
 and so on, like a chain. Whoever is not reached stays as noise or starts another group.
+
+Sources: [1].
 
 ### Step 3: choosing the radius `ε`
 
@@ -57,6 +61,8 @@ Then we take the median (middle value) of those distances over all points:
 ```
 
 Tight points give a small `ε`; spread points give a large one. The 1.5 leaves some slack.
+
+Sources: [1], [2].
 
 ### Step 4: an example
 
@@ -91,6 +97,8 @@ OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
 4. if there is no group: answer the median point, with confidence 0
 5. confidence = size of the largest group / n
 ```
+
+Sources: [1], [2].
 
 ## 6. What it costs to run
 
@@ -157,10 +165,6 @@ frequents. Just define what "distance" means in your problem.
 
 Great with wrong points and with two entrances (about 0.6 m); worse in long places (about 16 m).
 
-## 11. To learn more
-
-Ester, Kriegel, Sander and Xu (1996), the paper that introduced DBSCAN.
-
 ## Symbols
 
 | Symbol | Meaning |
@@ -172,3 +176,21 @@ Ester, Kriegel, Sander and Xu (1996), the paper that introduced DBSCAN.
 | `ε (epsilon)` | radius for two points to be neighbours |
 | `log n` | how many times n is halved until reaching 1 |
 | `O(…)` | how work grows when the input grows |
+
+## References
+
+A **reference** is a published work (article or book) that backs what is written here. The numbers in square brackets, such as [1], point to the list below. A **DOI** is the permanent identification number of a publication: clicking it opens the publisher's page, although the full text may be paid.
+
+1. Ester, M.; Kriegel, H.-P.; Sander, J.; Xu, X. (1996). A density-based algorithm for discovering clusters in large spatial databases with noise. *Proceedings of the 2nd International Conference on Knowledge Discovery and Data Mining (KDD-96)*, 226–231. [PDF](https://cdn.aaai.org/KDD/1996/KDD96-037.pdf)
+    - Supports: the DBSCAN method: core points, groups that grow by neighbours, noise, and choosing the radius from the distance to the 4th neighbour.
+2. Schubert, E.; Sander, J.; Ester, M.; Kriegel, H.-P.; Xu, X. (2017). DBSCAN revisited, revisited: why and how you should (still) use DBSCAN. *ACM Transactions on Database Systems*, 42(3), 1–21. DOI: [10.1145/3068335](https://doi.org/10.1145/3068335)
+    - Supports: the cost of DBSCAN, which in the worst case grows with the square of the number of points, and advice on choosing its parameters.
+
+### What is this project's own choice
+
+The method comes from the works above. The points below are decisions of this project and are **not** taken from them:
+
+- the factor 1.5 applied to the median distance to the 4th neighbour, the 1 m minimum, and answering with the mean of the largest group;
+- the computational cost in section 6, counted from this project's code;
+- the test results in section 10, produced by this project;
+- the analogy in section 3, written only to explain.
