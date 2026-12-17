@@ -12,6 +12,30 @@ Em comum:
   de 1 m em áreas de poucos km). Nunca em graus: o erro de uma distância em graus varia com a latitude.
 - Pontos não finitos são descartados; com 0 pontos o resultado é vazio e com 1 ponto o resultado é o próprio ponto.
 
+## Matemática básica usada em todos os solvers
+
+Se você lembra pouco de matemática, leia isto antes de qualquer solver.
+
+- **Somatório `Σ`**: "some para todos os pontos". `Σ dᵢ` é `d₁ + d₂ + ... + dₙ`.
+- **Distância**: é o teorema de Pitágoras. Entre `(x₁, y₁)` e `(x₂, y₂)` vale `√((x₂−x₁)² + (y₂−y₁)²)`.
+- **Média**: soma dividida pela quantidade. **Mediana**: o valor do meio depois de ordenar. Em `10, 11, 12, 13, 100`
+  a média é 29,2 e a mediana é 12: o 100 estraga a média, mas não a mediana.
+- **`exp(−x)`**: um número entre 0 e 1 que encolhe rápido quando `x` cresce. Serve para dizer "longe vale quase nada".
+- **`ln(x)`**: o logaritmo natural, que cresce cada vez mais devagar. `ln(2) ≈ 0,7` e `ln(10 001) ≈ 9,2`.
+- **Desvio padrão `σ` (sigma)**: o quanto os pontos costumam ficar afastados do centro.
+- **Curva do sino (gaussiana)**: muitos valores perto do centro, poucos longe. Seu "peso" a uma distância `d` é
+  proporcional a `exp(−d² / 2σ²)`: com `d = 0` vale 1; `d = σ`, 0,61; `d = 2σ`, 0,14; `d = 3σ`, 0,01.
+
+**De latitude e longitude para metros.** Graus não são metros, então antes de calcular tudo os solvers convertem os
+pontos para um mapa plano em metros, com o centro na média dos pontos:
+
+```text
+x = (lng − lng₀) × 111 320 × cos(lat₀)     // um grau de longitude encolhe longe do equador
+y = (lat − lat₀) × 111 132
+```
+
+No final a resposta é convertida de volta. Isso é o `Projection.kt` de cada módulo.
+
 ## Os solvers
 
 | Solver | Ideia em uma linha | Determinístico | Raio de incerteza | Documentação |

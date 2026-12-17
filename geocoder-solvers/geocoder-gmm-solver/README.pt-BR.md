@@ -11,7 +11,70 @@ ruído) e um **fundo uniforme** (geocódigos errados espalhados em qualquer luga
 média da gaussiana. É a versão determinística e rápida da ideia bayesiana do `MarkovSolver`. Foi o solver mais
 preciso na avaliação do projeto.
 
-## O modelo
+## Analogia
+
+Um professor recebe respostas de uma turma. A maioria respondeu a sério e algumas são chutes. Ele não sabe quais são
+quais, então alterna: adivinha a chance de cada resposta ser séria e recalcula o gabarito dando mais peso às sérias.
+
+## A matemática, passo a passo
+
+**O problema.** Temos pontos, e cada um é de um de dois tipos: **bom** (perto do lugar, com o erro normal do GPS) ou
+**erro** (qualquer lugar da região). Queremos o centro `μ` dos bons.
+
+**A hipótese.** Os bons seguem uma curva do sino em volta de `μ`. Os erros se espalham igualmente por um retângulo de
+área `A`, então a "chance" de um erro cair em qualquer metro quadrado é `1/A`.
+
+Se a fração de pontos bons é `π` (aqui começa em 0,8), a chance de ver um ponto a uma distância `d` do centro é:
+
+```text
+bom  = π × exp(−d² / 2σ²) / (2πσ²)
+erro = (1 − π) × 1/A
+```
+
+**A pergunta esperta.** Dado um ponto, qual a chance de ele ser bom? É a parte do "bom" no total:
+
+```text
+r = bom / (bom + erro)          // entre 0 e 1
+```
+
+Ponto perto do centro: `r` perto de 1. Ponto a quilômetros: `r` perto de 0.
+
+**O dilema do ovo e da galinha.** Para saber `r` preciso do centro, e para achar o centro preciso de `r`. A saída é
+chutar um centro e alternar até parar de mudar (algoritmo **EM**):
+
+```text
+novo centro = Σ(r × ponto) / Σ r              // média em que os suspeitos pesam pouco
+novo σ²     = Σ(r × d²) / (2 × Σ r)           // o "2" é porque há duas direções, x e y
+novo π      = Σ r / n
+```
+
+## Implementação, passo a passo
+
+```text
+1. descarte pontos inválidos; com 0 ou 1 ponto, responda direto
+2. converta para metros
+3. centro = mediana de x e mediana de y; σ = mediana(distâncias) / 1,177; π = 0,8
+4. repita até 200 vezes:
+     passo E: calcule r de cada ponto
+     passo M: recalcule centro, σ² e π
+     pare se o centro andou menos de 0,1 mm
+5. converta o centro para lat/lng; confiança = média dos r
+```
+
+Cuidados que o código toma: `σ` nunca é menor que 0,5 m (senão vira divisão por quase zero), `π` fica entre 0,01 e
+0,99, e a área tem um mínimo de 1 km².
+
+## Reaproveitando em outro problema
+
+Serve sempre que os dados são "um padrão mais lixo": medir um valor com um sensor que às vezes falha, ou achar o preço
+típico de um produto com anúncios absurdos. Troque a distância pela diferença entre valores e a área `A` pela faixa
+possível. Para **vários** grupos, use uma curva do sino por grupo.
+
+Novo em matemática? Comece pela [matemática básica](../README.pt-BR.md#matemática-básica-usada-em-todos-os-solvers).
+
+## Referência técnica
+
+### O modelo
 
 Cada observação $z_i$ vem de:
 
@@ -22,7 +85,7 @@ $$
 - $\mu,\sigma$: centro e ruído do componente "bom"; $\pi$: fração de pontos bons;
 - $A$: área da caixa delimitadora dos pontos (com piso de $10^6\,\text{m}^2$), então o fundo tem densidade $1/A$.
 
-## EM
+### EM
 
 Inicialização robusta: $\mu$ = mediana coordenada a coordenada; $\sigma$ a partir da mediana das distâncias, usando que
 a mediana de uma distância 2D (Rayleigh) vale $\sigma\sqrt{2\ln 2}$; $\pi = 0{,}8$.
@@ -43,40 +106,40 @@ $$
 
 Repete até $\mu$ mudar menos que 0,1 mm (máx. 200 iterações). $\sigma$ tem piso de 0,5 m e $\pi\in[0{,}01;\,0{,}99]$.
 
-## Confiança
+### Confiança
 
 Média das responsabilidades $\bar r$: a parcela dos pontos explicada pelo cluster.
 
-## Complexidade
+### Complexidade
 
 $O(n\cdot\text{iter})$: tipicamente ms.
 
-## Vantagens
+### Vantagens
 
 - Fundo uniforme **modela explicitamente** os erros grosseiros: pontos distantes recebem $r_i\approx0$ e saem da média.
 - Muito preciso em clusters limpos, com ruído alto e com outliers.
 - Determinístico (inicialização robusta, sem sorteio) e rápido.
 - Responsabilidades dão uma noção interpretável de "quem é ruído".
 
-## Desvantagens
+### Desvantagens
 
 - Um único componente gaussiano isotrópico: **não representa duas entradas** nem formas alongadas tão bem
   (~6 m em alongados, contra 3,5 m do Markov).
 - EM encontra um máximo **local**: a inicialização pela mediana ajuda, mas não garante o global.
 - Sem incerteza posterior (não há raio de 95%).
 
-## Limitações
+### Limitações
 
 - O fundo uniforme supõe erros espalhados na caixa dos dados; erros concentrados em outro lugar (um segundo
   endereço consistente) são tratados como ruído, e podem até dominar se forem maioria.
 - Precisa de alguns pontos para estimar $\sigma$ de forma estável.
 - Plano local, áreas de poucos km.
 
-## Na avaliação do projeto
+### Na avaliação do projeto
 
 Melhor erro médio geral (~2,5 m; pior caso ~10 m) e primeiro lugar em clusters limpos, ruído alto e outliers.
 
-## Referências
+### Referências
 
 - Dempster, Laird, Rubin (1977), "Maximum likelihood from incomplete data via the EM algorithm".
 - Bishop, *Pattern Recognition and Machine Learning*, cap. 9 (misturas e EM).

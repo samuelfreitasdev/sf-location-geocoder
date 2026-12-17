@@ -10,7 +10,55 @@ Constrói uma **superfície de densidade** a partir dos pontos (uma "montanha" s
 **pico mais alto**. Não assume forma para a distribuição: só que o lugar verdadeiro é onde os pontos mais se
 concentram. Determinístico.
 
-## A ideia
+## Analogia
+
+Cada ponto despeja um montinho de areia no mapa. Onde há muitos pontos, os montinhos se somam e viram uma montanha. A
+resposta é o topo mais alto.
+
+## A matemática, passo a passo
+
+**O montinho** é uma curva do sino: vale 1 no próprio ponto e cai com a distância. A altura da montanha num lugar `p` é
+a soma de todos os montinhos:
+
+```text
+altura(p) = Σ exp( −dᵢ² / 2h² )
+```
+
+**`h` é a largura do montinho.** Pequeno demais, cada ponto vira um pico; grande demais, tudo vira um morro só. A regra
+de Silverman escolhe `h = σ × n^(−1/6)`: quanto mais pontos, montinhos mais finos. Para os erros grosseiros não
+alargarem `h`, `σ` é o menor entre o desvio padrão e a faixa central dos dados (do 25% ao 75%) dividida por 1,34.
+
+**Como subir a montanha?** Com o **mean-shift**: fique num lugar, olhe os vizinhos dando mais peso aos próximos e mude
+para a média ponderada deles. Repita.
+
+```text
+peso = exp(−d² / 2h²)
+novo p = Σ(peso × ponto) / Σ peso
+```
+
+## Implementação, passo a passo
+
+```text
+1. converta para metros; calcule h (no mínimo 0,5 m)
+2. para cada ponto de partida:
+     suba com mean-shift (até 100 passos, ou andar menos de 1 cm)
+     meça a altura no topo alcançado
+3. a resposta é o topo mais alto
+4. confiança = fração dos pontos a até 4h do topo
+```
+
+Começar de todos os pontos garante que nenhum morro seja esquecido.
+
+## Reaproveitando em outro problema
+
+Serve para mapas de calor, horários de pico (os dados são horas em vez de coordenadas) ou o preço mais comum de um
+produto. Ajuste `h`, que é o parâmetro que mais muda o resultado.
+
+Novo em matemática? Comece pela [matemática básica](../README.pt-BR.md#matemática-básica-usada-em-todos-os-solvers).
+
+## Referência técnica
+
+### A ideia
 
 Estimativa de densidade por kernel (KDE) coloca uma gaussiana pequena sobre cada observação e soma:
 
@@ -20,7 +68,7 @@ $$
 
 onde $h$ é a **largura de banda** (bandwidth). A moda global de $\hat f$ é a estimativa.
 
-## Algoritmo
+### Algoritmo
 
 1. **Projeção** para um plano em metros em torno do centróide.
 2. **Largura de banda** pela regra de Silverman em 2D, com dispersão robusta:
@@ -37,40 +85,40 @@ $$
    Cada subida converge para uma moda local.
 4. Entre as modas encontradas, escolhe a de **maior densidade** $\hat f$.
 
-## Confiança
+### Confiança
 
 Fração dos pontos a no máximo $4h$ da moda (cerca de 2 sigmas, já que $h \approx \sigma/2$).
 
-## Complexidade
+### Complexidade
 
 $O(n^2 \cdot \text{iter})$: cada subida avalia todos os pontos, e há uma subida por ponto.
 
-## Vantagens
+### Vantagens
 
 - **Não paramétrico:** não supõe um único cluster nem gaussianidade.
 - Naturalmente **multimodal**: com duas entradas devolve a mais densa, sem ficar no meio.
 - Determinístico, sem sorteio nem semente.
 - Robusto a outliers isolados (não criam pico relevante).
 
-## Desvantagens
+### Desvantagens
 
 - Sensível à largura de banda: pequena demais cria picos espúrios, grande demais funde grupos.
 - Em dados alongados a regra de Silverman (isotrópica) escolhe um $h$ que não serve às duas direções; é o pior solver
   nesse caso na avaliação (~49 m de erro).
 - Com poucos pontos (< 5) a densidade é irregular e o pico, instável (~17 m no caso de 4 pontos).
 
-## Limitações
+### Limitações
 
 - Um único $h$ para todo o conjunto (sem largura adaptativa).
 - A subida a partir de cada ponto é quadrática: inadequado para dezenas de milhares de pontos sem amostragem.
 - A confiança é só uma fração de pontos próximos; não é uma probabilidade.
 - Plano local: pensado para áreas de poucos km.
 
-## Na avaliação do projeto
+### Na avaliação do projeto
 
 Acerta bem em duas entradas (0,6 m) e clusters limpos; vai mal em alongados e com poucos pontos.
 
-## Referências
+### Referências
 
 - Silverman (1986), *Density Estimation for Statistics and Data Analysis*.
 - Fukunaga & Hostetler (1975); Comaniciu & Meer (2002), "Mean shift: a robust approach toward feature space analysis".

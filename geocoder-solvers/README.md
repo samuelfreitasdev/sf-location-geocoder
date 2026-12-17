@@ -12,6 +12,30 @@ In common:
   1 m for areas of a few km). Never in degrees: the error of a distance in degrees varies with latitude.
 - Non-finite points are discarded; with 0 points the result is empty and with 1 point the result is the point itself.
 
+## Basic maths used by all solvers
+
+If your maths is rusty, read this before any solver.
+
+- **Summation `Σ`**: "add up over all points". `Σ dᵢ` is `d₁ + d₂ + ... + dₙ`.
+- **Distance**: Pythagoras' theorem. Between `(x₁, y₁)` and `(x₂, y₂)` it is `√((x₂−x₁)² + (y₂−y₁)²)`.
+- **Mean**: sum divided by count. **Median**: the middle value after sorting. For `10, 11, 12, 13, 100` the mean is 29.2
+  and the median is 12: the 100 ruins the mean but not the median.
+- **`exp(−x)`**: a number between 0 and 1 that shrinks fast as `x` grows. It says "far away counts for almost nothing".
+- **`ln(x)`**: the natural logarithm, which grows more and more slowly. `ln(2) ≈ 0.7` and `ln(10 001) ≈ 9.2`.
+- **Standard deviation `σ` (sigma)**: how far points usually sit from the centre.
+- **Bell curve (Gaussian)**: many values near the centre, few far away. Its "weight" at distance `d` is proportional to
+  `exp(−d² / 2σ²)`: at `d = 0` it is 1; at `d = σ`, 0.61; at `d = 2σ`, 0.14; at `d = 3σ`, 0.01.
+
+**From latitude and longitude to metres.** Degrees are not metres, so before anything else the solvers turn the points
+into a flat map in metres centred on their mean:
+
+```text
+x = (lng − lng₀) × 111 320 × cos(lat₀)     // a degree of longitude shrinks away from the equator
+y = (lat − lat₀) × 111 132
+```
+
+The answer is converted back at the end. This is `Projection.kt` in each module.
+
 ## The solvers
 
 | Solver | Idea in one line | Deterministic | Uncertainty radius | Docs |

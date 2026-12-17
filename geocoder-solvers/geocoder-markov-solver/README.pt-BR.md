@@ -13,7 +13,70 @@ explorada por amostragem MCMC (cadeias de Markov), daí o nome.
 
 É o único solver que responde "quão incerta é a estimativa?" de forma probabilística.
 
-## A ideia
+## Analogia
+
+Procurar um objeto no escuro dando passos. Se o novo lugar explica melhor as pistas, você vai. Se explica pior, às vezes
+vai mesmo assim. Depois de muito tempo, os lugares onde você mais esteve são os mais prováveis.
+
+## A matemática, passo a passo
+
+**A pergunta de Bayes.** Não perguntamos "qual é o centro?", e sim "quão provável é cada centro, dado o que vi?".
+
+```text
+chance do centro, dados os pontos  ∝  chance dos pontos, dado o centro  ×  crença prévia
+```
+
+(`∝` quer dizer "proporcional a". Aqui a crença prévia é neutra: qualquer lugar vale.)
+
+**Chance de um ponto.** 80% das vezes ele é uma medida normal (sino estreito, largura `σ`, desconhecida) e 20% é um
+erro (sino bem largo, `W`, a dispersão total dos dados):
+
+```text
+P(ponto) = 0,8 × sino(d, σ) + 0,2 × sino(d, W)
+```
+
+A chance de **todos** os pontos é o produto das chances. Multiplicar muitos números pequenos dá zero no computador,
+então somamos os logaritmos (`ln(a×b) = ln a + ln b`).
+
+**O passeio (Metropolis-Hastings).** Proponha um novo centro um pouco ao lado. Calcule `razão = P(novo) / P(atual)`.
+Se for 1 ou mais, aceite. Se for 0,5, aceite com 50% de chance. No computador, com logaritmos:
+
+```text
+aceita se ln(sorteio entre 0 e 1) < lnP(novo) − lnP(atual)
+```
+
+**Conferindo se deu certo (R-hat).** Quatro caminhantes independentes. Se todos acabam na mesma região, `R-hat ≈ 1`.
+Ele compara o espalhamento dentro de cada caminho com a diferença entre os caminhos.
+
+## Implementação, passo a passo
+
+```text
+1. com menos de 3 pontos, devolva a média (sem sorteio)
+2. converta para metros; calcule a largura inicial e W (mínimo 20 m)
+3. para cada uma das 4 cadeias:
+     comece num ponto sorteado
+     repita 4000 vezes:
+        proponha nova posição; aceite ou não
+        proponha novo σ (em escala de logaritmo); aceite ou não
+        nas primeiras 1000 (aquecimento): ajuste o tamanho do passo para aceitar ~30%
+        depois: guarde a posição
+4. resposta = média das posições guardadas
+5. raio de 95% = distância que contém 95% delas
+6. calcule R-hat; se for 1,1 ou mais, confiança 0
+```
+
+O passo para de mudar depois do aquecimento, senão o sorteio deixa de ser estatisticamente válido.
+
+## Reaproveitando em outro problema
+
+Serve sempre que você consegue escrever "quão provável são meus dados se o valor for X": taxa de conversão, parâmetros
+de uma epidemia, idade de uma amostra. Troque só a função `logPosterior`; o passeio e o R-hat continuam iguais.
+
+Novo em matemática? Comece pela [matemática básica](../README.pt-BR.md#matemática-básica-usada-em-todos-os-solvers).
+
+## Referência técnica
+
+### A ideia
 
 Cada coordenada histórica é a verdade mais um erro (GPS, geocodificador, cliente que marcou no lugar errado). Em vez de
 escolher uma regra (média, mediana...), escrevemos como os dados foram gerados e usamos o teorema de Bayes para inverter:
@@ -28,7 +91,7 @@ $$
 - Priors: $\mu$ uniforme (sem informação) e $\log\sigma$ uniforme em $[\ln 0{,}5;\ \ln 50\,000]$ (prior de escala,
   não privilegia nenhuma ordem de grandeza).
 
-## Verossimilhança: mistura de escalas
+### Verossimilhança: mistura de escalas
 
 Cada ponto $z_i$ vem de uma mistura de duas gaussianas isotrópicas **centradas em $\mu$**:
 
@@ -48,7 +111,7 @@ $$
 \quad d_i=\lVert z_i-\mu\rVert
 $$
 
-## Amostragem: Metropolis-within-Gibbs
+### Amostragem: Metropolis-within-Gibbs
 
 1. **Cadeias:** 4 cadeias independentes, cada uma começando em um ponto de dados sorteado e com $\log\sigma$ perturbado.
 2. **Passo de posição:** propõe $\mu' = \mu + \epsilon\,\mathcal{N}(0, s_\mu^2 I)$ e aceita com probabilidade
@@ -59,7 +122,7 @@ $$
    as 3 000 amostras retidas por cadeia formam uma cadeia de Markov válida.
 5. **Estimativa:** média das amostras de todas as cadeias, reprojetada para lat/lng.
 
-## Diagnóstico de convergência: R-hat de Gelman-Rubin
+### Diagnóstico de convergência: R-hat de Gelman-Rubin
 
 Com $m$ cadeias de $n$ amostras, $W$ é a variância média dentro das cadeias e $B$ a variância entre as médias:
 
@@ -70,7 +133,7 @@ $$
 Perto de 1 significa que as cadeias exploram a mesma distribuição. O solver usa o maior $\hat R$ entre $x$, $y$ e
 $\log\sigma$; se $\hat R \ge 1{,}1$ a **confiança é zerada** (o resultado ainda é devolvido, mas sinalizado).
 
-## Saídas
+### Saídas
 
 | Campo | Significado |
 |---|---|
@@ -81,20 +144,20 @@ $\log\sigma$; se $\hat R \ge 1{,}1$ a **confiança é zerada** (o resultado aind
 
 Casos pequenos: 0 pontos válidos → vazio; 1 ou 2 pontos → média simples (confiança 1 ou 0,5), sem MCMC.
 
-## Vantagens
+### Vantagens
 
 - Quantifica a incerteza (raio de 95%) e verifica a própria convergência.
 - Robusto a outliers moderados sem limiar manual: o modelo "aprende" $\sigma$ e quem é ruído.
 - Estimativa suave (média posterior), sem depender de um único ponto observado.
 - Modelo explícito: suposições visíveis e fáceis de estender (priors, pesos por fonte).
 
-## Desvantagens
+### Desvantagens
 
 - **Não determinístico** (a menos que se passe `seed`): execuções diferentes dão resultados ligeiramente diferentes.
 - O mais lento de todos (~50 ms para dezenas de pontos, contra poucos ms dos outros) e custo $O(\text{cadeias}\times\text{iterações}\times n)$.
 - A média posterior **não é robusta a multimodalidade**: com duas entradas separadas fica entre elas.
 
-## Limitações
+### Limitações
 
 - Assume **um único local verdadeiro** com ruído isotrópico (mesma dispersão em todas as direções). Locais alongados
   (campus, rua comprida) ficam com $\sigma$ superestimado numa direção.
@@ -103,12 +166,12 @@ Casos pequenos: 0 pontos válidos → vazio; 1 ou 2 pontos → média simples (c
 - Priors não informativos: com poucos pontos (< 5) a posterior é larga e o raio de 95% grande (o que é correto, mas
   pouco útil).
 
-## Na avaliação do projeto
+### Na avaliação do projeto
 
 Bom em casos alongados (o melhor deles) e com ruído alto; fraco em **duas entradas** (erro de dezenas de metros, pois
 a média fica entre os dois grupos). Como é estocástico, os números variam entre execuções.
 
-## Referências
+### Referências
 
 - Gelman et al., *Bayesian Data Analysis*, 3ª ed. (MCMC, R-hat, misturas de escala).
 - Metropolis et al. (1953); Hastings (1970), algoritmo de Metropolis-Hastings.

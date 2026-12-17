@@ -13,7 +13,70 @@ sampling (Markov chains), hence the name.
 
 It is one of the solvers that answer "how uncertain is the estimate?", and does so probabilistically.
 
-## Idea
+## Analogy
+
+Looking for something in the dark, one step at a time. If the new spot explains the clues better, you move there. If it
+explains them worse, sometimes you still go. After a long time, the places you visited most are the most likely.
+
+## The maths, step by step
+
+**Bayes' question.** We do not ask "what is the centre?" but "how likely is each centre, given what I saw?".
+
+```text
+chance of the centre, given the points  ∝  chance of the points, given the centre  ×  prior belief
+```
+
+(`∝` means "proportional to". The prior here is neutral: any place is fine.)
+
+**Chance of one point.** 80% of the time it is a normal measurement (narrow bell, unknown width `σ`) and 20% an error
+(very wide bell, `W`, the total spread of the data):
+
+```text
+P(point) = 0.8 × bell(d, σ) + 0.2 × bell(d, W)
+```
+
+The chance of **all** points is the product of the chances. Multiplying many small numbers gives zero in a computer, so
+we add logarithms instead (`ln(a×b) = ln a + ln b`).
+
+**The walk (Metropolis-Hastings).** Propose a new centre a little aside. Compute `ratio = P(new) / P(current)`. If it is 1
+or more, accept. If it is 0.5, accept with 50% chance. In code, with logarithms:
+
+```text
+accept if ln(random between 0 and 1) < lnP(new) − lnP(current)
+```
+
+**Checking it worked (R-hat).** Four independent walkers. If all end in the same region, `R-hat ≈ 1`. It compares the
+spread inside each path with the difference between paths.
+
+## Implementation, step by step
+
+```text
+1. with fewer than 3 points return the mean (no sampling)
+2. convert to metres; compute the initial width and W (at least 20 m)
+3. for each of the 4 chains:
+     start at a random point
+     repeat 4000 times:
+        propose a new position; accept or not
+        propose a new σ (on a logarithmic scale); accept or not
+        during the first 1000 (warm-up): tune step sizes to accept ~30%
+        afterwards: store the position
+4. answer = mean of the stored positions
+5. 95% radius = distance holding 95% of them
+6. compute R-hat; if 1.1 or more, confidence 0
+```
+
+The step size stops changing after warm-up, otherwise the sampling is no longer statistically valid.
+
+## Reusing it for another problem
+
+It works whenever you can write "how likely is my data if the value were X": conversion rates, parameters of an epidemic,
+age of a sample. Replace only `logPosterior`; the walk and R-hat stay the same.
+
+New to the maths? Start with the [basics](../README.md#basic-maths-used-by-all-solvers).
+
+## Technical reference
+
+### Idea
 
 Each historical coordinate is the truth plus an error (GPS, geocoder, a customer who marked the wrong spot). Instead of
 picking a rule (mean, median...), we write down how the data was generated and invert it with Bayes' theorem:
@@ -28,7 +91,7 @@ $$
 - Priors: $\mu$ uniform (no information) and $\log\sigma$ uniform on $[\ln 0.5;\ \ln 50\,000]$ (a scale prior that
   favours no order of magnitude).
 
-## Likelihood: scale mixture
+### Likelihood: scale mixture
 
 Each point $z_i$ comes from a mixture of two isotropic Gaussians **centred on $\mu$**:
 
@@ -48,7 +111,7 @@ $$
 \quad d_i=\lVert z_i-\mu\rVert
 $$
 
-## Sampling: Metropolis-within-Gibbs
+### Sampling: Metropolis-within-Gibbs
 
 1. **Chains:** 4 independent chains, each starting at a random data point with a perturbed $\log\sigma$.
 2. **Position step:** propose $\mu' = \mu + \epsilon\,\mathcal{N}(0, s_\mu^2 I)$ and accept with probability
@@ -59,7 +122,7 @@ $$
    per chain form a valid Markov chain.
 5. **Estimate:** mean of the samples of all chains, projected back to lat/lng.
 
-## Convergence: Gelman-Rubin R-hat
+### Convergence: Gelman-Rubin R-hat
 
 With $m$ chains of $n$ samples, $W$ the mean within-chain variance and $B$ the variance between chain means:
 
@@ -70,7 +133,7 @@ $$
 Close to 1 means the chains explore the same distribution. The solver takes the largest $\hat R$ among $x$, $y$ and
 $\log\sigma$; if $\hat R \ge 1.1$ the **confidence is zeroed** (the result is still returned, but flagged).
 
-## Outputs
+### Outputs
 
 | Field | Meaning |
 |---|---|
@@ -81,21 +144,21 @@ $\log\sigma$; if $\hat R \ge 1.1$ the **confidence is zeroed** (the result is st
 
 Small cases: 0 valid points → empty; 1 or 2 points → plain mean (confidence 1 or 0.5), no MCMC.
 
-## Advantages
+### Advantages
 
 - Quantifies uncertainty (95% radius) and checks its own convergence.
 - Robust to moderate outliers with no manual threshold: the model "learns" $\sigma$ and what is noise.
 - Smooth estimate (posterior mean), not tied to a single observed point.
 - Explicit model: visible assumptions, easy to extend (priors, per-source weights).
 
-## Disadvantages
+### Disadvantages
 
 - **Not deterministic** (unless a `seed` is given): runs differ slightly.
 - The slowest of all (~50 ms for tens of points, against a few ms for the others) with cost
   $O(\text{chains}\times\text{iterations}\times n)$.
 - The posterior mean is **not robust to multimodality**: with two separate entrances it lands between them.
 
-## Limitations
+### Limitations
 
 - Assumes **a single true place** with isotropic noise. Elongated places (campus, long street) get $\sigma$
   overestimated in one direction.
@@ -104,12 +167,12 @@ Small cases: 0 valid points → empty; 1 or 2 points → plain mean (confidence 
 - Uninformative priors: with few points (< 5) the posterior is wide and the 95% radius large (correct, but not very
   useful).
 
-## In the project's evaluation
+### In the project's evaluation
 
 Good on elongated cases (the best there) and high noise; weak on **two entrances** (tens of metres, as the mean lands
 between the groups). Being stochastic, the numbers vary between runs.
 
-## References
+### References
 
 - Gelman et al., *Bayesian Data Analysis*, 3rd ed. (MCMC, R-hat, scale mixtures).
 - Metropolis et al. (1953); Hastings (1970), the Metropolis-Hastings algorithm.

@@ -9,28 +9,77 @@ System name: `AnnealingSolver` · Classes: `AnnealingSolver`, `SimulatedAnnealin
 A random walk over the same robust loss as PSO that accepts worse positions while the "temperature" is high, to escape
 local minima. It runs 4 restarts of 1500 steps. It is stochastic.
 
-## Algorithm
+## Analogy
+
+In metallurgy hot metal cools slowly to reach a good structure. Or: you want the deepest valley of a mountain range. At
+first you accept climbing to explore; later you only go down.
+
+## The maths, step by step
+
+The error score is the same as PSO's: `L(p) = Σ ln(1 + (dᵢ/σ)²)`. Take a random step and see how the score changed,
+`ΔL = L(new) − L(current)`:
+
+- if `ΔL ≤ 0` (better), accept;
+- if worse, accept with probability `exp(−ΔL / T)`.
+
+**The temperature `T` sets the boldness.** For a worsening of 1: at `T = 2` it is accepted 61% of the time; at `T = 0.1`,
+0.005%.
+
+**Geometric cooling:** `T` falls by the same factor every time, from 2 to 0.001. The step size falls the same way, from "a
+quarter of the map" to `σ/50`.
+
+```text
+T(k) = 2 × (0.001 / 2) ^ (k / 1500)
+```
+
+## Implementation, step by step
+
+```text
+1. convert to metres; compute σ
+2. for each of the 4 restarts:
+     start at the median (first) or at a random point
+     repeat 1500 times:
+        compute T and the step size
+        propose position = current + Gaussian random × step
+        accept by the rule above
+        remember the best position seen
+3. answer = best position seen
+4. confidence = share of points within 3σ
+```
+
+Remembering the best position is essential, since the walker may leave it later.
+
+## Reusing it for another problem
+
+Widely used for **ordering and combination** problems: travelling salesman routes, timetables, fitting pieces. Replace
+"random step" by a small change in the solution (swap two cities) and `L` by your problem's cost.
+
+New to the maths? Start with the [basics](../README.md#basic-maths-used-by-all-solvers).
+
+## Technical reference
+
+### Algorithm
 
 Loss: $\sum_i \ln(1 + (d_i/s)^2)$. A worse step is accepted with probability $e^{-\Delta/T}$. Temperature and step size
 decay geometrically.
 
 It accepts a `seed` for reproducible results; without one each run differs slightly.
 
-## Confidence
+### Confidence
 
 Share of points within $3s$ of the estimate.
 
-## Advantages
+### Advantages
 
 - Escapes local minima; good with several groups.
 - Accepts any cost function.
 
-## Disadvantages
+### Disadvantages
 
 - The slowest of the three new ones (~4 ms).
 - Worse on elongated places (~16 m).
 
-## Limitations
+### Limitations
 
 - Assumes a single place.
 - Cooling parameters are fixed.
