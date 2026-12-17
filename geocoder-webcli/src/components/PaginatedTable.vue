@@ -71,7 +71,7 @@ function paginate(page: number) {
 					<button
 						class="btn join-item btn-sm"
 						:disabled="page?.first"
-						aria-label="Primeira"
+						:aria-label="t('pagination.first')"
 						@click="paginate(0)"
 					>
 						«
@@ -79,7 +79,7 @@ function paginate(page: number) {
 					<button
 						class="btn join-item btn-sm"
 						:disabled="page?.first"
-						aria-label="Anterior"
+						:aria-label="t('pagination.previous')"
 						@click="paginate(Math.max(current - 1, 0))"
 					>
 						‹
@@ -87,7 +87,7 @@ function paginate(page: number) {
 					<button
 						class="btn join-item btn-sm"
 						:disabled="page?.last"
-						aria-label="Próxima"
+						:aria-label="t('pagination.next')"
 						@click="paginate(current + 1)"
 					>
 						›
@@ -95,7 +95,7 @@ function paginate(page: number) {
 					<button
 						class="btn join-item btn-sm"
 						:disabled="page?.last"
-						aria-label="Última"
+						:aria-label="t('pagination.last')"
 						@click="paginate(totalPages - 1)"
 					>
 						»

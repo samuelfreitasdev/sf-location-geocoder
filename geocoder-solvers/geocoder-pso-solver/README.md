@@ -1,34 +1,36 @@
-# PsoSolver: enxame de partículas (PSO)
+**English** | [Português](README.pt-BR.md)
 
-Nome no sistema: `PsoSolver` · Classes: `PsoSolver`, `ParticleSwarm`
+# PsoSolver: particle swarm optimization (PSO)
 
-## Resumo
+System name: `PsoSolver` · Classes: `PsoSolver`, `ParticleSwarm`
 
-Um enxame de 30 partículas se move por 120 iterações para minimizar uma perda robusta (Cauchy), que quase ignora
-pontos distantes e por isso encontra a região mais densa. É estocástico.
+## Summary
 
-## Algoritmo
+A swarm of 30 particles moves for 120 iterations to minimize a robust (Cauchy) loss, which almost ignores distant
+points and therefore finds the densest region. It is stochastic.
 
-Perda: $\sum_i \ln(1 + (d_i/s)^2)$, com $s$ estimado pela mediana das distâncias. Cada partícula combina inércia (0,72),
-atração pela própria melhor posição e pela melhor do enxame (1,49).
+## Algorithm
 
-Aceita uma semente (`seed`) para resultados reproduzíveis; sem ela, cada execução varia um pouco.
+Loss: $\sum_i \ln(1 + (d_i/s)^2)$, with $s$ estimated from the median of the distances. Each particle combines inertia
+(0.72) with attraction to its own best position and to the best of the swarm (1.49).
 
-## Confiança
+It accepts a `seed` for reproducible results; without one each run differs slightly.
 
-Fração de pontos a no máximo $3s$ da estimativa.
+## Confidence
 
-## Vantagens
+Share of points within $3s$ of the estimate.
 
-- Aceita qualquer função de custo, sem derivadas.
-- Ótimo com outliers (menor erro na avaliação).
+## Advantages
 
-## Desvantagens
+- Accepts any cost function, no derivatives.
+- Great with outliers (lowest error in the evaluation).
 
-- Sem medida de incerteza própria.
-- Pior em locais alongados (~16 m).
+## Disadvantages
 
-## Limitações
+- No uncertainty measure of its own.
+- Worse on elongated places (~16 m).
 
-- Assume um único local.
-- Em áreas muito espalhadas pode precisar de mais partículas.
+## Limitations
+
+- Assumes a single place.
+- Very spread areas may need more particles.

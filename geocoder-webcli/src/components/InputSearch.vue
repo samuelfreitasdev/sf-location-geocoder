@@ -36,7 +36,7 @@ function search(q: string) {
 			:placeholder="t('problems.search')"
 			@keydown.enter="search(content)"
 		/>
-		<button v-if="content" class="btn btn-ghost btn-xs btn-circle" aria-label="Limpar" @click="clear">
+		<button v-if="content" class="btn btn-ghost btn-xs btn-circle" :aria-label="t('common.clear')" @click="clear">
 			<v-icon name="md-close" />
 		</button>
 	</label>

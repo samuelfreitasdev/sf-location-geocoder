@@ -1,66 +1,67 @@
-# RansacSolver: consenso por amostragem aleatória (RANSAC)
+**English** | [Português](README.pt-BR.md)
 
-Nome no sistema: `RansacSolver` · Classes: `RansacSolver`, `RansacEstimator`
+# RansacSolver: random sample consensus (RANSAC)
 
-## Resumo
+System name: `RansacSolver` · Classes: `RansacSolver`, `RansacEstimator`
 
-Testa vários **candidatos a centro** (escolhidos entre as próprias observações) e fica com o que reúne o **maior
-consenso**, isto é, o maior número de pontos a menos de um limiar de distância. Em seguida refina recentralizando na
-média dos pontos de consenso. Os outliers nunca entram na média final. A semente aleatória é fixa, então o resultado
-é reproduzível.
+## Summary
 
-## A ideia (Fischler & Bolles, 1981)
+Tries several **candidate centres** (picked among the observations) and keeps the one gathering the **largest
+consensus**, that is, the most points within a distance threshold. It then refines it by re-centring on the mean of the
+consensus points. Outliers never enter the final mean. The random seed is fixed, so results are reproducible.
 
-RANSAC (*RAndom SAmple Consensus*) ajusta um modelo a dados com muitos outliers: em vez de usar todos os dados, propõe
-modelos a partir de amostras mínimas e escolhe o que tem mais **inliers**. Aqui o "modelo" é só um centro, então a
-amostra mínima é 1 ponto.
+## Idea (Fischler & Bolles, 1981)
 
-## Algoritmo
+RANSAC (*RAndom SAmple Consensus*) fits a model to data with many outliers: instead of using all the data it proposes
+models from minimal samples and picks the one with most **inliers**. Here the "model" is just a centre, so the minimal
+sample is 1 point.
 
-1. **Limiar automático:** $t = \max\!\big(1\,\text{m},\ 3\hat\sigma\big)$, com
-   $\hat\sigma = \operatorname{mediana}(d_i)/1{,}177$, onde $d_i$ é a distância ao ponto mediano e
-   $1{,}177=\sqrt{2\ln 2}$ relaciona a mediana de uma distância 2D (Rayleigh) a $\sigma$.
-2. **Iterações:** $\min(200,\ 2n)$ vezes, sorteia uma observação $c$ e conta os inliers
-   $\#\{i : \lVert z_i-c\rVert\le t\}$; guarda a de maior contagem.
-3. **Refinamento (5 passos):** move o centro para a **média dos inliers** e recalcula os inliers.
-4. Estimativa = centro final.
+## Algorithm
 
-Quantas iterações bastam? Se a fração de inliers é $\omega$ e a amostra é de 1 ponto, a probabilidade de nunca sortear
-um inlier em $k$ tentativas é $(1-\omega)^k$. Com $\omega=0{,}5$ e $k=200$ isso é praticamente zero.
+1. **Automatic threshold:** $t = \max\!\big(1\,\text{m},\ 3\hat\sigma\big)$, with
+   $\hat\sigma = \operatorname{median}(d_i)/1.177$, where $d_i$ is the distance to the median point and
+   $1.177=\sqrt{2\ln 2}$ relates the median of a 2D (Rayleigh) distance to $\sigma$.
+2. **Iterations:** $\min(200,\ 2n)$ times, draw an observation $c$ and count inliers
+   $\#\{i : \lVert z_i-c\rVert\le t\}$; keep the highest count.
+3. **Refinement (5 steps):** move the centre to the **mean of the inliers** and recompute them.
+4. Estimate = final centre.
 
-## Confiança
+How many iterations are enough? With an inlier share $\omega$ and a 1-point sample, the probability of never drawing an
+inlier in $k$ attempts is $(1-\omega)^k$. With $\omega=0.5$ and $k=200$ it is practically zero.
 
-Inliers finais divididos por $n$.
+## Confidence
 
-## Complexidade
+Final inliers divided by $n$.
 
-$O(k\cdot n)$ com $k\le200$.
+## Complexity
 
-## Vantagens
+$O(k\cdot n)$ with $k\le200$.
 
-- Tolera **muita contaminação** (a estimativa só depende do consenso).
-- Simples, rápido e reproduzível (semente 42).
-- A média final de inliers é precisa quando o limiar está certo.
-- Em duas entradas escolhe o grupo maior sem ficar no meio.
+## Advantages
 
-## Desvantagens
+- Tolerates **heavy contamination** (the estimate depends only on the consensus).
+- Simple, fast and reproducible (seed 42).
+- The final inlier mean is accurate when the threshold is right.
+- With two entrances it picks the larger group instead of landing in between.
 
-- Resultado depende de um **limiar** (aqui automático, via $\hat\sigma$); um limiar ruim inclui ou exclui pontos demais.
-- Probabilístico por natureza: outra semente pode escolher outro candidato (a diferença costuma ser pequena).
-- Em dados alongados o limiar de 3σ (isotrópico) captura só parte da nuvem (~13 m de erro).
+## Disadvantages
 
-## Limitações
+- Depends on a **threshold** (automatic here, via $\hat\sigma$); a bad one includes or excludes too many points.
+- Probabilistic by nature: another seed may pick another candidate (usually a small difference).
+- On elongated data the isotropic 3σ threshold captures only part of the cloud (~13 m of error).
 
-- Candidatos são observações, não pontos do espaço; com poucos pontos há poucas opções.
-- Um centro, um limiar: não modela formas, nem vários locais.
-- Sem raio de incerteza.
-- Plano local, áreas de poucos km.
+## Limitations
 
-## Na avaliação do projeto
+- Candidates are observations, not points of the space; with few points there are few options.
+- One centre, one threshold: it models no shapes and no multiple places.
+- No uncertainty radius.
+- Local plane, areas of a few km.
 
-Segundo melhor erro médio (~3,4 m); empata com o Gmm em ruído alto e clusters limpos.
+## In the project's evaluation
 
-## Referências
+Second best mean error (~3.4 m); ties with Gmm on high noise and clean clusters.
+
+## References
 
 - Fischler & Bolles (1981), "Random sample consensus: a paradigm for model fitting...", *CACM*.
-- Hartley & Zisserman, *Multiple View Geometry*, cap. 4 (número de iterações).
+- Hartley & Zisserman, *Multiple View Geometry*, ch. 4 (number of iterations).

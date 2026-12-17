@@ -1,37 +1,39 @@
-# GmmSolver: gaussiana + fundo uniforme (EM)
+**English** | [Português](README.pt-BR.md)
 
-Nome no sistema: `GmmSolver` · Classes: `GmmSolver`, `GmmEstimator`
+# GmmSolver: Gaussian + uniform background (EM)
 
-## Resumo
+System name: `GmmSolver` · Classes: `GmmSolver`, `GmmEstimator`
 
-Ajusta, com o algoritmo **EM** (Expectation-Maximization), uma mistura de **uma gaussiana** (o local verdadeiro com
-ruído) e um **fundo uniforme** (geocódigos errados espalhados em qualquer lugar da caixa dos dados). A estimativa é a
-média da gaussiana. É a versão determinística e rápida da ideia bayesiana do `MarkovSolver`. Foi o solver mais
-preciso na avaliação do projeto.
+## Summary
 
-## O modelo
+Fits, with the **EM** (Expectation-Maximization) algorithm, a mixture of **one Gaussian** (the true place plus noise) and
+a **uniform background** (wrong geocodings spread anywhere in the bounding box of the data). The estimate is the mean of
+the Gaussian. It is the deterministic, fast version of the Bayesian idea behind `MarkovSolver`, and was the most accurate
+solver in the project's evaluation.
 
-Cada observação $z_i$ vem de:
+## Model
+
+Each observation $z_i$ comes from:
 
 $$
 p(z_i) = \pi\,\mathcal{N}(z_i;\mu,\sigma^2 I) \;+\; (1-\pi)\,\frac{1}{A}
 $$
 
-- $\mu,\sigma$: centro e ruído do componente "bom"; $\pi$: fração de pontos bons;
-- $A$: área da caixa delimitadora dos pontos (com piso de $10^6\,\text{m}^2$), então o fundo tem densidade $1/A$.
+- $\mu,\sigma$: centre and noise of the "good" component; $\pi$: share of good points;
+- $A$: area of the points' bounding box (floored at $10^6\,\text{m}^2$), so the background has density $1/A$.
 
 ## EM
 
-Inicialização robusta: $\mu$ = mediana coordenada a coordenada; $\sigma$ a partir da mediana das distâncias, usando que
-a mediana de uma distância 2D (Rayleigh) vale $\sigma\sqrt{2\ln 2}$; $\pi = 0{,}8$.
+Robust start: $\mu$ = coordinate-wise median; $\sigma$ from the median distance, using that the median of a 2D (Rayleigh)
+distance is $\sigma\sqrt{2\ln 2}$; $\pi = 0.8$.
 
-**Passo E**: responsabilidade, a probabilidade de o ponto pertencer à gaussiana:
+**E step**: responsibility, the probability that the point belongs to the Gaussian:
 
 $$
 r_i = \frac{\pi\,\mathcal{N}(z_i;\mu,\sigma^2 I)}{\pi\,\mathcal{N}(z_i;\mu,\sigma^2 I) + (1-\pi)/A}
 $$
 
-**Passo M**: atualiza com média ponderada pelas responsabilidades:
+**M step**: update with responsibility-weighted averages:
 
 $$
 \mu = \frac{\sum_i r_i z_i}{\sum_i r_i},\qquad
@@ -39,43 +41,43 @@ $$
 \pi = \frac{\sum_i r_i}{n}
 $$
 
-Repete até $\mu$ mudar menos que 0,1 mm (máx. 200 iterações). $\sigma$ tem piso de 0,5 m e $\pi\in[0{,}01;\,0{,}99]$.
+Repeats until $\mu$ moves less than 0.1 mm (at most 200 iterations). $\sigma$ is floored at 0.5 m and $\pi\in[0.01;\,0.99]$.
 
-## Confiança
+## Confidence
 
-Média das responsabilidades $\bar r$: a parcela dos pontos explicada pelo cluster.
+Mean responsibility $\bar r$: the share of the points explained by the cluster.
 
-## Complexidade
+## Complexity
 
-$O(n\cdot\text{iter})$: tipicamente ms.
+$O(n\cdot\text{iter})$: typically milliseconds.
 
-## Vantagens
+## Advantages
 
-- Fundo uniforme **modela explicitamente** os erros grosseiros: pontos distantes recebem $r_i\approx0$ e saem da média.
-- Muito preciso em clusters limpos, com ruído alto e com outliers.
-- Determinístico (inicialização robusta, sem sorteio) e rápido.
-- Responsabilidades dão uma noção interpretável de "quem é ruído".
+- The uniform background **models gross errors explicitly**: distant points get $r_i\approx0$ and leave the mean.
+- Very accurate on clean clusters, high noise and outliers.
+- Deterministic (robust start, no sampling) and fast.
+- Responsibilities give an interpretable view of "what is noise".
 
-## Desvantagens
+## Disadvantages
 
-- Um único componente gaussiano isotrópico: **não representa duas entradas** nem formas alongadas tão bem
-  (~6 m em alongados, contra 3,5 m do Markov).
-- EM encontra um máximo **local**: a inicialização pela mediana ajuda, mas não garante o global.
-- Sem incerteza posterior (não há raio de 95%).
+- A single isotropic Gaussian: it **does not represent two entrances** or elongated shapes as well (~6 m on elongated
+  places, against 3.5 m for Markov).
+- EM finds a **local** maximum: the median start helps but does not guarantee the global one.
+- No posterior uncertainty (no 95% radius).
 
-## Limitações
+## Limitations
 
-- O fundo uniforme supõe erros espalhados na caixa dos dados; erros concentrados em outro lugar (um segundo
-  endereço consistente) são tratados como ruído, e podem até dominar se forem maioria.
-- Precisa de alguns pontos para estimar $\sigma$ de forma estável.
-- Plano local, áreas de poucos km.
+- The uniform background assumes errors spread over the data box; errors concentrated elsewhere (a second consistent
+  address) are treated as noise and may even dominate if they are the majority.
+- Needs a few points to estimate $\sigma$ stably.
+- Local plane, areas of a few km.
 
-## Na avaliação do projeto
+## In the project's evaluation
 
-Melhor erro médio geral (~2,5 m; pior caso ~10 m) e primeiro lugar em clusters limpos, ruído alto e outliers.
+Best overall mean error (~2.5 m; worst case ~10 m) and first place on clean clusters, high noise and outliers.
 
-## Referências
+## References
 
 - Dempster, Laird, Rubin (1977), "Maximum likelihood from incomplete data via the EM algorithm".
-- Bishop, *Pattern Recognition and Machine Learning*, cap. 9 (misturas e EM).
-- Fraley & Raftery (2002), mistura com componente de ruído uniforme (*model-based clustering*).
+- Bishop, *Pattern Recognition and Machine Learning*, ch. 9 (mixtures and EM).
+- Fraley & Raftery (2002), mixture with a uniform noise component (*model-based clustering*).

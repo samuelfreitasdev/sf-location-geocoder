@@ -1,70 +1,81 @@
-# Desenvolvimento
+**English** | [Português](development.pt-BR.md)
 
-## Ferramentas
+# Development
 
-JDK 21 (`mise.toml`; `mise install`) e Docker. O Node do frontend é baixado pelo plugin Gradle.
+## Tools
 
-## Rodando
+JDK 21 (`mise.toml`; `mise install`) and Docker. The Gradle plugin downloads the frontend's Node.
+
+## Running
 
 ```shell
-docker compose up -d db                  # PostgreSQL local
-./gradlew :geocoder-app:bootRun          # API + SPA em http://localhost:8080 (perfil dev: cria os exemplos)
+docker compose up -d db                  # local PostgreSQL
+./gradlew :geocoder-app:bootRun          # API + SPA on http://localhost:8080 (dev profile: creates the samples)
 ```
 
-Outra porta: `SERVER_PORT=8081 ./gradlew :geocoder-app:bootRun`. Frontend com recarga: `cd geocoder-webcli && npm run dev`
-(porta 3000; `API_TARGET=http://localhost:8081` aponta para outro backend).
+Another port: `SERVER_PORT=8081 ./gradlew :geocoder-app:bootRun`. Frontend with hot reload:
+`cd geocoder-webcli && npm run dev` (port 3000; `API_TARGET=http://localhost:8081` points to another backend).
 
-## Perfis e propriedades
+## Profiles and properties
 
-| Item | Efeito |
+| Item | Effect |
 |---|---|
-| perfil `dev` (padrão do `bootRun`) | liga o `SampleDataSeeder` |
-| `GEOCODER_SAMPLE_DATA_ENABLED` | `true`/`false` sobrescreve o perfil |
-| `SERVER_PORT` | porta HTTP |
-| `solver.termination.time-limit` | tempo máximo de um solver (padrão 5 min) |
+| `dev` profile (default of `bootRun`) | enables `SampleDataSeeder` |
+| `GEOCODER_SAMPLE_DATA_ENABLED` | `true`/`false` overrides the profile |
+| `SERVER_PORT` | HTTP port |
+| `solver.termination.time-limit` | maximum run time of a solver (default 5 min) |
 
-## Testes
+## Tests
 
 ```shell
-./gradlew :geocoder-core:test       # domínio, rápido, sem infraestrutura
-./gradlew build                     # tudo: compila, testa, cobertura, build do frontend
-cd geocoder-webcli && npm test      # utilitários e contrato (vitest)
+./gradlew :geocoder-core:test       # domain, fast, no infrastructure
+./gradlew build                     # everything: compile, test, coverage, frontend build
+cd geocoder-webcli && npm test      # utilities, i18n and contract (vitest)
 ```
 
-Os testes de integração do `geocoder-app` usam Testcontainers, então precisam de Docker.
+The `geocoder-app` integration tests use Testcontainers, so they need Docker.
 
-**Cobertura:** JaCoCo roda após os testes e `check` falha se um módulo cair abaixo do piso de linhas
-(`buildSrc/.../geocoder.base.gradle.kts`, `coverageFloor`: core 45%, app 80%, solvers 95%). Os pisos só devem subir.
-Relatórios em `<módulo>/build/reports/jacoco/test/html`.
+**Coverage:** JaCoCo runs after the tests and `check` fails when a module drops below its line floor
+(`buildSrc/.../geocoder.base.gradle.kts`, `coverageFloor`: core 45%, app 80%, solvers 95%). Floors only go up.
+Reports in `<module>/build/reports/jacoco/test/html`.
 
-**Contrato da API:** `ApiContractTest` compara `/v3/api-docs` com `geocoder-webcli/src/api/contract.json`, e
-`contract.test.ts` compara esse arquivo com o `api.d.ts` gerado. Para aceitar uma mudança intencional:
+**API contract:** `ApiContractTest` compares `/v3/api-docs` with `geocoder-webcli/src/api/contract.json`, and
+`contract.test.ts` compares that file with the generated `api.d.ts`. To accept an intended change:
 
 ```shell
 UPDATE_API_CONTRACT=true ./gradlew :geocoder-app:test --tests '*ApiContractTest'
-cd geocoder-webcli && npm run generate-ts-api     # com o backend no ar; API_DOCS_URL troca a origem
+cd geocoder-webcli && npm run generate-ts-api     # with the backend running; API_DOCS_URL changes the source
 ```
 
-## Formatação e estilo
+## Formatting and style
 
-`./gradlew spotlessApply` (ktlint; `.editorconfig`): TAB em Kotlin/Gradle, 2 espaços em YAML. No frontend,
-`npm run lint` e `npm run format`. Logs com `KotlinLogging`, nunca `println`. Dependências em
+`./gradlew spotlessApply` (ktlint; `.editorconfig`): tabs in Kotlin/Gradle, 2 spaces in YAML. In the frontend,
+`npm run lint` and `npm run format`. Log with `KotlinLogging`, never `println`. Dependency versions live in
 `gradle/libs.versions.toml`.
+
+## Languages
+
+English is the default and Portuguese is supported:
+
+- **Docs:** `X.md` is English and `X.pt-BR.md` is Portuguese. Update both in the same change.
+- **UI:** every visible text goes through `t()` in `geocoder-webcli/src/i18n.ts`, with the key in both `en` and `pt`
+  (a test compares them).
 
 ## Schema
 
-Nova migration `V<N>__descricao.sql` em `geocoder-repository/src/main/resources/db/specific/{postgres,h2}/`, depois
-`./gradlew :geocoder-repository:generateJooq`. Nunca editar migration já aplicada.
+New migration `V<N>__description.sql` in `geocoder-repository/src/main/resources/db/specific/{postgres,h2}/`, then
+`./gradlew :geocoder-repository:generateJooq`. Never edit an applied migration.
 
-## CI
+## CI and releases
 
-GitHub Actions: `./gradlew spotlessCheck build` (Postgres como serviço), upload dos relatórios de teste e de cobertura.
-Dependabot agrupa as atualizações por ecossistema. O release exige a branch `main`.
+GitHub Actions: `./gradlew spotlessCheck build` (Postgres as a service), upload of test and coverage reports.
+Dependabot groups updates per ecosystem. Releases are cut from Conventional Commits, see
+[CONTRIBUTING](../CONTRIBUTING.md#commit-messages-and-releases).
 
-## Armadilhas
+## Pitfalls
 
-- O build do `geocoder-app` depende do build do `geocoder-webcli`; offline pode falhar.
-- `generateJooq` exige Postgres rodando; sem ele o `geocoder-repository` não compila.
-- `ServiceLoader`: esquecer o `META-INF/services` faz o solver não aparecer.
-- Se a UI servida estiver velha: `./gradlew :geocoder-app:processResources --rerun`.
-- `./gradlew spotlessApply` na raiz dispara o `flywayMigrate` (precisa do Postgres); use `:modulo:spotlessApply`.
+- The `geocoder-app` build depends on the `geocoder-webcli` build; it may fail offline.
+- `generateJooq` needs a running Postgres; without it `geocoder-repository` does not compile.
+- `ServiceLoader`: forgetting `META-INF/services` hides the solver.
+- If the served UI is stale: `./gradlew :geocoder-app:processResources --rerun`.
+- `./gradlew spotlessApply` at the root triggers `flywayMigrate` (needs Postgres); use `:module:spotlessApply`.

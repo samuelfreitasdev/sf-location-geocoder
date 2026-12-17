@@ -64,15 +64,15 @@ class SolverEvaluationTest {
 	fun `classifier recognises the shape of the examples`() {
 		fun category(part: String) = cases.first { it.name.contains(part) }.category
 
-		assertEquals(ProblemCategory.FEW_POINTS, category("Poucos pontos"))
+		assertEquals(ProblemCategory.FEW_POINTS, category("Few points"))
 		assertEquals(ProblemCategory.OUTLIERS, category("Fortaleza · Outliers"))
-		assertEquals(ProblemCategory.OUTLIERS, category("Rio Hudson"))
-		assertEquals(ProblemCategory.MULTIMODAL, category("São Paulo · Duas entradas"))
-		assertEquals(ProblemCategory.MULTIMODAL, category("Manchester · Duas entradas"))
-		assertEquals(ProblemCategory.ELONGATED, category("Campus alongado · 400"))
-		assertEquals(ProblemCategory.NOISY, category("Fortaleza · Ruído alto"))
-		assertEquals(ProblemCategory.CLEAN, category("Fortaleza · Cluster único"))
-		assertEquals(ProblemCategory.CLEAN, category("Londres · Cluster único"))
+		assertEquals(ProblemCategory.OUTLIERS, category("Hudson River"))
+		assertEquals(ProblemCategory.MULTIMODAL, category("São Paulo · Two entrances"))
+		assertEquals(ProblemCategory.MULTIMODAL, category("Manchester · Two entrances"))
+		assertEquals(ProblemCategory.ELONGATED, category("Elongated campus · 400"))
+		assertEquals(ProblemCategory.NOISY, category("Fortaleza · High noise"))
+		assertEquals(ProblemCategory.CLEAN, category("Fortaleza · Single cluster"))
+		assertEquals(ProblemCategory.CLEAN, category("London · Single cluster"))
 	}
 
 	@Test
@@ -83,6 +83,6 @@ class SolverEvaluationTest {
 			assertEquals(case.category, recommendation.category)
 			assertNotNull(recommendation.solver, case.name)
 		}
-		assertEquals(ProblemCategory.FEW_POINTS, ProblemClassifier.classify(cases.first { it.name.contains("Poucos") }.problem.points))
+		assertEquals(ProblemCategory.FEW_POINTS, ProblemClassifier.classify(cases.first { it.name.contains("Few points") }.problem.points))
 	}
 }

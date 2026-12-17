@@ -1,62 +1,64 @@
-# Avaliação e sugestão de solver
+**English** | [Português](evaluation.pt-BR.md)
 
-Cada algoritmo erra de um jeito: um é ótimo com outliers e péssimo com duas entradas, outro o contrário. Em vez de
-escolher no escuro, o serviço **mede** o erro de cada solver contra casos de verdade conhecida e **sugere** o melhor para
-o formato dos pontos de cada problema.
+# Evaluation and solver suggestion
 
-## Casos de teste
+Each algorithm fails in its own way: one is great with outliers and poor with two entrances, another the opposite.
+Instead of choosing blind, the service **measures** each solver's error on cases with a known truth and **suggests** the
+best one for the shape of each problem's points.
 
-Os 15 exemplos sintéticos de `SampleProblems` guardam a verdade no nome (`verdade lat,lng`). Eles variam o formato:
-cluster único, ruído alto, pontos idênticos, poucos pontos, outliers a quilômetros, local alongado e duas entradas, em
-Fortaleza, São Paulo, Nova York e Inglaterra. Todos são determinísticos (sementes fixas). Os problemas reais não têm
-verdade conhecida e ficam de fora.
+## Test cases
 
-## Avaliador
+The 15 synthetic examples of `SampleProblems` keep the truth in their name (`truth lat,lng`). They vary the shape:
+single cluster, high noise, identical points, few points, outliers kilometres away, elongated place and two entrances,
+in Fortaleza, São Paulo, New York and England. All are deterministic (fixed seeds). The real problems have no known
+truth and are left out.
 
-`SolverEvaluator` (no `geocoder-core`) roda cada solver em cada caso (limite de 30 s) e mede a **distância haversine** entre a
-coordenada sugerida e a verdade:
+## Evaluator
+
+`SolverEvaluator` (in `geocoder-core`) runs every solver on every case (30 s limit) and measures the **haversine
+distance** between the suggested coordinate and the truth:
 
 $$
-d = 2R\arcsin\sqrt{\sin^2\tfrac{\Delta\varphi}{2} + \cos\varphi_1\cos\varphi_2\sin^2\tfrac{\Delta\lambda}{2}},\quad R = 6\,371\,008{,}8\ \text{m}
+d = 2R\arcsin\sqrt{\sin^2\tfrac{\Delta\varphi}{2} + \cos\varphi_1\cos\varphi_2\sin^2\tfrac{\Delta\lambda}{2}},\quad R = 6\,371\,008.8\ \text{m}
 $$
 
-Para cada solver informa **erro médio, mediana, pior caso, falhas** (exceção, timeout ou resultado vazio) e tempo
-médio, no geral e por tipo de problema. Falhas não entram nas estatísticas de erro e desqualificam o solver como
-"melhor" daquele tipo.
+For each solver it reports **mean, median and worst error, failures** (exception, timeout or empty result) and mean
+time, overall and per kind of problem. Failures are left out of the error statistics and disqualify the solver as the
+"best" of that kind.
 
-## Classificador de problemas
+## Problem classifier
 
-`ProblemClassifier` decide o tipo **só pelo formato dos pontos**, num plano local em metros:
+`ProblemClassifier` decides the kind **from the shape of the points alone**, on a local plane in metres:
 
-| Tipo | Regra (nesta ordem) |
+| Kind | Rule (in this order) |
 |---|---|
-| `FEW_POINTS` | até 5 pontos |
-| `MULTIMODAL` | dentro de 300 m da mediana, a divisão em 2 grupos (2-means) deixa os centros a ≥ 4× a dispersão interna, ≥ 25 m de distância e cada grupo com ≥ 15% dos pontos |
-| `OUTLIERS` | ≥ 5% dos pontos além de $\max(\text{mediana}+6\,\text{MAD},\ 40\ \text{m})$ da mediana das distâncias |
-| `ELONGATED` | razão entre os desvios principais (autovalores da covariância) ≥ 2,5 |
-| `NOISY` | média geométrica dos desvios principais ≥ 15 m |
-| `CLEAN` | o resto |
+| `FEW_POINTS` | up to 5 points |
+| `MULTIMODAL` | within 300 m of the median, splitting in 2 groups (2-means) leaves centres ≥ 4× the internal spread, ≥ 25 m apart, each group with ≥ 15% of the points |
+| `OUTLIERS` | ≥ 5% of the points beyond $\max(\text{median}+6\,\text{MAD},\ 40\ \text{m})$ of the distances to the median |
+| `ELONGATED` | ratio of the principal deviations (covariance eigenvalues) ≥ 2.5 |
+| `NOISY` | geometric mean of the principal deviations ≥ 15 m |
+| `CLEAN` | the rest |
 
-MAD é o desvio absoluto mediano das distâncias ao ponto mediano. Os limiares são simples de propósito; estão como
-constantes em `ProblemCategory.kt`.
+MAD is the median absolute deviation of the distances to the median point. The thresholds are simple on purpose and are
+constants in `ProblemCategory.kt`.
 
-## Recomendador
+## Recommender
 
-`SolverRecommender` classifica o problema e escolhe o solver com **menor erro médio**, sem falhas, entre os casos
-avaliados daquele tipo. Se não houver caso daquele tipo, usa o melhor geral. A resposta traz o tipo, o solver, o erro
-esperado e em quantos casos se baseia (`GET /api/problems/{id}/recommendation`). A página do solver mostra a sugestão
-e já abre selecionada nela.
+`SolverRecommender` classifies the problem and picks the solver with the **lowest mean error**, without failures, among
+the evaluated cases of that kind. With no case of that kind it uses the overall best. The answer carries the kind, the
+solver, the expected error and how many cases it is based on (`GET /api/problems/{id}/recommendation`). The solver page
+shows the suggestion and opens with it selected.
 
-## Limites
+## Limits
 
-- São **15 casos sintéticos**: a sugestão é uma orientação, não uma garantia; tipos com 1 ou 2 casos (poucos pontos,
-  duas entradas, alongado) têm pouca base, e isso aparece no campo `basedOnCases`.
-- O ruído sintético é gaussiano, mais bem-comportado que o real. Para validar com dados reais é preciso ter a verdade
-  de campo (por exemplo, o ponto de entrega confirmado), e então adicionar os casos em `SampleProblems`.
-- O `MarkovSolver` é estocástico: o resultado e a sugestão podem variar entre execuções.
-- O relatório fica em memória até `?refresh=true` ou reinício.
+- There are **15 synthetic cases**: the suggestion is guidance, not a guarantee; kinds with 1 or 2 cases (few points,
+  two entrances, elongated) have little support, which shows in `basedOnCases`.
+- Synthetic noise is Gaussian, better behaved than real noise. Validating with real data needs ground truth (for
+  example the confirmed delivery point), then adding the cases to `SampleProblems`.
+- Stochastic solvers (Markov, Bootstrap, PSO, Annealing) may change the result and the suggestion between runs.
+- The report stays in memory until `?refresh=true` or a restart.
 
-## Ver o resultado
+## See the result
 
-Página **Avaliação** (`/evaluation`) ou `GET /api/evaluation`. Testes: `EvaluationTest` (core, solvers falsos) e
-`SolverEvaluationTest` (solvers reais, sem banco).
+**Evaluation** page (`/evaluation`) or `GET /api/evaluation`. Tests: `EvaluationTest` (core, fake solvers) and
+`SolverEvaluationTest` (real solvers, no database).

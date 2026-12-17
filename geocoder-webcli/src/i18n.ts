@@ -2,16 +2,16 @@ import { computed, ref, type App } from 'vue'
 
 export type Locale = 'pt' | 'en'
 export const LOCALES: { code: Locale; label: string; flag: string }[] = [
-	{ code: 'pt', label: 'Português', flag: 'PT' },
 	{ code: 'en', label: 'English', flag: 'EN' },
+	{ code: 'pt', label: 'Português', flag: 'PT' },
 ]
 
 const STORAGE_KEY = 'geocoder.locale'
 
 function initialLocale(): Locale {
 	const saved = localStorage.getItem(STORAGE_KEY)
-	if (saved === 'pt' || saved === 'en') return saved
-	return navigator.language?.toLowerCase().startsWith('pt') ? 'pt' : 'en'
+	// English is the default; Portuguese only when the user picks it
+	return saved === 'pt' ? 'pt' : 'en'
 }
 
 export const locale = ref<Locale>(initialLocale())
@@ -136,6 +136,11 @@ const messages = {
 		'compare.status': 'Status',
 		'compare.chartDistance': 'Distância ao consenso',
 		'compare.chartTime': 'Tempo de execução',
+		'map.consensus': 'Consenso (mediana dos solvers)',
+		'pagination.last': 'Última',
+		'pagination.next': 'Próxima',
+		'pagination.previous': 'Anterior',
+		'pagination.first': 'Primeira',
 	},
 	en: {
 		'nav.evaluation': 'Evaluation',
@@ -256,8 +261,15 @@ const messages = {
 		'compare.status': 'Status',
 		'compare.chartDistance': 'Distance to consensus',
 		'compare.chartTime': 'Run time',
+		'map.consensus': 'Consensus (median of the solvers)',
+		'pagination.last': 'Last',
+		'pagination.next': 'Next',
+		'pagination.previous': 'Previous',
+		'pagination.first': 'First',
 	},
 } as const
+
+export const MESSAGES = messages
 
 export type MessageKey = keyof (typeof messages)['pt']
 

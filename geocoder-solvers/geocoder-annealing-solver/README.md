@@ -1,34 +1,36 @@
-# AnnealingSolver: recozimento simulado (simulated annealing)
+**English** | [Português](README.pt-BR.md)
 
-Nome no sistema: `AnnealingSolver` · Classes: `AnnealingSolver`, `SimulatedAnnealing`
+# AnnealingSolver: simulated annealing
 
-## Resumo
+System name: `AnnealingSolver` · Classes: `AnnealingSolver`, `SimulatedAnnealing`
 
-Passeio aleatório sobre a mesma perda robusta do PSO, que aceita pioras enquanto a "temperatura" é alta para escapar
-de mínimos locais. Faz 4 reinícios de 1500 passos. É estocástico.
+## Summary
 
-## Algoritmo
+A random walk over the same robust loss as PSO that accepts worse positions while the "temperature" is high, to escape
+local minima. It runs 4 restarts of 1500 steps. It is stochastic.
 
-Perda: $\sum_i \ln(1 + (d_i/s)^2)$. Um passo pior é aceito com probabilidade $e^{-\Delta/T}$. Temperatura e tamanho do
-passo decaem geometricamente.
+## Algorithm
 
-Aceita uma semente (`seed`) para resultados reproduzíveis; sem ela, cada execução varia um pouco.
+Loss: $\sum_i \ln(1 + (d_i/s)^2)$. A worse step is accepted with probability $e^{-\Delta/T}$. Temperature and step size
+decay geometrically.
 
-## Confiança
+It accepts a `seed` for reproducible results; without one each run differs slightly.
 
-Fração de pontos a no máximo $3s$ da estimativa.
+## Confidence
 
-## Vantagens
+Share of points within $3s$ of the estimate.
 
-- Escapa de mínimos locais; bom com vários grupos.
-- Aceita qualquer função de custo.
+## Advantages
 
-## Desvantagens
+- Escapes local minima; good with several groups.
+- Accepts any cost function.
 
-- O mais lento entre os novos (~4 ms).
-- Pior em locais alongados (~16 m).
+## Disadvantages
 
-## Limitações
+- The slowest of the three new ones (~4 ms).
+- Worse on elongated places (~16 m).
 
-- Assume um único local.
-- Os parâmetros de resfriamento são fixos.
+## Limitations
+
+- Assumes a single place.
+- Cooling parameters are fixed.

@@ -1,76 +1,79 @@
-# DbscanSolver: maior cluster por densidade (DBSCAN)
+**English** | [Português](README.pt-BR.md)
 
-Nome no sistema: `DbscanSolver` · Classes: `DbscanSolver`, `DbscanEstimator`
+# DbscanSolver: largest density cluster (DBSCAN)
 
-## Resumo
+System name: `DbscanSolver` · Classes: `DbscanSolver`, `DbscanEstimator`
 
-Agrupa os pontos por **densidade**: onde há vizinhos suficientes, forma-se um cluster; pontos isolados viram *ruído*.
-O **maior cluster** é tomado como o lugar verdadeiro e a estimativa é o seu centróide. Ruído (geocódigos errados
-isolados) é simplesmente ignorado. Determinístico.
+## Summary
 
-## A ideia (Ester et al., 1996)
+Groups points by **density**: where there are enough neighbours a cluster forms; isolated points become *noise*. The
+**largest cluster** is taken as the true place and the estimate is its centroid. Noise (isolated wrong geocodings) is
+simply ignored. Deterministic.
 
-Dois parâmetros: o raio $\varepsilon$ e o mínimo de vizinhos $m$ (aqui $m=4$).
+## Idea (Ester et al., 1996)
 
-- **Ponto central (core):** tem pelo menos $m$ pontos (ele incluído) a distância $\le\varepsilon$.
-- **Alcançável por densidade:** vizinho de um ponto central, direta ou encadeadamente.
-- **Cluster:** conjunto máximo de pontos conectados por densidade.
-- **Ruído:** não pertence a nenhum cluster.
+Two parameters: the radius $\varepsilon$ and the minimum number of neighbours $m$ (here $m=4$).
 
-O cluster cresce por expansão de fronteira: de um ponto central, incluem-se os vizinhos; cada vizinho que também é
-central expande a busca.
+- **Core point:** has at least $m$ points (itself included) within $\varepsilon$.
+- **Density reachable:** neighbour of a core point, directly or through a chain.
+- **Cluster:** maximal set of density-connected points.
+- **Noise:** belongs to no cluster.
 
-## Escolha automática de $\varepsilon$ (heurística do k-distance)
+The cluster grows by frontier expansion: from a core point its neighbours are added; each neighbour that is also a core
+point expands the search.
 
-Para cada ponto, calcula-se a distância ao $m$-ésimo vizinho mais próximo; então
+## Automatic $\varepsilon$ (k-distance heuristic)
+
+For each point, take the distance to its $m$-th nearest neighbour; then
 
 $$
-\varepsilon = \max\!\big(1\,\text{m},\ 1{,}5\cdot\operatorname{mediana}_i\, d_k(i)\big),\quad k = \min(m,\ n-1)
+\varepsilon = \max\!\big(1\,\text{m},\ 1.5\cdot\operatorname{median}_i\, d_k(i)\big),\quad k = \min(m,\ n-1)
 $$
 
-O fator 1,5 dá folga sobre a distância típica entre vizinhos do cluster principal.
+The 1.5 factor leaves slack over the typical neighbour distance of the main cluster.
 
-## Algoritmo
+## Algorithm
 
-1. Projetar em metros; calcular $\varepsilon$.
-2. Rotular os pontos (cluster ou ruído) por DBSCAN.
-3. Escolher o cluster com mais pontos; estimativa = **média** dos pontos dele.
-4. Se não houver nenhum cluster (nenhuma região densa): usa a mediana coordenada a coordenada, com confiança 0.
+1. Project to metres; compute $\varepsilon$.
+2. Label the points (cluster or noise) with DBSCAN.
+3. Take the cluster with most points; estimate = **mean** of its points.
+4. With no cluster at all (no dense region): use the coordinate-wise median, with confidence 0.
 
-## Confiança
+## Confidence
 
-Tamanho do maior cluster dividido por $n$.
+Size of the largest cluster divided by $n$.
 
-## Complexidade
+## Complexity
 
-$O(n^2)$ (consulta de vizinhança linear por ponto), adequado para históricos de dezenas a poucos milhares de pontos.
+$O(n^2)$ (linear neighbourhood query per point), fine for histories of tens to a few thousand points.
 
-## Vantagens
+## Advantages
 
-- **Descarta outliers explicitamente** (ficam rotulados como ruído, não contam na média).
-- Não exige saber o número de clusters; encontra formas arbitrárias.
-- Determinístico e sem sementes.
-- Média do cluster é uma estimativa precisa quando o cluster é bem definido.
+- **Explicitly discards outliers** (labelled as noise, left out of the mean).
+- No need to know the number of clusters; finds arbitrary shapes.
+- Deterministic, no seeds.
+- The cluster mean is accurate when the cluster is well defined.
 
-## Desvantagens
+## Disadvantages
 
-- Sensível a $\varepsilon$ e $m$: a heurística automática funciona bem em clusters limpos, mas em **dados alongados**
-  corta o cluster (pior caso observado: ~16 m).
-- Com densidades muito diferentes entre grupos, um $\varepsilon$ único não serve para todos.
-- Com poucos pontos (< $m$) quase nada é "central".
+- Sensitive to $\varepsilon$ and $m$: the heuristic works well on clean clusters but cuts the cluster on **elongated
+  data** (worst observed: ~16 m).
+- With very different densities between groups a single $\varepsilon$ does not fit them all.
+- With few points (< $m$) almost nothing is "core".
 
-## Limitações
+## Limitations
 
-- Só o **maior** cluster conta: em duas entradas 60/40 escolhe a maior (correto aqui), mas com 50/50 é arbitrário.
-- Pontos de fronteira podem ser atribuídos de forma dependente da ordem de entrada (propriedade conhecida do DBSCAN).
-- Distância euclidiana em plano local; áreas de poucos km.
-- Não fornece raio de incerteza.
+- Only the **largest** cluster counts: with two entrances 60/40 it picks the larger (right here), with 50/50 it is
+  arbitrary.
+- Border points may be assigned depending on input order (a known property of DBSCAN).
+- Euclidean distance on a local plane; areas of a few km.
+- No uncertainty radius.
 
-## Na avaliação do projeto
+## In the project's evaluation
 
-Excelente com outliers e duas entradas (≈ 0,6 m); pior em alongados (~16 m) por causa do $\varepsilon$.
+Excellent with outliers and two entrances (≈ 0.6 m); worse on elongated places (~16 m) because of $\varepsilon$.
 
-## Referências
+## References
 
 - Ester, Kriegel, Sander, Xu (1996), "A density-based algorithm for discovering clusters in large spatial databases with noise" (KDD-96).
 - Schubert et al. (2017), "DBSCAN revisited, revisited".

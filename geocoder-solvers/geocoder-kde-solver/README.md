@@ -1,74 +1,76 @@
-# KdeSolver: moda da densidade por kernel (mean-shift)
+**English** | [Português](README.pt-BR.md)
 
-Nome no sistema: `KdeSolver` · Classes: `KdeSolver`, `KernelDensityEstimator`
+# KdeSolver: mode of the kernel density (mean-shift)
 
-## Resumo
+System name: `KdeSolver` · Classes: `KdeSolver`, `KernelDensityEstimator`
 
-Constrói uma **superfície de densidade** a partir dos pontos (uma "montanha" suave onde há muitos pontos) e devolve o
-**pico mais alto**. Não assume forma para a distribuição: só que o lugar verdadeiro é onde os pontos mais se
-concentram. Determinístico.
+## Summary
 
-## A ideia
+Builds a **density surface** from the points (a smooth "mountain" where points are many) and returns its **highest
+peak**. It assumes no shape for the distribution, only that the true place is where points concentrate most.
+Deterministic.
 
-Estimativa de densidade por kernel (KDE) coloca uma gaussiana pequena sobre cada observação e soma:
+## Idea
+
+Kernel density estimation (KDE) puts a small Gaussian on each observation and adds them up:
 
 $$
 \hat f(p) = \frac{1}{n\,h^2\,2\pi}\sum_{i=1}^{n}\exp\!\Big(-\tfrac{1}{2}\big\lVert (p-z_i)/h\big\rVert^2\Big)
 $$
 
-onde $h$ é a **largura de banda** (bandwidth). A moda global de $\hat f$ é a estimativa.
+where $h$ is the **bandwidth**. The global mode of $\hat f$ is the estimate.
 
-## Algoritmo
+## Algorithm
 
-1. **Projeção** para um plano em metros em torno do centróide.
-2. **Largura de banda** pela regra de Silverman em 2D, com dispersão robusta:
+1. **Projection** to a plane in metres around the centroid.
+2. **Bandwidth** by Silverman's rule in 2D, with a robust spread:
 
 $$
-h = \max\!\big(0{,}5,\ \bar\sigma\, n^{-1/6}\big),\qquad
+h = \max\!\big(0.5,\ \bar\sigma\, n^{-1/6}\big),\qquad
 \bar\sigma = \tfrac12\big(\sigma_x + \sigma_y\big),\quad
-\sigma_k = \min\!\Big(\mathrm{std}_k,\ \tfrac{\mathrm{IQR}_k}{1{,}34}\Big)
+\sigma_k = \min\!\Big(\mathrm{std}_k,\ \tfrac{\mathrm{IQR}_k}{1.34}\Big)
 $$
 
-   O mínimo entre desvio-padrão e IQR/1,34 impede que outliers inflem $h$ (o IQR ignora os extremos).
-3. **Mean-shift** a partir de cada ponto: repete $p \leftarrow \dfrac{\sum_i w_i z_i}{\sum_i w_i}$ com
-   $w_i=\exp\!\big(-\tfrac12\lVert (p-z_i)/h\rVert^2\big)$ até o deslocamento ser < 1 cm (máx. 100 iterações).
-   Cada subida converge para uma moda local.
-4. Entre as modas encontradas, escolhe a de **maior densidade** $\hat f$.
+   Taking the minimum of the standard deviation and IQR/1.34 keeps outliers from inflating $h$.
+3. **Mean-shift** from every point: repeat $p \leftarrow \dfrac{\sum_i w_i z_i}{\sum_i w_i}$ with
+   $w_i=\exp\!\big(-\tfrac12\lVert (p-z_i)/h\rVert^2\big)$ until the displacement is < 1 cm (at most 100 iterations).
+   Each climb converges to a local mode.
+4. Among the modes found, take the one with the **highest density** $\hat f$.
 
-## Confiança
+## Confidence
 
-Fração dos pontos a no máximo $4h$ da moda (cerca de 2 sigmas, já que $h \approx \sigma/2$).
+Share of points within $4h$ of the mode (about 2 sigmas, since $h \approx \sigma/2$).
 
-## Complexidade
+## Complexity
 
-$O(n^2 \cdot \text{iter})$: cada subida avalia todos os pontos, e há uma subida por ponto.
+$O(n^2 \cdot \text{iter})$: each climb evaluates every point, and there is one climb per point.
 
-## Vantagens
+## Advantages
 
-- **Não paramétrico:** não supõe um único cluster nem gaussianidade.
-- Naturalmente **multimodal**: com duas entradas devolve a mais densa, sem ficar no meio.
-- Determinístico, sem sorteio nem semente.
-- Robusto a outliers isolados (não criam pico relevante).
+- **Non-parametric:** assumes neither a single cluster nor Gaussianity.
+- Naturally **multimodal**: with two entrances it returns the denser one, not the middle.
+- Deterministic, no sampling or seed.
+- Robust to isolated outliers (they create no relevant peak).
 
-## Desvantagens
+## Disadvantages
 
-- Sensível à largura de banda: pequena demais cria picos espúrios, grande demais funde grupos.
-- Em dados alongados a regra de Silverman (isotrópica) escolhe um $h$ que não serve às duas direções; é o pior solver
-  nesse caso na avaliação (~49 m de erro).
-- Com poucos pontos (< 5) a densidade é irregular e o pico, instável (~17 m no caso de 4 pontos).
+- Sensitive to the bandwidth: too small creates spurious peaks, too large merges groups.
+- On elongated data Silverman's (isotropic) rule picks an $h$ that fits neither direction; it is the worst solver there
+  (~49 m of error).
+- With few points (< 5) the density is irregular and the peak unstable (~17 m on the 4-point case).
 
-## Limitações
+## Limitations
 
-- Um único $h$ para todo o conjunto (sem largura adaptativa).
-- A subida a partir de cada ponto é quadrática: inadequado para dezenas de milhares de pontos sem amostragem.
-- A confiança é só uma fração de pontos próximos; não é uma probabilidade.
-- Plano local: pensado para áreas de poucos km.
+- A single $h$ for the whole set (no adaptive width).
+- Climbing from every point is quadratic: unsuited to tens of thousands of points without sampling.
+- The confidence is only a share of nearby points, not a probability.
+- Local plane: meant for areas of a few km.
 
-## Na avaliação do projeto
+## In the project's evaluation
 
-Acerta bem em duas entradas (0,6 m) e clusters limpos; vai mal em alongados e com poucos pontos.
+Good on two entrances (0.6 m) and clean clusters; poor on elongated places and few points.
 
-## Referências
+## References
 
 - Silverman (1986), *Density Estimation for Statistics and Data Analysis*.
 - Fukunaga & Hostetler (1975); Comaniciu & Meer (2002), "Mean shift: a robust approach toward feature space analysis".

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../../i18n'
 import 'leaflet/dist/leaflet.css'
 import * as L from 'leaflet'
 import {
@@ -172,8 +173,8 @@ function fitMap() {
 					<l-tooltip>
 						<strong>{{ row.solver }}</strong><br />
 						{{ row.coordinate.lat.toFixed(6) }}, {{ row.coordinate.lng.toFixed(6) }}<br />
-						Δ consenso: {{ formatMeters(row.distToConsensus) }}<br />
-						Confiança: {{ formatPercent(row.metrics?.confidence) }}
+						{{ t('compare.deltaConsensus') }}: {{ formatMeters(row.distToConsensus) }}<br />
+						{{ t('solver.confidence') }}: {{ formatPercent(row.metrics?.confidence) }}
 					</l-tooltip>
 				</l-circle-marker>
 			</template>
@@ -187,7 +188,7 @@ function fitMap() {
 				fill-color="#fff"
 				:fill-opacity="1"
 			>
-				<l-tooltip>Consenso (mediana dos solvers)</l-tooltip>
+				<l-tooltip>{{ t('map.consensus') }}</l-tooltip>
 			</l-circle-marker>
 		</l-map>
 	</div>

@@ -1,37 +1,39 @@
-# API REST
+**English** | [Português](api.pt-BR.md)
 
-Base: `http://localhost:8080`. Contrato completo e interativo: `/swagger-ui.html`; especificação em `/v3/api-docs`
-(JSON). O cliente TypeScript do frontend é gerado dela (`npm run generate-ts-api`).
+# REST API
 
-## Problemas
+Base URL: `http://localhost:8080`. Full, interactive contract: `/swagger-ui.html`; specification at `/v3/api-docs`
+(JSON). The frontend TypeScript client is generated from it (`npm run generate-ts-api`).
 
-| Método | Rota | Descrição |
+## Problems
+
+| Method | Path | Description |
 |---|---|---|
-| GET | `/api/problems?page=0&size=25&q=` | Lista paginada de resumos; `q` filtra pelo prefixo do nome |
-| GET | `/api/problems/{id}` | Um problema com seus pontos |
-| POST | `/api/problems` | Cria (201) |
-| PUT | `/api/problems/{id}/update` | Atualiza |
-| POST | `/api/problems/{id}/copy` | Copia |
-| DELETE | `/api/problems/{id}` | Remove (e suas execuções) |
-| GET | `/api/problems/{id}/recommendation` | Solver sugerido para o formato dos pontos |
+| GET | `/api/problems?page=0&size=25&q=` | Paged list of summaries; `q` filters by name prefix |
+| GET | `/api/problems/{id}` | One problem with its points |
+| POST | `/api/problems` | Create (201) |
+| PUT | `/api/problems/{id}/update` | Update |
+| POST | `/api/problems/{id}/copy` | Copy |
+| DELETE | `/api/problems/{id}` | Delete (and its runs) |
+| GET | `/api/problems/{id}/recommendation` | Solver suggested for the shape of the points |
 
 ```json
 // POST /api/problems
 { "id": 0, "name": "Shopping Center Norte", "points": [ { "lat": -23.5163, "lng": -46.6171 }, { "lat": -23.5160, "lng": -46.6168 } ] }
 ```
 
-`GeocoderSummary` (item da lista): `id`, `name`, `nLocations`, `numEnqueuedRequests`, `numRunningRequests`,
+`GeocoderSummary` (list item): `id`, `name`, `nLocations`, `numEnqueuedRequests`, `numRunningRequests`,
 `numTerminatedRequests`, `numNotSolvedRequests`, `numSolverRequests`.
 
 ## Solvers
 
-| Método | Rota | Descrição |
+| Method | Path | Description |
 |---|---|---|
-| GET | `/api/solver/solver-names` | Nomes dos solvers disponíveis |
-| POST | `/api/solver/{id}/solve/{solverName}` | Enfileira uma execução; devolve o `SolverStatus` |
-| POST | `/api/solver/{id}/terminate` | Interrompe a execução corrente |
-| POST | `/api/solver/{id}/clean` | Interrompe e limpa a solução corrente |
-| GET | `/api/solver/{id}/solution` | Solução corrente (`solution`, `status`, `solverKey`); 404 se não houver |
+| GET | `/api/solver/solver-names` | Names of the available solvers |
+| POST | `/api/solver/{id}/solve/{solverName}` | Enqueue a run; returns the `SolverStatus` |
+| POST | `/api/solver/{id}/terminate` | Stop the current run |
+| POST | `/api/solver/{id}/clean` | Stop and clear the current solution |
+| GET | `/api/solver/{id}/solution` | Current solution (`solution`, `status`, `solverKey`); 404 when there is none |
 
 ```json
 // GET /api/solver/48/solution
@@ -41,36 +43,36 @@ Base: `http://localhost:8080`. Contrato completo e interativo: `/swagger-ui.html
   "status": "TERMINATED" }
 ```
 
-Estados: `ENQUEUED → RUNNING → TERMINATED`, ou `NOT_SOLVED`. `metrics` pode ter campos nulos: nem todo solver produz
-todos (`radius95Meters` só o `MarkovSolver`).
+States: `ENQUEUED → RUNNING → TERMINATED`, or `NOT_SOLVED`. `metrics` fields may be null: not every solver produces all
+of them (`radius95Meters` only comes from `MarkovSolver` and `BootstrapSolver`).
 
-## Histórico e comparação
+## History and comparison
 
-| Método | Rota | Descrição |
+| Method | Path | Description |
 |---|---|---|
-| GET | `/api/solver-history/{problemId}/comparison` | Última solução de **cada** solver (coordenada, métricas, estado, `updatedAt`) |
-| GET | `/api/solver-history/{problemId}/solutions` | Coordenada da solução corrente |
-| GET | `/api/solver-history/{problemId}/requests/{solverName}` | Execuções do solver para o problema |
+| GET | `/api/solver-history/{problemId}/comparison` | Latest solution of **each** solver (coordinate, metrics, state, `updatedAt`) |
+| GET | `/api/solver-history/{problemId}/solutions` | Coordinate of the current solution |
+| GET | `/api/solver-history/{problemId}/requests/{solverName}` | Runs of the solver for the problem |
 
-## Avaliação
+## Evaluation
 
-| Método | Rota | Descrição |
+| Method | Path | Description |
 |---|---|---|
-| GET | `/api/evaluation[?refresh=true]` | Erro de cada solver nos exemplos com verdade conhecida, no geral e por tipo. O resultado fica em memória; `refresh=true` recalcula |
+| GET | `/api/evaluation[?refresh=true]` | Error of each solver on the examples with a known truth, overall and per kind. Cached in memory; `refresh=true` recomputes |
 
-Ver [a avaliação](evaluation.md).
+See [evaluation](evaluation.md).
 
 ## WebSocket
 
-`ws://host/ws/solution-state/{problemId}`: envia `{ "solution": ..., "status": ... }` a cada mudança de estado das
-execuções do problema (usado pela página do solver para o acompanhamento ao vivo).
+`ws://host/ws/solution-state/{problemId}`: sends `{ "solution": ..., "status": ... }` on every state change of the
+problem's runs (the solver page uses it for live updates).
 
-## Operação
+## Operations
 
-- Actuator: `/actuator/health`, `/actuator/info` e demais `/actuator/*`.
-- Rotas fora de `/api`, `/ws` e `/actuator` que aceitam HTML devolvem o `index.html` (rotas do SPA).
+- Actuator: `/actuator/health`, `/actuator/info` and the other `/actuator/*` endpoints.
+- Paths outside `/api`, `/ws` and `/actuator` that accept HTML return `index.html` (SPA routes).
 
-## Compatibilidade
+## Compatibility
 
-O JSON usa os nomes de campo do Kotlin (`nLocations`, não `nlocations`). Mudanças no contrato devem regenerar o
-`api.d.ts` do frontend.
+JSON uses the Kotlin field names (`nLocations`, not `nlocations`). A contract change must regenerate the frontend's
+`api.d.ts`.
