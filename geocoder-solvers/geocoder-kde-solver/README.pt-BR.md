@@ -92,20 +92,90 @@ Fontes: [3], [4].
 
 ## 5. O algoritmo
 
-Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: "subir" é repetir o passo 4.
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em palavras, que não é uma linguagem de programação. Cada linha
+numerada é explicada logo depois. Cada ponto coloca um **montinho** de altura sobre o mapa; `h` é a largura do montinho, em
+metros.
+
 ```text
 ENTRADA: lista de n coordenadas (latitude, longitude)
 SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
          (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
 
-1. converta para metros; calcule h (nunca menos que 0,5 m)
-2. para cada um dos n pontos, usado como ponto de partida:
-     suba até andar menos de 0,01 m (no máximo 100 passos)
-     calcule a altura da montanha no topo encontrado
-3. a resposta é o topo mais alto
-4. confiança = fração dos pontos a até 4 × h desse topo
+1. converta os pontos para metros
+2. calcule a largura h
+3. para cada um dos n pontos, usado como partida:
+     a) suba até um topo
+     b) calcule a altura desse topo
+4. resposta = topo mais alto, convertido para latitude e longitude
+5. calcule a confiança
 ```
-Partir de todos os pontos garante que nenhum morro seja esquecido.
+
+### Linha 1: converter para metros
+
+Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
+metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
+(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+
+```text
+x = (longitude − lng0) × 111 320 × cos(lat0)
+y = (latitude − lat0) × 111 132
+```
+
+`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
+nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
+
+**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
+`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
+
+A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
+distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+
+### Linha 2: a largura h
+
+Primeiro mede-se o **espalhamento** dos `x`, de duas maneiras:
+
+1. **desvio padrão:** calcule a média dos `x`; para cada ponto, a diferença até a média, ao quadrado; some tudo, divida por
+   `n − 1` e tire a raiz quadrada;
+2. **metade do meio:** ordene os `x`; pegue o valor a 25% do caminho da lista e o valor a 75%; subtraia e divida por
+   `1,34`. O `1,34` deixa essa medida na mesma escala da primeira. Se os 25% caem entre duas posições, usa-se um valor
+   proporcional entre elas.
+
+O espalhamento de `x` é o **menor** dos dois (se o segundo for 0, vale o primeiro). Faz-se o mesmo com `y`. Então:
+
+```text
+σ = (espalhamento de x + espalhamento de y) / 2
+h = σ × n^(−1/6)                                      (nunca menor que 0,5 m)
+```
+
+`n^(−1/6)` é 1 dividido pela raiz sexta de `n` (o número que, multiplicado por si mesmo 6 vezes, dá `n`).
+**Exemplo:** `σ = 6 m` e 64 pontos: a raiz sexta de 64 é 2, então `h = 3 m`.
+
+### Linha 3 a: subir até um topo
+
+Começa em um dos pontos. Repete, no máximo 100 vezes:
+
+```text
+para cada ponto:  d = distância dele até o lugar atual
+                  peso = exp(−d² / (2 × h²))
+x novo = (peso₁ × x₁ + peso₂ × x₂ + ...) / (peso₁ + peso₂ + ...)
+(o mesmo para y)
+```
+
+`exp(a)` é o número 2,718 elevado a `a`. O peso é 1 para um ponto em cima do lugar atual, 0,61 a uma distância `h` e quase
+0 a `3 × h`. Para quando o lugar anda menos de 0,01 m (1 cm).
+
+### Linha 3 b: a altura do topo
+
+Somam-se os pesos de todos os pontos, calculados no lugar do topo. Quanto maior a soma, mais pontos há em volta. (O código
+ainda divide a soma por um número fixo, igual para todos os topos, o que não muda qual é o mais alto.)
+
+### Linha 4: a resposta
+
+Fica o topo de maior altura. Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
+
+### Linha 5: a confiança
+
+Fração dos pontos a até `4 × h` do topo escolhido. **Exemplo:** `h = 3 m`, contam os pontos a até 12 m.
 
 Fontes: [4].
 
@@ -186,6 +256,9 @@ Cerca de 0,6 m em duas entradas; cerca de 49 m em lugares compridos.
 | `h` | tamanho de cada montinho, em metros |
 | `k` | número de repetições |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+| `lat0, lng0` | média das latitudes e das longitudes: o centro |
+| `cos` | cosseno: desconta o encolhimento do grau de longitude |
+| `√` | raiz quadrada |
 
 ## Referências
 

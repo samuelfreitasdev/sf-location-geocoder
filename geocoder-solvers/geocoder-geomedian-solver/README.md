@@ -84,22 +84,85 @@ New place: `4.04 / 0.241 ≈ 16.8`. Repeating from 16.8, it gets closer to 12.
 
 ## 5. The algorithm
 
-Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: `p` is the current place; `max(a, b)` is the larger of `a` and `b`.
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Each numbered line is
+explained right after it.
+
 ```text
 INPUT:  list of n coordinates (latitude, longitude)
 OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
         (empty list: confidence 0; a single point: that point, confidence 1)
 
-1. convert to metres
+1. convert the points to metres
 2. p = mean of the points
 3. repeat up to 200 times:
-     for each point: weight = 1 / max(distance to p, 0.000000001)
-     p = mean of the points using those weights
-     if p moved less than 0.0001 m, stop
+     a) compute the weight of each point
+     b) compute the new p, the weighted mean
+     c) if p moved less than 0.0001 m, stop
 4. convert p to latitude and longitude
-5. confidence = share of points within 2 × (median of the distances), at least 1 m
+5. compute the confidence
 ```
-The `max` is there so we never divide by zero when `p` falls exactly on a point.
+
+### Line 1: convert to metres
+
+Latitude and longitude are angles (degrees), not metres. To compute distances, each point becomes a pair of numbers in
+metres: `x` (how far east of the centre) and `y` (how far north). The "centre" here is the mean of the latitudes (`lat0`)
+and the mean of the longitudes (`lng0`) of all points.
+
+```text
+x = (longitude − lng0) × 111,320 × cos(lat0)
+y = (latitude − lat0) × 111,132
+```
+
+`111,132` is how many metres a degree of latitude has. A degree of longitude is `111,320` m at the equator and shrinks as we
+move away from it; the `cos` (cosine, a calculator key) of `lat0` applies that discount.
+
+**Example:** with `lat0 = −8`, `cos(−8°) ≈ 0.990`. A point 0.001 degrees east of the centre is at
+`x = 0.001 × 111,320 × 0.990 ≈ 110 m`. Invalid coordinates (not numbers) are dropped first.
+
+The **distance** between two places comes from Pythagoras' theorem. If one is 3 m east and 4 m north of the other, the
+distance is `√(3² + 4²) = √25 = 5 m` (`√` is the square root; `3²` is 3 × 3).
+
+### Line 2: the starting point
+
+`p` is the current place, the answer being improved. It starts at the **mean**: `x` is the sum of all `x` divided by `n`,
+and the same for `y`.
+
+### Line 3 a: the weight of each point
+
+```text
+weight = 1 / distance from the point to p
+```
+
+A point 2 m away has weight `0.5`; one 50 m away has weight `0.02`. If `p` falls exactly on a point the distance is 0 and we
+cannot divide by zero, so the distance used is never below `0.000000001` m.
+
+### Line 3 b: the weighted mean
+
+"Weighted" means each point counts in proportion to its weight:
+
+```text
+new x = (weight₁ × x₁ + weight₂ × x₂ + ...) / (weight₁ + weight₂ + ...)
+```
+
+The same for `y`. **Example** on a line: points at 10 and 20 with weights 0.3 and 0.1:
+`(0.3 × 10 + 0.1 × 20) / 0.4 = 5 / 0.4 = 12.5`.
+
+### Line 3 c: when to stop
+
+The distance between the old and the new `p` is measured. Below a tenth of a millimetre it is not worth going on.
+
+### Line 4: back to latitude and longitude
+
+We do the calculation backwards: `longitude = lng0 + x / (111,320 × cos(lat0))` and `latitude = lat0 + y / 111,132`.
+
+### Line 5: the confidence
+
+The **median** is the middle value of a sorted list. In `2, 3, 9` it is `3`. With an even number of values it is the mean of
+the two middle ones: in `2, 3, 9, 50` it is `(3 + 9) / 2 = 6`.
+
+The distance from each point to the answer is measured and its median computed. The **limit** is twice that (never below
+1 m). The confidence is the share of points within the limit. **Example:** median 6 m, limit 12 m, 34 of 40 points inside:
+`0.85`.
 
 Sources: [1], [3].
 
@@ -178,6 +241,9 @@ Mean error about 3.9 m; worst case about 14 m.
 | `k` | number of repetitions |
 | `log n` | how many times n is halved until reaching 1 |
 | `O(…)` | how work grows when the input grows |
+| `lat0, lng0` | mean of the latitudes and of the longitudes: the centre |
+| `cos` | cosine: discounts the shrinking of a degree of longitude |
+| `√` | square root |
 
 ## References
 

@@ -91,20 +91,89 @@ Sources: [3], [4].
 
 ## 5. The algorithm
 
-Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: "climb" means repeating step 4.
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Each numbered line is
+explained right after it. Each point puts a **small pile** of height on the map; `h` is the width of the pile, in metres.
+
 ```text
 INPUT:  list of n coordinates (latitude, longitude)
 OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
         (empty list: confidence 0; a single point: that point, confidence 1)
 
-1. convert to metres; compute h (never less than 0.5 m)
-2. for each of the n points, used as a starting point:
-     climb until moving less than 0.01 m (at most 100 steps)
-     compute the mountain's height at the top found
-3. the answer is the highest top
-4. confidence = share of points within 4 × h of that top
+1. convert the points to metres
+2. compute the width h
+3. for each of the n points, used as a start:
+     a) climb to a top
+     b) compute the height of that top
+4. answer = the highest top, converted to latitude and longitude
+5. compute the confidence
 ```
-Starting from every point guarantees no hill is missed.
+
+### Line 1: convert to metres
+
+Latitude and longitude are angles (degrees), not metres. To compute distances, each point becomes a pair of numbers in
+metres: `x` (how far east of the centre) and `y` (how far north). The "centre" here is the mean of the latitudes (`lat0`)
+and the mean of the longitudes (`lng0`) of all points.
+
+```text
+x = (longitude − lng0) × 111,320 × cos(lat0)
+y = (latitude − lat0) × 111,132
+```
+
+`111,132` is how many metres a degree of latitude has. A degree of longitude is `111,320` m at the equator and shrinks as we
+move away from it; the `cos` (cosine, a calculator key) of `lat0` applies that discount.
+
+**Example:** with `lat0 = −8`, `cos(−8°) ≈ 0.990`. A point 0.001 degrees east of the centre is at
+`x = 0.001 × 111,320 × 0.990 ≈ 110 m`. Invalid coordinates (not numbers) are dropped first.
+
+The **distance** between two places comes from Pythagoras' theorem. If one is 3 m east and 4 m north of the other, the
+distance is `√(3² + 4²) = √25 = 5 m` (`√` is the square root; `3²` is 3 × 3).
+
+### Line 2: the width h
+
+First the **spread** of the `x` is measured in two ways:
+
+1. **standard deviation:** compute the mean of the `x`; for each point, the difference to the mean, squared; add everything,
+   divide by `n − 1` and take the square root;
+2. **middle half:** sort the `x`; take the value 25% of the way along the list and the value at 75%; subtract and divide by
+   `1.34`. The `1.34` puts this measure on the same scale as the first. If 25% falls between two positions, a proportional
+   value between them is used.
+
+The spread of `x` is the **smaller** of the two (if the second is 0, the first is used). The same is done for `y`. Then:
+
+```text
+σ = (spread of x + spread of y) / 2
+h = σ × n^(−1/6)                                      (never below 0.5 m)
+```
+
+`n^(−1/6)` is 1 divided by the sixth root of `n` (the number that multiplied by itself 6 times gives `n`). **Example:**
+`σ = 6 m` and 64 points: the sixth root of 64 is 2, so `h = 3 m`.
+
+### Line 3 a: climb to a top
+
+Start at one of the points. Repeat, at most 100 times:
+
+```text
+for each point:  d = its distance to the current place
+                 weight = exp(−d² / (2 × h²))
+new x = (weight₁ × x₁ + weight₂ × x₂ + ...) / (weight₁ + weight₂ + ...)
+(the same for y)
+```
+
+`exp(a)` is the number 2.718 to the power `a`. The weight is 1 for a point right at the current place, 0.61 at a distance `h`
+and almost 0 at `3 × h`. Stop when the place moves less than 0.01 m (1 cm).
+
+### Line 3 b: the height of the top
+
+The weights of all points, computed at the top, are added up. The larger the sum, the more points are around. (The code also
+divides the sum by a fixed number, the same for every top, which does not change which is highest.)
+
+### Line 4: the answer
+
+The top with the greatest height wins. We do the calculation backwards: `longitude = lng0 + x / (111,320 × cos(lat0))` and `latitude = lat0 + y / 111,132`.
+
+### Line 5: the confidence
+
+The share of points within `4 × h` of the chosen top. **Example:** `h = 3 m`, points within 12 m count.
 
 Sources: [4].
 
@@ -184,6 +253,9 @@ About 0.6 m with two entrances; about 49 m in long places.
 | `h` | size of each pile, in metres |
 | `k` | number of repetitions |
 | `O(…)` | how work grows when the input grows |
+| `lat0, lng0` | mean of the latitudes and of the longitudes: the centre |
+| `cos` | cosine: discounts the shrinking of a degree of longitude |
+| `√` | square root |
 
 ## References
 

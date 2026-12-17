@@ -78,25 +78,93 @@ O ponto 11 é central e forma o grupo `10, 11, 12, 13`. O 100 é ruído. A respo
 
 ## 5. O algoritmo
 
-Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: "visitado" é um ponto que já recebeu um rótulo.
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em palavras, que não é uma linguagem de programação. Cada linha
+numerada é explicada logo depois. **Vizinhos** de um ponto são os pontos a até `ε` metros dele, **incluindo ele mesmo**
+(`ε` é a letra grega "épsilon"). Um ponto é **núcleo** se tem 4 vizinhos ou mais.
+
 ```text
 ENTRADA: lista de n coordenadas (latitude, longitude)
 SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
          (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
 
-1. converta para metros; calcule ε
-2. para cada ponto ainda não visitado:
-     conte os vizinhos dele
-     se são menos de 4: rotule como ruído (isso pode mudar depois)
-     senão:
-         crie um grupo novo e coloque os vizinhos numa fila
-         enquanto a fila não estiver vazia:
-             retire um ponto e coloque-o no grupo
-             se ele também é central, ponha os vizinhos dele na fila
-3. escolha o grupo com mais pontos; a resposta é a média dele
-4. se não houver grupo: responda o ponto mediano, com confiança 0
-5. confiança = tamanho do maior grupo / n
+1. converta os pontos para metros
+2. calcule o raio ε
+3. para cada ponto ainda sem rótulo:
+     a) ache os vizinhos dele
+     b) se são menos de 4, rotule-o "ruído"
+     c) senão, crie um grupo novo e espalhe-o com uma fila
+4. escolha o maior grupo
+5. resposta = média dos pontos do maior grupo (se não há grupo: o ponto mediano, confiança 0)
+6. converta para latitude e longitude
+7. confiança = tamanho do maior grupo / n
 ```
+
+### Linha 1: converter para metros
+
+Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
+metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
+(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+
+```text
+x = (longitude − lng0) × 111 320 × cos(lat0)
+y = (latitude − lat0) × 111 132
+```
+
+`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
+nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
+
+**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
+`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
+
+A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
+distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+
+### Linha 2: calcular o raio ε
+
+A **mediana** é o valor do meio de uma lista ordenada. Em `2, 3, 9` é `3`. Com quantidade par de valores, é a média dos
+dois do meio: em `2, 3, 9, 50` é `(3 + 9) / 2 = 6`.
+
+Para cada ponto:
+
+1. meça a distância dele até todos os pontos (a distância até ele mesmo é 0);
+2. ordene da menor para a maior;
+3. ignore o primeiro (o 0) e pegue o **4º** da sequência: a distância até o 4º vizinho mais próximo.
+
+Depois, `ε = 1,5 × mediana` desses valores, e nunca menor que 1 m.
+
+**Exemplo:** se para um ponto as distâncias ordenadas são `0, 2, 3, 3, 4, 9`, o valor dele é `4`. Se a mediana dos valores
+de todos os pontos é 4 m, `ε = 6 m`. Com menos de 5 pontos usa-se o vizinho mais distante.
+
+### Linha 3 a e b: vizinhos e ruído
+
+Um **rótulo** é a anotação de cada ponto: "sem rótulo", "ruído" ou o número de um grupo. Todos começam sem rótulo. Para
+achar os vizinhos, mede-se a distância do ponto até cada um dos `n` pontos e ficam os que estão a até `ε`. Com menos de 4,
+o ponto é marcado como ruído. A marca pode mudar depois.
+
+### Linha 3 c: espalhar o grupo com uma fila
+
+A **fila** é uma lista de pontos esperando a vez: quem entra primeiro sai primeiro.
+
+1. dê ao ponto núcleo um número de grupo novo e coloque os vizinhos dele na fila;
+2. tire o primeiro ponto da fila;
+3. se ele era "ruído", passa a ser do grupo (é uma **borda**: perto de um núcleo, sem ser núcleo) e não traz ninguém;
+4. se ele já tem um grupo, ignore;
+5. se não tinha rótulo, passa a ser do grupo; se ele é núcleo, coloque os vizinhos dele no fim da fila;
+6. volte ao item 2 até a fila esvaziar.
+
+### Linhas 4 e 5: escolher e calcular a resposta
+
+O maior grupo é o que tem mais pontos. A resposta é a média deles: soma dos `x` dividida pela quantidade, e o mesmo para
+`y`. Se nenhum ponto é núcleo (por exemplo, com menos de 4 pontos), não há grupo: a resposta é o **ponto mediano** (mediana
+dos `x` e mediana dos `y`), com confiança 0.
+
+### Linha 6: voltar para latitude e longitude
+
+Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
+
+### Linha 7: a confiança
+
+**Exemplo:** maior grupo com 30 pontos, de um total de 40: `30 / 40 = 0,75`.
 
 Fontes: [1], [2].
 
@@ -177,6 +245,9 @@ frequenta. Basta definir o que é "distância" no seu problema.
 | `ε (épsilon)` | raio para dois pontos serem vizinhos |
 | `log n` | quantas vezes se divide n ao meio até chegar em 1 |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+| `lat0, lng0` | média das latitudes e das longitudes: o centro |
+| `cos` | cosseno: desconta o encolhimento do grau de longitude |
+| `√` | raiz quadrada |
 
 ## Referências
 

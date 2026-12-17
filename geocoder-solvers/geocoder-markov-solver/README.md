@@ -113,29 +113,151 @@ Sources: [1], [5].
 
 ## 5. The algorithm
 
-Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: a **chain** is one walk; **warm-up** is the first steps, thrown away because the walk is still on
-its way to the right region.
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Each numbered line is
+explained right after it. A **chain** is a walk: a sequence of places, each drawn near the previous one. `σ` (Greek letter
+"sigma") is the size of the normal GPS error, in metres, which the walk also discovers along the way.
+
 ```text
 INPUT:  list of n coordinates (latitude, longitude)
-OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
+OUTPUT: one coordinate (latitude, longitude), a confidence from 0 to 1
         and a 95% radius in metres
         (empty list: confidence 0; 1 or 2 points: their mean, confidence 1 or 0.5)
 
-1. with fewer than 3 points, answer their mean
-2. convert to metres; estimate the initial width and W
-3. for each of the 4 chains:
-     start at a random point
-     repeat 4000 times:
-         propose a new position; accept or refuse
-         propose a new σ; accept or refuse
-         during the first 1000 steps (warm-up):
-             every 50, tune the step size to accept about 30%
-         after warm-up: write down the position
-4. answer = mean of the written positions
-5. radius95 = distance holding 95% of the written positions
-6. compute R-hat; confidence = share of good points, or 0 if R-hat ≥ 1.1
+1. convert the points to metres
+2. compute the starting width and the width W of gross errors
+3. make 4 chains; in each one:
+     3.1 choose the start (place and σ) and the step sizes
+     3.2 repeat 4000 times:
+           a) propose a new place; accept or refuse
+           b) propose a new σ; accept or refuse
+           c) in the first 1000 times (warm-up), every 50, tune the steps
+           d) after warm-up, write down the place and σ
+4. answer = mean of the written places, converted to latitude and longitude
+5. compute the 95% radius
+6. compute R-hat and the confidence
 ```
-After warm-up the step size no longer changes, so the method stays mathematically correct.
+
+### Line 1: convert to metres
+
+Latitude and longitude are angles (degrees), not metres. To compute distances, each point becomes a pair of numbers in
+metres: `x` (how far east of the centre) and `y` (how far north). The "centre" here is the mean of the latitudes (`lat0`)
+and the mean of the longitudes (`lng0`) of all points.
+
+```text
+x = (longitude − lng0) × 111,320 × cos(lat0)
+y = (latitude − lat0) × 111,132
+```
+
+`111,132` is how many metres a degree of latitude has. A degree of longitude is `111,320` m at the equator and shrinks as we
+move away from it; the `cos` (cosine, a calculator key) of `lat0` applies that discount.
+
+**Example:** with `lat0 = −8`, `cos(−8°) ≈ 0.990`. A point 0.001 degrees east of the centre is at
+`x = 0.001 × 111,320 × 0.990 ≈ 110 m`. Invalid coordinates (not numbers) are dropped first.
+
+The **distance** between two places comes from Pythagoras' theorem. If one is 3 m east and 4 m north of the other, the
+distance is `√(3² + 4²) = √25 = 5 m` (`√` is the square root; `3²` is 3 × 3).
+
+### Line 2: the two widths
+
+The **median** is the middle value of a sorted list. In `2, 3, 9` it is `3`. With an even number of values it is the mean of
+the two middle ones: in `2, 3, 9, 50` it is `(3 + 9) / 2 = 6`.
+
+- **starting width:** the median distance from the points to the median point (median of the `x` and median of the `y`),
+  never below 1 m;
+- **W:** the spread of all points, wrong ones included. Compute the mean of the `x` and of the `y`; add the squared
+  differences from each point to them, in both directions; divide by `2 × n` and take the square root. Never below 20 m.
+
+### Line 3.1: the start
+
+- **place:** one of the points of the list, drawn at random;
+- **σ:** the starting width, multiplied or divided a little at random, so that each chain starts differently. The
+  calculation is done on the **logarithm**: `ln σ = ln(starting width) + g × 0.5`. `ln` is the natural logarithm, which
+  turns multiplications into sums; adding to `ln σ` is the same as multiplying `σ`, so it never becomes negative. `σ` is
+  kept between 0.5 m and 50,000 m;
+- **step sizes:** the one for the place starts equal to the starting width; the one for `ln σ`, at 0.5.
+
+A **bell-shaped random number**, called `g` here, is a random number that is usually small: about 68% of the time it is
+between `−1` and `1`, 95% of the time between `−2` and `2`, and it almost never goes beyond `3` either way. Half the time it
+is negative. Computers have a ready function to draw it.
+
+### The score of a place and a σ
+
+With `d` = distance from each point to the tested place:
+
+```text
+narrow = exp(−d² / (2 × σ²)) / (2 × 3.14159 × σ²)
+wide   = exp(−d² / (2 × W²)) / (2 × 3.14159 × W²)
+score = sum, over all points, of ln(0.8 × narrow + 0.2 × wide)
+```
+
+`exp(a)` is the number 2.718 to the power `a`. Here **a higher score means** the place explains the points better.
+
+### Line 3.2 a: propose a new place and decide
+
+```text
+new x = current x + g₁ × place step
+new y = current y + g₂ × place step
+```
+
+`g₁` and `g₂` are two bell-shaped draws. **Example:** place `(10, 20)`, step 4, `g₁ = 0.5`, `g₂ = −1`: new place `(12, 16)`.
+
+To decide: An **evenly drawn random number**, called `u` here, is a random number between 0 and 1 where every value has the same
+chance. It is used to decide things "with a given probability": `u < 0.8` happens 80% of the time. The new place is accepted if `ln(u) < new score − current score`. If the score improved, the right
+side is positive and `ln(u)` is always negative: accept. If it got worse by 0.7, accept when `ln(u) < −0.7`, which happens
+about 50% of the time. If refused, the walk stays where it is.
+
+### Line 3.2 b: propose a new σ and decide
+
+`new ln σ = current ln σ + g × σ step`. If the value leaves the limits it is refused. Otherwise the score is computed at the
+current place with the new `σ`, and the same rule as in the previous line applies.
+
+### Line 3.2 c: tune the steps during warm-up
+
+The first 1000 repetitions are the **warm-up**: the walk is still arriving at the right region, and nothing is written down.
+Every 50 repetitions, the share of accepted proposals is counted and each step (place and σ, separately) is corrected:
+
+```text
+new step = step × exp(accepted share − 0.3)
+```
+
+More than 30% accepted: the step grows (too timid). Fewer: it shrinks (too bold). **Example:** step 4 m and 40 accepted out
+of 50 (0.8): `4 × exp(0.5) = 6.6 m`. After warm-up the steps no longer change.
+
+### Line 3.2 d: write down
+
+In the remaining 3000 repetitions, the current place (even if the proposal was refused) and `ln σ` are written down. Every
+20 notes, the share of good points at that moment is also computed: for each point,
+
+```text
+a = (0.8 / σ²) × exp(−d² / (2 × σ²))
+b = (0.2 / W²) × exp(−d² / (2 × W²))
+chance of being good = a / (a + b)
+```
+
+and the chances are averaged.
+
+### Line 4: the answer
+
+The `4 × 3000 = 12,000` written places are put together and the mean of the `x` and of the `y` is taken. We do the calculation backwards: `longitude = lng0 + x / (111,320 × cos(lat0))` and `latitude = lat0 + y / 111,132`.
+
+### Line 5: the 95% radius
+
+The distance from each of the 12,000 places to the answer is measured and sorted, and the value at the position that leaves
+95% behind is taken (the 11,400th).
+
+### Line 6: R-hat and confidence
+
+**R-hat** checks whether the 4 chains reached the same place. The calculation is done for the `x`:
+
+1. compute the mean of each chain;
+2. **within:** in each chain, add the squared differences to its mean and divide by `2999` (there are 3000 values); average
+   the 4 results. This is the within **variance**: how much each walk spreads;
+3. **between:** add the squared differences from each chain mean to the mean of the 4, divide by `3` and multiply by `3000`.
+   It is how much the walks disagree;
+4. `R = √( (2999/3000 × within + between / 3000) / within )`.
+
+If the chains agree, "between" is small and `R` is near 1. This is repeated for the `y` and for `ln σ`, and **R-hat** is the
+largest of the three. If it is below 1.1, the confidence is the mean share of good points (line 3.2 d); otherwise it is 0.
 
 Sources: [3], [4], [6].
 
@@ -218,6 +340,12 @@ The best in long places (about 3 m) and weak with two entrances. Numbers vary be
 | `W` | spread of all the points |
 | `c, i` | number of chains and of steps per chain |
 | `O(…)` | how work grows when the input grows |
+| `lat0, lng0` | mean of the latitudes and of the longitudes: the centre |
+| `cos` | cosine: discounts the shrinking of a degree of longitude |
+| `√` | square root |
+| `g, g₁, g₂` | bell-shaped random numbers (almost always between −2 and 2) |
+| `u` | evenly drawn random number between 0 and 1 |
+| `a, b` | weight of a point as good and as wrong |
 
 ## References
 

@@ -85,22 +85,91 @@ Sources: [2].
 
 ## 5. The algorithm
 
-Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: `n` is the number of points; `c` is the candidate; `min(a, b)` is the smaller of `a` and `b`.
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Each numbered line is
+explained right after it. A **candidate** is a point of the list tested as a possible answer.
+
 ```text
 INPUT:  list of n coordinates (latitude, longitude)
 OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
         (empty list: confidence 0; a single point: that point, confidence 1)
 
-1. convert to metres; compute t
-2. repeat min(200, 2 × n) times:
-     draw a point c
-     count c's votes (points within distance t)
-     if c has more votes than the record, keep c as the best
-3. repeat 5 times:
-     centre = mean of the points within t of the current centre
-4. confidence = final number of votes / n
+1. convert the points to metres
+2. compute the voting distance t
+3. repeat (the smaller of 200 and 2 × n) times:
+     a) draw a candidate
+     b) count its votes
+     c) if it has more votes than the record, it is the new winner
+4. adjust the centre, 5 times
+5. convert the centre to latitude and longitude
+6. compute the confidence
 ```
-The seed is fixed (42), so running again gives the same answer.
+
+### Line 1: convert to metres
+
+Latitude and longitude are angles (degrees), not metres. To compute distances, each point becomes a pair of numbers in
+metres: `x` (how far east of the centre) and `y` (how far north). The "centre" here is the mean of the latitudes (`lat0`)
+and the mean of the longitudes (`lng0`) of all points.
+
+```text
+x = (longitude − lng0) × 111,320 × cos(lat0)
+y = (latitude − lat0) × 111,132
+```
+
+`111,132` is how many metres a degree of latitude has. A degree of longitude is `111,320` m at the equator and shrinks as we
+move away from it; the `cos` (cosine, a calculator key) of `lat0` applies that discount.
+
+**Example:** with `lat0 = −8`, `cos(−8°) ≈ 0.990`. A point 0.001 degrees east of the centre is at
+`x = 0.001 × 111,320 × 0.990 ≈ 110 m`. Invalid coordinates (not numbers) are dropped first.
+
+The **distance** between two places comes from Pythagoras' theorem. If one is 3 m east and 4 m north of the other, the
+distance is `√(3² + 4²) = √25 = 5 m` (`√` is the square root; `3²` is 3 × 3).
+
+### Line 2: the voting distance
+
+The **median** is the middle value of a sorted list. In `2, 3, 9` it is `3`. With an even number of values it is the mean of
+the two middle ones: in `2, 3, 9, 50` it is `(3 + 9) / 2 = 6`.
+
+`σ` (the Greek letter "sigma") is the **size of the normal GPS error**, in metres: how far from the right place a good point
+usually falls. It is computed like this:
+
+1. find the **median point**: its `x` is the median of all `x`, and its `y` the median of all `y`;
+2. measure the distance from each point to it;
+3. take the median of those distances and divide by `1.177`.
+
+The `1.177` comes from a property of error in two directions: half of the points fall within `1.177 × σ` of the centre.
+**Example:** if the median distance is 5.9 m, then `σ = 5.9 / 1.177 ≈ 5 m`.
+
+The voting distance is `t = 3 × σ`, never below 1 m. A point "votes" for the candidate if it is within `t` metres of it.
+**Example:** `σ = 5` gives `t = 15 m`.
+
+### Line 3 a: draw a candidate
+
+A position in the list is drawn, all equally likely. The same point may be drawn more than once. With 40 points there are
+`2 × 40 = 80` draws; from 100 points on, 200. The draws use a fixed **seed** (the number 42): a starting number that makes
+the computer draw the same sequence every time, so the answer repeats.
+
+### Lines 3 b and c: count the votes
+
+We measure the distance from the candidate to each of the `n` points and count how many are lower than or equal to `t`. The
+candidate replaces the winner only with **more** votes; on a tie, the earlier one stays.
+
+### Line 4: adjust the centre
+
+Starting at the winner:
+
+1. take the points within `t` of the current centre;
+2. the new centre is their mean (`x`: sum of the `x` divided by how many; the same for `y`).
+
+This is done 5 times, because when the centre moves the group of points within reach may change. **Example** on a line, with
+`t = 3` and the winner at 12: the points within reach are `10, 11, 12, 13`, and the new centre is `46 / 4 = 11.5`.
+
+### Line 5: back to latitude and longitude
+
+We do the calculation backwards: `longitude = lng0 + x / (111,320 × cos(lat0))` and `latitude = lat0 + y / 111,132`.
+
+### Line 6: the confidence
+
+It is the number of votes of the final centre divided by `n`. **Example:** 4 votes out of 5 points: `0.8`.
 
 Sources: [2].
 
@@ -180,6 +249,9 @@ Mean error about 3.4 m, the second best.
 | `m` | number of candidates drawn |
 | `log n` | how many times n is halved until reaching 1 |
 | `O(…)` | how work grows when the input grows |
+| `lat0, lng0` | mean of the latitudes and of the longitudes: the centre |
+| `cos` | cosine: discounts the shrinking of a degree of longitude |
+| `√` | square root |
 
 ## References
 

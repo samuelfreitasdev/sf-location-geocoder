@@ -114,29 +114,152 @@ Fontes: [1], [5].
 
 ## 5. O algoritmo
 
-Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: **cadeia** é um passeio; **aquecimento** são os primeiros passos, jogados fora porque o passeio
-ainda está indo até a região certa.
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em palavras, que não é uma linguagem de programação. Cada linha
+numerada é explicada logo depois. Uma **cadeia** é um passeio: uma sequência de lugares, cada um sorteado perto do
+anterior. `σ` (letra grega "sigma") é o tamanho do erro normal do GPS, em metros, que o passeio também vai descobrindo.
+
 ```text
 ENTRADA: lista de n coordenadas (latitude, longitude)
-SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
+SAÍDA:   uma coordenada (latitude, longitude), uma confiança de 0 a 1
          e um raio de 95% em metros
          (lista vazia: confiança 0; 1 ou 2 pontos: a média deles, confiança 1 ou 0,5)
 
-1. com menos de 3 pontos, responda a média deles
-2. converta para metros; estime a largura inicial e W
-3. para cada uma das 4 cadeias:
-     comece em um ponto sorteado
-     repita 4000 vezes:
-         proponha uma posição nova; aceite ou recuse
-         proponha um σ novo; aceite ou recuse
-         nos primeiros 1000 passos (aquecimento):
-             a cada 50, ajuste o tamanho do passo para aceitar cerca de 30%
-         depois do aquecimento: anote a posição
-4. resposta = média das posições anotadas
-5. raio95 = distância que contém 95% das posições anotadas
-6. calcule o R-hat; confiança = fração de pontos bons, ou 0 se R-hat ≥ 1,1
+1. converta os pontos para metros
+2. calcule a largura inicial e a largura W dos erros grosseiros
+3. faça 4 cadeias; em cada uma:
+     3.1 escolha a partida (lugar e σ) e os tamanhos de passo
+     3.2 repita 4000 vezes:
+           a) proponha um lugar novo; aceite ou recuse
+           b) proponha um σ novo; aceite ou recuse
+           c) nas primeiras 1000 vezes (aquecimento), a cada 50, ajuste os passos
+           d) depois do aquecimento, anote o lugar e o σ
+4. resposta = média dos lugares anotados, convertida para latitude e longitude
+5. calcule o raio de 95%
+6. calcule o R-hat e a confiança
 ```
-Depois do aquecimento o tamanho do passo não muda mais, para o método continuar matematicamente correto.
+
+### Linha 1: converter para metros
+
+Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
+metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
+(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+
+```text
+x = (longitude − lng0) × 111 320 × cos(lat0)
+y = (latitude − lat0) × 111 132
+```
+
+`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
+nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
+
+**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
+`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
+
+A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
+distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+
+### Linha 2: as duas larguras
+
+A **mediana** é o valor do meio de uma lista ordenada. Em `2, 3, 9` é `3`. Com quantidade par de valores, é a média dos
+dois do meio: em `2, 3, 9, 50` é `(3 + 9) / 2 = 6`.
+
+- **largura inicial:** a distância mediana dos pontos até o ponto mediano (mediana dos `x` e mediana dos `y`), nunca menor
+  que 1 m;
+- **W:** o espalhamento de todos os pontos, incluindo os errados. Calcula-se a média dos `x` e a dos `y`; somam-se os
+  quadrados das diferenças de cada ponto até elas, nas duas direções; divide-se por `2 × n` e tira-se a raiz quadrada.
+  Nunca menor que 20 m.
+
+### Linha 3.1: a partida
+
+- **lugar:** um dos pontos da lista, sorteado;
+- **σ:** a largura inicial, multiplicada ou dividida um pouco ao acaso, para cada cadeia começar diferente. A conta é feita
+  no **logaritmo**: `ln σ = ln(largura inicial) + g × 0,5`. `ln` é o logaritmo natural, que transforma multiplicações em
+  somas; somar no `ln σ` é o mesmo que multiplicar `σ`, e assim ele nunca fica negativo. `σ` é mantido entre 0,5 m e
+  50 000 m;
+- **passos:** o do lugar começa igual à largura inicial; o do `ln σ`, em 0,5.
+
+Um **número sorteado em sino**, que aqui chamamos de `g`, é um número aleatório que costuma ser pequeno: em cerca de 68%
+das vezes fica entre `−1` e `1`, em 95% entre `−2` e `2`, e quase nunca passa de `3` para um lado ou outro. Metade das
+vezes é negativo. O computador tem uma função pronta para sorteá-lo.
+
+### A nota de um lugar e de um σ
+
+Com `d` = distância de cada ponto ao lugar testado:
+
+```text
+estreito = exp(−d² / (2 × σ²)) / (2 × 3,14159 × σ²)
+largo    = exp(−d² / (2 × W²)) / (2 × 3,14159 × W²)
+nota = soma, em todos os pontos, de ln(0,8 × estreito + 0,2 × largo)
+```
+
+`exp(a)` é o número 2,718 elevado a `a`. Aqui, **quanto maior a nota, melhor** o lugar explica os pontos.
+
+### Linha 3.2 a: propor um lugar novo e decidir
+
+```text
+x novo = x atual + g₁ × passo do lugar
+y novo = y atual + g₂ × passo do lugar
+```
+
+`g₁` e `g₂` são dois sorteios em sino. **Exemplo:** lugar `(10, 20)`, passo 4, `g₁ = 0,5`, `g₂ = −1`: lugar novo `(12, 16)`.
+
+Para decidir: Um **número sorteado por igual**, que aqui chamamos de `u`, é um número aleatório entre 0 e 1 em que todos os valores têm
+a mesma chance. Serve para decidir coisas "com certa probabilidade": `u < 0,8` acontece em 80% das vezes. Aceita-se o lugar novo se `ln(u) < nota nova − nota atual`. Se a nota melhorou, o lado direito é
+positivo e `ln(u)` é sempre negativo: aceita. Se piorou 0,7, aceita quando `ln(u) < −0,7`, o que acontece em cerca de 50%
+das vezes. Se recusar, continua onde está.
+
+### Linha 3.2 b: propor um σ novo e decidir
+
+`ln σ novo = ln σ atual + g × passo do σ`. Se o valor sair dos limites, é recusado. Senão, calcula-se a nota no lugar atual
+com o `σ` novo e usa-se a mesma regra da linha anterior.
+
+### Linha 3.2 c: ajustar os passos no aquecimento
+
+As primeiras 1000 repetições são o **aquecimento**: o passeio ainda está chegando à região certa, e nada é anotado. A cada
+50 repetições, conta-se a fração de propostas aceitas e corrige-se cada passo (o do lugar e o do σ, separadamente):
+
+```text
+passo novo = passo × exp(fração aceita − 0,3)
+```
+
+Aceitou mais que 30%: o passo cresce (está tímido). Aceitou menos: diminui (está ousado demais). **Exemplo:** passo 4 m e
+40 aceitas em 50 (0,8): `4 × exp(0,5) = 6,6 m`. Depois do aquecimento os passos não mudam mais.
+
+### Linha 3.2 d: anotar
+
+Nas 3000 repetições restantes, anota-se o lugar atual (mesmo que a proposta tenha sido recusada) e o `ln σ`. A cada 20
+anotações, calcula-se também a fração de pontos bons naquele momento: para cada ponto,
+
+```text
+a = (0,8 / σ²) × exp(−d² / (2 × σ²))
+b = (0,2 / W²) × exp(−d² / (2 × W²))
+chance de ser bom = a / (a + b)
+```
+
+e tira-se a média das chances.
+
+### Linha 4: a resposta
+
+Juntam-se os `4 × 3000 = 12 000` lugares anotados e tira-se a média dos `x` e a dos `y`. Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
+
+### Linha 5: o raio de 95%
+
+Mede-se a distância de cada um dos 12 000 lugares até a resposta, ordena-se, e pega-se o valor na posição que deixa 95% para
+trás (a 11 400ª).
+
+### Linha 6: R-hat e confiança
+
+O **R-hat** verifica se as 4 cadeias chegaram ao mesmo lugar. Faz-se a conta para os `x`:
+
+1. calcule a média de cada cadeia;
+2. **dentro:** em cada cadeia, some os quadrados das diferenças até a média dela e divida por `2999` (são 3000 valores);
+   tire a média dos 4 resultados. Isso é a **variância** de dentro: quanto cada passeio se espalha;
+3. **entre:** some os quadrados das diferenças de cada média de cadeia até a média das 4, divida por `3` e multiplique por
+   `3000`. É quanto os passeios discordam;
+4. `R = √( (2999/3000 × dentro + entre / 3000) / dentro )`.
+
+Se as cadeias concordam, "entre" é pequeno e `R` fica perto de 1. Repete-se para os `y` e para o `ln σ`, e o **R-hat** é o
+maior dos três. Se ele é menor que 1,1, a confiança é a fração média de pontos bons (linha 3.2 d); senão, é 0.
 
 Fontes: [3], [4], [6].
 
@@ -220,6 +343,12 @@ O melhor em lugares compridos (cerca de 3 m) e fraco em duas entradas. Os númer
 | `W` | espalhamento de todos os pontos |
 | `c, i` | número de cadeias e de passos por cadeia |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+| `lat0, lng0` | média das latitudes e das longitudes: o centro |
+| `cos` | cosseno: desconta o encolhimento do grau de longitude |
+| `√` | raiz quadrada |
+| `g, g₁, g₂` | números sorteados em sino (quase sempre entre −2 e 2) |
+| `u` | número sorteado por igual entre 0 e 1 |
+| `a, b` | peso de um ponto como bom e como errado |
 
 ## Referências
 

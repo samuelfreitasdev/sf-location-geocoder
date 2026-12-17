@@ -91,24 +91,162 @@ Fontes: [4].
 
 ## 5. O algoritmo
 
-Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: "melhor visto" é o lugar de menor nota encontrado até agora.
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em palavras, que não é uma linguagem de programação. Cada linha
+numerada é explicada logo depois, com o mesmo número.
+
 ```text
 ENTRADA: lista de n coordenadas (latitude, longitude)
 SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
          (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
 
-1. converta para metros; estime σ
-2. para cada um dos 4 reinícios:
-     comece no ponto mediano (no primeiro) ou em um ponto sorteado
-     repita 1500 vezes:
-         calcule a temperatura e o tamanho do passo
-         proponha um lugar novo, sorteado perto do atual
-         aceite pela regra dos passos 2 e 3
-         se a nota é a menor já vista, guarde o lugar
-3. resposta = melhor visto
-4. confiança = fração dos pontos a até 3 × σ
+1. converta os pontos para metros
+2. calcule σ, o tamanho do erro normal
+3. calcule o primeiro e o último tamanho de passo
+4. melhor lugar visto = ponto mediano
+5. faça 4 vezes (cada vez é um "reinício"):
+     5.1 escolha o lugar de partida
+     5.2 para j = 0, 1, 2, ..., 1499:
+           a) calcule a temperatura T e o tamanho do passo
+           b) sorteie um lugar novo perto do atual
+           c) decida se vai para o lugar novo
+           d) se a nota do lugar atual é a menor já vista, guarde-o
+6. resposta = melhor lugar visto, convertido para latitude e longitude
+7. calcule a confiança
 ```
-Guardar o melhor visto é importante, porque o explorador pode sair dele depois.
+
+### Linha 1: converter para metros
+
+Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
+metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
+(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+
+```text
+x = (longitude − lng0) × 111 320 × cos(lat0)
+y = (latitude − lat0) × 111 132
+```
+
+`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
+nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
+
+**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
+`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
+
+A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
+distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+
+### Linha 2: calcular σ
+
+A **mediana** é o valor do meio de uma lista ordenada. Em `2, 3, 9` é `3`. Com quantidade par de valores, é a média dos
+dois do meio: em `2, 3, 9, 50` é `(3 + 9) / 2 = 6`.
+
+`σ` (letra grega "sigma") é o **tamanho do erro normal** do GPS, em metros: quanto um ponto bom costuma cair longe do lugar
+certo. Ele é calculado assim:
+
+1. acha-se o **ponto mediano**: o `x` é a mediana de todos os `x`, e o `y` é a mediana de todos os `y`;
+2. mede-se a distância de cada ponto até ele;
+3. pega-se a mediana dessas distâncias e divide-se por `1,177`.
+
+O `1,177` vem de uma propriedade do erro em duas direções: metade dos pontos cai a menos de `1,177 × σ` do centro.
+**Exemplo:** se a mediana das distâncias é 5,9 m, então `σ = 5,9 / 1,177 ≈ 5 m`. Neste solver, `σ` nunca é menor que 1 m.
+
+### Linha 3: primeiro e último tamanho de passo
+
+O **passo** diz quão longe do lugar atual costumamos sortear o lugar novo. Começa grande, para explorar a área, e termina
+pequeno, para ajustar.
+
+```text
+largura = maior x − menor x
+altura  = maior y − menor y
+primeiro passo = o maior entre σ e (largura + altura) / 4
+último passo   = σ / 50
+```
+
+**Exemplo:** pontos espalhados em 80 m × 60 m e `σ = 5 m`. Primeiro passo: `(80 + 60) / 4 = 35 m` (maior que 5). Último
+passo: `5 / 50 = 0,1 m`.
+
+### Linha 4: o primeiro "melhor visto"
+
+A **nota** de um lugar é um número que diz quão longe ele está dos pontos: **quanto menor, melhor**. É a conta do Passo 1
+da seção 4: para cada ponto, `ln(1 + (d / σ)²)`, somando tudo. Antes de começar, o melhor lugar visto é o ponto mediano.
+
+### Linha 5.1: o lugar de partida
+
+No primeiro reinício, o ponto mediano. Nos outros três, um dos pontos da lista, sorteado. Partir de lugares diferentes
+evita que um começo ruim estrague a resposta.
+
+### Linha 5.2 a: temperatura e tamanho do passo
+
+`j` é o número do passo atual, de 0 a 1499. `j / 1500` é a **fração do caminho já andado**: 0 no começo, 0,5 na metade,
+quase 1 no fim.
+
+A **temperatura** `T` é um número que controla a coragem de aceitar um lugar pior (linha c). Começa em 2 e termina perto
+de 0,001. O tamanho do passo cai do primeiro ao último passo. Os dois usam a mesma fórmula:
+
+```text
+valor agora = valor inicial × (valor final / valor inicial) ^ (j / 1500)
+
+T     = 2 × (0,001 / 2) ^ (j / 1500)
+passo = primeiro passo × (último passo / primeiro passo) ^ (j / 1500)
+```
+
+`a ^ b` lê-se "a elevado a b". `a ^ 0 = 1` (no começo, o valor é o inicial), `a ^ 1 = a` (no fim, é o final) e
+`a ^ 0,5` é a raiz quadrada de `a` (metade do caminho). O efeito é que o valor é multiplicado por um mesmo fator a cada
+passo: cai depressa no começo e devagar no fim.
+
+| `j` | fração | `T` | passo (exemplo: de 35 m a 0,1 m) |
+|--:|--:|--:|--:|
+| 0 | 0 | 2 | 35 m |
+| 750 | 0,5 | 0,045 | 1,9 m |
+| 1499 | quase 1 | 0,001 | 0,1 m |
+
+### Linha 5.2 b: sortear um lugar novo perto do atual
+
+Um **número sorteado em sino**, que aqui chamamos de `g`, é um número aleatório que costuma ser pequeno: em cerca de 68%
+das vezes fica entre `−1` e `1`, em 95% entre `−2` e `2`, e quase nunca passa de `3` para um lado ou outro. Metade das
+vezes é negativo. O computador tem uma função pronta para sorteá-lo.
+
+Sorteamos um `g` para a direção leste-oeste e **outro** para a norte-sul, e multiplicamos cada um pelo passo:
+
+```text
+x novo = x atual + g₁ × passo
+y novo = y atual + g₂ × passo
+```
+
+**Exemplo:** lugar atual `(10, 20)`, passo 35, sorteios `g₁ = 0,4` e `g₂ = −1,2`. O lugar novo é
+`x = 10 + 0,4 × 35 = 24` e `y = 20 − 1,2 × 35 = −22`. Com passo pequeno (0,1 m), os mesmos sorteios moveriam só 4 cm e
+12 cm.
+
+### Linha 5.2 c: decidir se vai
+
+Calculamos a nota do lugar novo.
+
+- Se ela é **menor ou igual** à do lugar atual, vamos.
+- Se é **maior** (piorou), vamos só às vezes. Primeiro calculamos a chance:
+
+```text
+chance = exp((nota atual − nota nova) / T)
+```
+
+`exp(a)` é o número 2,718 elevado a `a`. Como a nota piorou, `nota atual − nota nova` é negativo e a chance fica entre
+0 e 1. Um **número sorteado por igual**, que aqui chamamos de `u`, é um número aleatório entre 0 e 1 em que todos os valores têm
+a mesma chance. Serve para decidir coisas "com certa probabilidade": `u < 0,8` acontece em 80% das vezes. Vamos se `u < chance`.
+
+**Exemplo:** nota atual 12,0 e nova 12,5. Com `T = 2`: `exp(−0,25) = 0,78`, vamos em 78% das vezes. Com `T = 0,045`:
+`exp(−11) ≈ 0,00002`, praticamente nunca.
+
+### Linha 5.2 d: guardar o melhor
+
+Depois de ir para um lugar, se a nota dele é menor que a melhor já vista, anotamos o lugar e a nota. Isso é necessário
+porque o explorador pode sair de um lugar bom depois.
+
+### Linha 6: a resposta
+
+Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
+
+### Linha 7: a confiança
+
+É a fração dos pontos que ficam a até `3 × σ` da resposta. **Exemplo:** com `σ = 5 m`, contamos os pontos a até 15 m; se
+são 36 de 40, a confiança é `36 / 40 = 0,9`.
 
 Fontes: [4].
 
@@ -196,6 +334,12 @@ Erro médio de cerca de 4,3 m; cerca de 1,2 m com pontos errados.
 | `R, I` | número de reinícios e de passos |
 | `log n` | quantas vezes se divide n ao meio até chegar em 1 |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+| `lat0, lng0` | média das latitudes e das longitudes: o centro |
+| `cos` | cosseno: desconta o encolhimento do grau de longitude |
+| `√` | raiz quadrada |
+| `g, g₁, g₂` | números sorteados em sino (quase sempre entre −2 e 2) |
+| `u` | número sorteado por igual entre 0 e 1 |
+| `a ^ b` | a elevado a b |
 
 ## Referências
 

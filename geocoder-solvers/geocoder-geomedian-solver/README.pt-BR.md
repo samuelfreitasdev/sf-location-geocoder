@@ -84,22 +84,84 @@ Novo lugar: `4,04 / 0,241 ≈ 16,8`. Repetindo a conta a partir de 16,8, ele vai
 
 ## 5. O algoritmo
 
-Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: `p` é o lugar atual; `máx(a, b)` é o maior entre `a` e `b`.
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em palavras, que não é uma linguagem de programação. Cada linha
+numerada é explicada logo depois.
+
 ```text
 ENTRADA: lista de n coordenadas (latitude, longitude)
 SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
          (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
 
-1. converta para metros
+1. converta os pontos para metros
 2. p = média dos pontos
 3. repita até 200 vezes:
-     para cada ponto: peso = 1 / máx(distância até p, 0,000000001)
-     p = média dos pontos usando esses pesos
-     se p andou menos de 0,0001 m, pare
+     a) calcule o peso de cada ponto
+     b) calcule o p novo, a média ponderada
+     c) se p andou menos de 0,0001 m, pare
 4. converta p para latitude e longitude
-5. confiança = fração dos pontos a até 2 × (mediana das distâncias), no mínimo 1 m
+5. calcule a confiança
 ```
-O `máx` existe para nunca dividir por zero quando `p` cai exatamente sobre um ponto.
+
+### Linha 1: converter para metros
+
+Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
+metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
+(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+
+```text
+x = (longitude − lng0) × 111 320 × cos(lat0)
+y = (latitude − lat0) × 111 132
+```
+
+`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
+nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
+
+**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
+`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
+
+A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
+distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+
+### Linha 2: o ponto de partida
+
+`p` é o lugar atual, a resposta que vai sendo melhorada. Começa na **média**: o `x` é a soma de todos os `x` dividida por
+`n`, e o mesmo para `y`.
+
+### Linha 3 a: o peso de cada ponto
+
+```text
+peso = 1 / distância do ponto até p
+```
+
+Um ponto a 2 m tem peso `0,5`; um a 50 m tem peso `0,02`. Se `p` cair exatamente em cima de um ponto, a distância é 0 e não
+se pode dividir por zero; por isso a distância usada nunca é menor que `0,000000001` m.
+
+### Linha 3 b: a média ponderada
+
+"Ponderada" quer dizer que cada ponto conta na proporção do seu peso:
+
+```text
+x novo = (peso₁ × x₁ + peso₂ × x₂ + ...) / (peso₁ + peso₂ + ...)
+```
+
+O mesmo vale para `y`. **Exemplo** numa linha: pontos em 10 e 20 com pesos 0,3 e 0,1:
+`(0,3 × 10 + 0,1 × 20) / 0,4 = 5 / 0,4 = 12,5`.
+
+### Linha 3 c: quando parar
+
+Mede-se a distância entre o `p` antigo e o novo. Se é menor que um décimo de milímetro, não vale a pena continuar.
+
+### Linha 4: voltar para latitude e longitude
+
+Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
+
+### Linha 5: a confiança
+
+A **mediana** é o valor do meio de uma lista ordenada. Em `2, 3, 9` é `3`. Com quantidade par de valores, é a média dos
+dois do meio: em `2, 3, 9, 50` é `(3 + 9) / 2 = 6`.
+
+Mede-se a distância de cada ponto até a resposta e calcula-se a mediana. O **limite** é o dobro dela (nunca menor que 1 m).
+A confiança é a fração dos pontos dentro do limite. **Exemplo:** mediana 6 m, limite 12 m, 34 de 40 pontos dentro: `0,85`.
 
 Fontes: [1], [3].
 
@@ -179,6 +241,9 @@ Erro médio de cerca de 3,9 m; pior caso cerca de 14 m.
 | `k` | número de repetições |
 | `log n` | quantas vezes se divide n ao meio até chegar em 1 |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+| `lat0, lng0` | média das latitudes e das longitudes: o centro |
+| `cos` | cosseno: desconta o encolhimento do grau de longitude |
+| `√` | raiz quadrada |
 
 ## Referências
 

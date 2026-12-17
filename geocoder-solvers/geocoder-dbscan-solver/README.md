@@ -78,25 +78,93 @@ Point 11 is core and forms the group `10, 11, 12, 13`. 100 is noise. The answer 
 
 ## 5. The algorithm
 
-Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: a "visited" point is one that already has a label.
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Each numbered line is
+explained right after it. The **neighbours** of a point are the points within `ε` metres of it, **including itself** (`ε` is
+the Greek letter "epsilon"). A point is a **core** point if it has 4 neighbours or more.
+
 ```text
 INPUT:  list of n coordinates (latitude, longitude)
 OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
         (empty list: confidence 0; a single point: that point, confidence 1)
 
-1. convert to metres; compute ε
-2. for each point not yet visited:
-     count its neighbours
-     if there are fewer than 4: label it noise (this may change later)
-     else:
-         create a new group and put the neighbours in a queue
-         while the queue is not empty:
-             take a point out and add it to the group
-             if it is also core, put its neighbours in the queue
-3. pick the group with most points; the answer is its mean
-4. if there is no group: answer the median point, with confidence 0
-5. confidence = size of the largest group / n
+1. convert the points to metres
+2. compute the radius ε
+3. for each point that has no label yet:
+     a) find its neighbours
+     b) if fewer than 4, label it "noise"
+     c) otherwise, create a new group and spread it with a queue
+4. choose the largest group
+5. answer = mean of the points of the largest group (no group: the median point, confidence 0)
+6. convert to latitude and longitude
+7. confidence = size of the largest group / n
 ```
+
+### Line 1: convert to metres
+
+Latitude and longitude are angles (degrees), not metres. To compute distances, each point becomes a pair of numbers in
+metres: `x` (how far east of the centre) and `y` (how far north). The "centre" here is the mean of the latitudes (`lat0`)
+and the mean of the longitudes (`lng0`) of all points.
+
+```text
+x = (longitude − lng0) × 111,320 × cos(lat0)
+y = (latitude − lat0) × 111,132
+```
+
+`111,132` is how many metres a degree of latitude has. A degree of longitude is `111,320` m at the equator and shrinks as we
+move away from it; the `cos` (cosine, a calculator key) of `lat0` applies that discount.
+
+**Example:** with `lat0 = −8`, `cos(−8°) ≈ 0.990`. A point 0.001 degrees east of the centre is at
+`x = 0.001 × 111,320 × 0.990 ≈ 110 m`. Invalid coordinates (not numbers) are dropped first.
+
+The **distance** between two places comes from Pythagoras' theorem. If one is 3 m east and 4 m north of the other, the
+distance is `√(3² + 4²) = √25 = 5 m` (`√` is the square root; `3²` is 3 × 3).
+
+### Line 2: compute the radius ε
+
+The **median** is the middle value of a sorted list. In `2, 3, 9` it is `3`. With an even number of values it is the mean of
+the two middle ones: in `2, 3, 9, 50` it is `(3 + 9) / 2 = 6`.
+
+For each point:
+
+1. measure its distance to every point (the distance to itself is 0);
+2. sort from smallest to largest;
+3. skip the first (the 0) and take the **4th** of the sequence: the distance to the 4th nearest neighbour.
+
+Then `ε = 1.5 × median` of those values, never below 1 m.
+
+**Example:** if a point's sorted distances are `0, 2, 3, 3, 4, 9`, its value is `4`. If the median of all points' values is
+4 m, `ε = 6 m`. With fewer than 5 points the farthest neighbour is used.
+
+### Lines 3 a and b: neighbours and noise
+
+A **label** is the note on each point: "no label", "noise" or a group number. All start with no label. To find the
+neighbours, the distance from the point to each of the `n` points is measured, keeping those within `ε`. With fewer than 4,
+the point is marked as noise. The mark may change later.
+
+### Line 3 c: spread the group with a queue
+
+A **queue** is a list of points waiting their turn: first in, first out.
+
+1. give the core point a new group number and put its neighbours in the queue;
+2. take the first point out of the queue;
+3. if it was "noise", it joins the group (it is a **border** point: near a core point without being one) and brings nobody;
+4. if it already has a group, skip it;
+5. if it had no label, it joins the group; if it is a core point, put its neighbours at the end of the queue;
+6. go back to item 2 until the queue is empty.
+
+### Lines 4 and 5: choose and compute the answer
+
+The largest group is the one with most points. The answer is their mean: sum of the `x` divided by how many, the same for
+`y`. If no point is a core point (for instance with fewer than 4 points), there is no group: the answer is the **median
+point** (median of the `x` and median of the `y`), with confidence 0.
+
+### Line 6: back to latitude and longitude
+
+We do the calculation backwards: `longitude = lng0 + x / (111,320 × cos(lat0))` and `latitude = lat0 + y / 111,132`.
+
+### Line 7: the confidence
+
+**Example:** a largest group of 30 points out of 40: `30 / 40 = 0.75`.
 
 Sources: [1], [2].
 
@@ -176,6 +244,9 @@ Great with wrong points and with two entrances (about 0.6 m); worse in long plac
 | `ε (epsilon)` | radius for two points to be neighbours |
 | `log n` | how many times n is halved until reaching 1 |
 | `O(…)` | how work grows when the input grows |
+| `lat0, lng0` | mean of the latitudes and of the longitudes: the centre |
+| `cos` | cosine: discounts the shrinking of a degree of longitude |
+| `√` | square root |
 
 ## References
 

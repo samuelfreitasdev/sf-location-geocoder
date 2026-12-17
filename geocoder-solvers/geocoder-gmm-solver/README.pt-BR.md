@@ -112,27 +112,118 @@ Fontes: [3].
 
 ## 5. O algoritmo
 
-Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: `mediana` é o valor do meio; `r` é a chance de cada ponto ser bom.
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em palavras, que não é uma linguagem de programação. Cada linha
+numerada é explicada logo depois. Ponto **bom** é o medido perto do lugar certo; ponto **errado** pode estar em qualquer
+lugar da área.
+
 ```text
 ENTRADA: lista de n coordenadas (latitude, longitude)
 SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
          (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
 
-1. descarte coordenadas inválidas; com 0 ou 1 ponto, responda direto
-2. converta para metros
-3. chute inicial: centro = (mediana dos x, mediana dos y)
-                  σ = mediana das distâncias até esse centro / 1,177
-                  π = 0,8
+1. converta os pontos para metros
+2. calcule a área A e a nota de um ponto errado
+3. faça o primeiro chute: centro, σ e π
 4. repita até 200 vezes:
-     para cada ponto: calcule d e depois r
-     calcule o novo centro, o novo σ e o novo π
-     se o centro andou menos de 0,0001 m, pare
+     a) para cada ponto, calcule r, a chance de ser bom
+     b) calcule o centro novo
+     c) calcule o σ novo
+     d) calcule o π novo
+     e) se o centro andou menos de 0,0001 m, pare
 5. converta o centro para latitude e longitude
-6. confiança = média de todos os r
+6. confiança = média dos r
 ```
-O número `1,177` vem de uma propriedade do erro em duas dimensões: metade dos pontos fica a menos de `1,177 × σ` do
-centro. Então basta dividir a mediana das distâncias por 1,177 para estimar `σ`. O código também impede que `σ` fique
-menor que 0,5 m, mantém `π` entre 0,01 e 0,99 e usa pelo menos 1 km² para `A`.
+
+### Linha 1: converter para metros
+
+Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
+metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
+(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+
+```text
+x = (longitude − lng0) × 111 320 × cos(lat0)
+y = (latitude − lat0) × 111 132
+```
+
+`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
+nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
+
+**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
+`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
+
+A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
+distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+
+### Linha 2: a área e a nota do ponto errado
+
+`A` é a área do menor retângulo (lados leste-oeste e norte-sul) que contém todos os pontos:
+
+```text
+A = (maior x − menor x) × (maior y − menor y)        (nunca menor que 1 000 000 m², que é 1 km²)
+```
+
+Um ponto errado pode cair em qualquer lugar, então cada metro quadrado tem a mesma chance: `1 / A`.
+
+### Linha 3: o primeiro chute
+
+A **mediana** é o valor do meio de uma lista ordenada. Em `2, 3, 9` é `3`. Com quantidade par de valores, é a média dos
+dois do meio: em `2, 3, 9, 50` é `(3 + 9) / 2 = 6`.
+
+- **centro:** o ponto mediano (mediana dos `x` e mediana dos `y`);
+- **σ** (letra grega "sigma", o tamanho do erro normal do GPS, em metros): a mediana das distâncias até esse centro,
+  dividida por `1,177`, nunca menor que 0,5 m. O `1,177` vem de uma propriedade do erro em duas direções: metade dos pontos
+  cai a menos de `1,177 × σ` do centro;
+- **π** (letra grega "pi"; aqui **não** é 3,14): a fração de pontos bons, chutada em `0,8`.
+
+### Linha 4 a: a chance de cada ponto ser bom
+
+Com `d` = distância do ponto ao centro:
+
+```text
+nota "bom"    = π × exp(−d² / (2 × σ²)) / (2 × 3,14159 × σ²)
+nota "errado" = (1 − π) / A
+r = nota "bom" / (nota "bom" + nota "errado")
+```
+
+`exp(a)` é o número 2,718 elevado a `a`; `d²` é `d × d`. Essas duas notas são explicadas no Passo 3 da seção 4.
+
+### Linha 4 b: o centro novo
+
+Média em que cada ponto conta na proporção do seu `r`:
+
+```text
+x novo = (r₁ × x₁ + r₂ × x₂ + ...) / (r₁ + r₂ + ...)
+```
+
+O mesmo para `y`. Se a soma dos `r` for praticamente zero (nenhum ponto parece bom), o algoritmo para.
+
+### Linha 4 c: o σ novo
+
+Mede-se `d` de cada ponto até o centro **novo** e faz-se:
+
+```text
+σ² novo = (r₁ × d₁² + r₂ × d₂² + ...) / (2 × (r₁ + r₂ + ...))
+σ novo = √(σ² novo)                                  (nunca menor que 0,5 m)
+```
+
+`√` é a raiz quadrada. O `2` aparece porque o erro acontece em duas direções. **Exemplo:** dois pontos com `r = 1`, a 3 m
+e 5 m: `σ² = (9 + 25) / (2 × 2) = 8,5`, e `σ ≈ 2,9 m`.
+
+### Linha 4 d: o π novo
+
+`π = (soma dos r) / n`, limitado entre 0,01 e 0,99. **Exemplo:** soma 36 com 40 pontos: `π = 0,9`.
+
+### Linha 4 e: quando parar
+
+Mede-se a distância entre o centro antigo e o novo; abaixo de um décimo de milímetro, ele já não muda.
+
+### Linha 5: voltar para latitude e longitude
+
+Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
+
+### Linha 6: a confiança
+
+É a média dos `r` da última rodada: `(r₁ + r₂ + ... + rₙ) / n`.
 
 Fontes: [3], [4].
 
@@ -217,6 +308,9 @@ Erro médio de cerca de 2,5 m, o melhor do projeto; pior caso cerca de 10 m.
 | `k` | número de repetições |
 | `log n` | quantas vezes se divide n ao meio até chegar em 1 |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+| `lat0, lng0` | média das latitudes e das longitudes: o centro |
+| `cos` | cosseno: desconta o encolhimento do grau de longitude |
+| `√` | raiz quadrada |
 
 ## Referências
 

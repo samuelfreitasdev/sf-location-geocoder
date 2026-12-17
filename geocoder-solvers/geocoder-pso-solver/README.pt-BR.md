@@ -84,22 +84,127 @@ x = 0 + 5,94 = 5,94
 
 ## 5. O algoritmo
 
-Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: "melhor próprio" é o lugar de menor nota que aquele explorador já visitou.
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em palavras, que não é uma linguagem de programação. Cada linha
+numerada é explicada logo depois. **Partícula** é o nome de um explorador.
+
 ```text
 ENTRADA: lista de n coordenadas (latitude, longitude)
 SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
          (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
 
-1. converta para metros; estime σ
-2. crie 30 partículas: uma no ponto mediano, as outras perto de pontos sorteados
-3. repita 120 rodadas; em cada uma, para cada partícula:
-     calcule a velocidade nova (com um limite máximo) e a posição nova
-     calcule a nota dessa posição
-     atualize o melhor próprio e o melhor do bando
-4. resposta = melhor do bando
-5. confiança = fração dos pontos a até 3 × σ
+1. converta os pontos para metros
+2. calcule σ, o tamanho do erro normal
+3. coloque 30 partículas na área, paradas
+4. anote o melhor lugar de cada partícula e o melhor do grupo
+5. calcule a velocidade máxima
+6. repita 120 vezes; em cada vez, para cada uma das 30 partículas:
+     a) calcule a velocidade nova
+     b) mova a partícula
+     c) calcule a nota do lugar novo
+     d) atualize o melhor da partícula e o melhor do grupo
+7. resposta = melhor do grupo, convertido para latitude e longitude
+8. calcule a confiança
 ```
-O limite de velocidade impede que uma partícula saia voando para longe do mapa.
+
+### Linha 1: converter para metros
+
+Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
+metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
+(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+
+```text
+x = (longitude − lng0) × 111 320 × cos(lat0)
+y = (latitude − lat0) × 111 132
+```
+
+`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
+nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
+
+**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
+`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
+
+A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
+distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+
+### Linha 2: calcular σ
+
+A **mediana** é o valor do meio de uma lista ordenada. Em `2, 3, 9` é `3`. Com quantidade par de valores, é a média dos
+dois do meio: em `2, 3, 9, 50` é `(3 + 9) / 2 = 6`.
+
+`σ` (letra grega "sigma") é o **tamanho do erro normal** do GPS, em metros: quanto um ponto bom costuma cair longe do lugar
+certo. Ele é calculado assim:
+
+1. acha-se o **ponto mediano**: o `x` é a mediana de todos os `x`, e o `y` é a mediana de todos os `y`;
+2. mede-se a distância de cada ponto até ele;
+3. pega-se a mediana dessas distâncias e divide-se por `1,177`.
+
+O `1,177` vem de uma propriedade do erro em duas direções: metade dos pontos cai a menos de `1,177 × σ` do centro.
+**Exemplo:** se a mediana das distâncias é 5,9 m, então `σ = 5,9 / 1,177 ≈ 5 m`. Neste solver, `σ` nunca é menor que 1 m.
+
+### Linha 3: onde as partículas começam
+
+A primeira começa no ponto mediano. Cada uma das outras 29 começa em um ponto sorteado da lista, deslocado um pouco:
+
+```text
+x = x do ponto sorteado + g₁ × σ
+y = y do ponto sorteado + g₂ × σ
+```
+
+Um **número sorteado em sino**, que aqui chamamos de `g`, é um número aleatório que costuma ser pequeno: em cerca de 68%
+das vezes fica entre `−1` e `1`, em 95% entre `−2` e `2`, e quase nunca passa de `3` para um lado ou outro. Metade das
+vezes é negativo. O computador tem uma função pronta para sorteá-lo. `g₁` e `g₂` são dois sorteios diferentes. **Exemplo:** ponto `(10, 20)`, `σ = 5`, `g₁ = 0,6`, `g₂ = −1`: a
+partícula começa em `(13, 15)`. A **velocidade** (quanto ela anda em uma rodada, em metros, em `x` e em `y`) começa em
+zero.
+
+### Linha 4: os melhores
+
+A **nota** de um lugar diz quão longe ele está dos pontos: **quanto menor, melhor** (conta do Passo 1 da seção 4). O
+melhor de cada partícula é, no começo, o lugar onde ela nasceu. O melhor do grupo é o de menor nota entre os 30.
+
+### Linha 5: a velocidade máxima
+
+```text
+largura = maior x − menor x
+altura  = maior y − menor y
+velocidade máxima = o maior entre σ e (largura + altura) / 10
+```
+
+**Exemplo:** área de 80 m × 60 m e `σ = 5`: `(80 + 60) / 10 = 14 m` por rodada.
+
+### Linha 6 a: a velocidade nova
+
+A conta é feita separadamente para `x` e para `y`:
+
+```text
+velocidade nova = 0,72 × velocidade atual
+                + 1,49 × r₁ × (meu melhor − onde estou)
+                + 1,49 × r₂ × (melhor do grupo − onde estou)
+```
+
+`r₁` e `r₂` são números sorteados por igual entre 0 e 1 (todos os valores com a mesma chance), novos a cada conta. A
+primeira parcela mantém 72% do embalo; a segunda puxa de volta para o melhor que a partícula já achou; a terceira, para o
+melhor do grupo. Se o resultado passar da velocidade máxima, é cortado: com máximo 14, um resultado 20 vira 14 e um
+resultado −30 vira −14.
+
+### Linha 6 b: mover
+
+```text
+x = x + velocidade em x
+y = y + velocidade em y
+```
+
+### Linha 6 c e d: nota e melhores
+
+Calcula-se a nota do lugar novo. Se é menor que a melhor nota da partícula, o lugar vira o melhor dela. Se também é menor
+que a melhor do grupo, vira o melhor do grupo, e a partícula seguinte já usa essa informação.
+
+### Linha 7: a resposta
+
+Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
+
+### Linha 8: a confiança
+
+É a fração dos pontos que ficam a até `3 × σ` da resposta. **Exemplo:** 36 pontos de 40 dão `36 / 40 = 0,9`.
 
 Fontes: [3], [6].
 
@@ -182,6 +287,10 @@ Erro médio de cerca de 4,3 m; cerca de 1,2 m com pontos errados.
 | `P, I` | número de partículas e de rodadas |
 | `log n` | quantas vezes se divide n ao meio até chegar em 1 |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+| `lat0, lng0` | média das latitudes e das longitudes: o centro |
+| `cos` | cosseno: desconta o encolhimento do grau de longitude |
+| `√` | raiz quadrada |
+| `g, g₁, g₂` | números sorteados em sino (quase sempre entre −2 e 2) |
 
 ## Referências
 

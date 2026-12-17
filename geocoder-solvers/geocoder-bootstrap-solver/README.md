@@ -67,23 +67,83 @@ Sources: [3].
 
 ## 5. The algorithm
 
-Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: an **index** is the position number of a point in the list (0 to n−1).
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Each numbered line is
+explained right after it. A **sample** is a list of `n` points drawn from the original list, repeats allowed.
+
 ```text
 INPUT:  list of n coordinates (latitude, longitude)
-OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
+OUTPUT: one coordinate (latitude, longitude), a confidence from 0 to 1
         and a 95% radius in metres
         (empty list: confidence 0; a single point: that point, confidence 1)
 
-1. convert to metres
+1. convert the points to metres
 2. repeat 200 times:
-     draw n indexes, repeats allowed
-     compute the geometric median of those points (up to 100 steps)
-     write down the result
-3. answer = median of the 200 notes
-4. radius95 = 190th smallest distance between the notes and the answer
-5. confidence = share of points within 2 × (median of the distances), at least 1 m
+     a) draw a sample
+     b) compute the geometric median of the sample
+     c) write down the result
+3. answer = median of the 200 results
+4. compute the 95% radius
+5. compute the confidence
+6. convert the answer to latitude and longitude
 ```
-A seed makes the draws repeat, which is useful in tests.
+
+### Line 1: convert to metres
+
+Latitude and longitude are angles (degrees), not metres. To compute distances, each point becomes a pair of numbers in
+metres: `x` (how far east of the centre) and `y` (how far north). The "centre" here is the mean of the latitudes (`lat0`)
+and the mean of the longitudes (`lng0`) of all points.
+
+```text
+x = (longitude − lng0) × 111,320 × cos(lat0)
+y = (latitude − lat0) × 111,132
+```
+
+`111,132` is how many metres a degree of latitude has. A degree of longitude is `111,320` m at the equator and shrinks as we
+move away from it; the `cos` (cosine, a calculator key) of `lat0` applies that discount.
+
+**Example:** with `lat0 = −8`, `cos(−8°) ≈ 0.990`. A point 0.001 degrees east of the centre is at
+`x = 0.001 × 111,320 × 0.990 ≈ 110 m`. Invalid coordinates (not numbers) are dropped first.
+
+The **distance** between two places comes from Pythagoras' theorem. If one is 3 m east and 4 m north of the other, the
+distance is `√(3² + 4²) = √25 = 5 m` (`√` is the square root; `3²` is 3 × 3).
+
+### Line 2 a: draw the sample
+
+The points of the list have positions numbered from 0 to `n − 1`. `n` position numbers are drawn, one at a time, all equally
+likely; a number already drawn can come out again. **Example** with 5 points: drawing `0, 2, 2, 3, 4` means point 2 enters
+twice and point 1 stays out.
+
+### Line 2 b: the geometric median of the sample
+
+It is the place where the sum of the distances to the points is smallest. It is found by attempts that improve:
+
+1. start with `p` = mean of the sample (sum of the `x` divided by `n`, the same for `y`);
+2. for each point of the sample, `weight = 1 / distance to p` (the distance used is never below `0.000000001`, to avoid
+   dividing by zero);
+3. the new `p` is the mean where each point counts in proportion to its weight:
+   `(weight₁ × x₁ + weight₂ × x₂ + ...) / (weight₁ + weight₂ + ...)`, the same for `y`;
+4. repeat items 2 and 3 until `p` moves less than 0.001 m (1 mm), at most 100 times.
+
+### Line 3: combine the 200 results
+
+The **median** is the middle value of a sorted list. In `2, 3, 9` it is `3`. With an even number of values it is the mean of
+the two middle ones: in `2, 3, 9, 50` it is `(3 + 9) / 2 = 6`.
+
+The `x` of the answer is the median of the 200 `x`; the `y` is the median of the 200 `y`.
+
+### Line 4: the 95% radius
+
+Measure the distance from each of the 200 results to the answer and sort them from smallest to largest. The radius is the
+**190th**, because 190 is 95% of 200. **Example:** if it is 3 m, 95% of the repetitions fell within 3 m of the answer.
+
+### Line 5: the confidence
+
+Measure the distance from each **original point** to the answer and take the median. The **limit** is twice that (never
+below 1 m). The confidence is the share of points within the limit.
+
+### Line 6: back to latitude and longitude
+
+We do the calculation backwards: `longitude = lng0 + x / (111,320 × cos(lat0))` and `latitude = lat0 + y / 111,132`.
 
 Sources: [1], [3].
 
@@ -161,6 +221,9 @@ Mean error about 3.9 m.
 | `B` | number of resamples |
 | `k` | number of repetitions |
 | `O(…)` | how work grows when the input grows |
+| `lat0, lng0` | mean of the latitudes and of the longitudes: the centre |
+| `cos` | cosine: discounts the shrinking of a degree of longitude |
+| `√` | square root |
 
 ## References
 

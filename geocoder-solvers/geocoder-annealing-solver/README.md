@@ -91,24 +91,163 @@ Sources: [4].
 
 ## 5. The algorithm
 
-Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: "best seen" is the lowest-score place found so far.
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Each numbered line is
+explained right after it, under the same number.
+
 ```text
 INPUT:  list of n coordinates (latitude, longitude)
 OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
         (empty list: confidence 0; a single point: that point, confidence 1)
 
-1. convert to metres; estimate σ
-2. for each of the 4 restarts:
-     start at the median point (first one) or at a random point
-     repeat 1500 times:
-         compute the temperature and the step size
-         propose a new place, drawn near the current one
-         accept by the rule of steps 2 and 3
-         if the score is the lowest seen, keep the place
-3. answer = best seen
-4. confidence = share of points within 3 × σ
+1. convert the points to metres
+2. compute σ, the size of the normal error
+3. compute the first and the last step size
+4. best place seen = median point
+5. do 4 times (each time is a "restart"):
+     5.1 choose the starting place
+     5.2 for j = 0, 1, 2, ..., 1499:
+           a) compute the temperature T and the step size
+           b) draw a new place near the current one
+           c) decide whether to move to the new place
+           d) if the current place has the lowest score seen, keep it
+6. answer = best place seen, converted to latitude and longitude
+7. compute the confidence
 ```
-Keeping the best seen matters, because the explorer may leave it later.
+
+### Line 1: convert to metres
+
+Latitude and longitude are angles (degrees), not metres. To compute distances, each point becomes a pair of numbers in
+metres: `x` (how far east of the centre) and `y` (how far north). The "centre" here is the mean of the latitudes (`lat0`)
+and the mean of the longitudes (`lng0`) of all points.
+
+```text
+x = (longitude − lng0) × 111,320 × cos(lat0)
+y = (latitude − lat0) × 111,132
+```
+
+`111,132` is how many metres a degree of latitude has. A degree of longitude is `111,320` m at the equator and shrinks as we
+move away from it; the `cos` (cosine, a calculator key) of `lat0` applies that discount.
+
+**Example:** with `lat0 = −8`, `cos(−8°) ≈ 0.990`. A point 0.001 degrees east of the centre is at
+`x = 0.001 × 111,320 × 0.990 ≈ 110 m`. Invalid coordinates (not numbers) are dropped first.
+
+The **distance** between two places comes from Pythagoras' theorem. If one is 3 m east and 4 m north of the other, the
+distance is `√(3² + 4²) = √25 = 5 m` (`√` is the square root; `3²` is 3 × 3).
+
+### Line 2: compute σ
+
+The **median** is the middle value of a sorted list. In `2, 3, 9` it is `3`. With an even number of values it is the mean of
+the two middle ones: in `2, 3, 9, 50` it is `(3 + 9) / 2 = 6`.
+
+`σ` (the Greek letter "sigma") is the **size of the normal GPS error**, in metres: how far from the right place a good point
+usually falls. It is computed like this:
+
+1. find the **median point**: its `x` is the median of all `x`, and its `y` the median of all `y`;
+2. measure the distance from each point to it;
+3. take the median of those distances and divide by `1.177`.
+
+The `1.177` comes from a property of error in two directions: half of the points fall within `1.177 × σ` of the centre.
+**Example:** if the median distance is 5.9 m, then `σ = 5.9 / 1.177 ≈ 5 m`. In this solver `σ` is never below 1 m.
+
+### Line 3: first and last step size
+
+The **step size** says how far from the current place we usually draw the new one. It starts large, to explore the area, and
+ends small, to fine-tune.
+
+```text
+width  = largest x − smallest x
+height = largest y − smallest y
+first step = the larger of σ and (width + height) / 4
+last step  = σ / 50
+```
+
+**Example:** points spread over 80 m × 60 m and `σ = 5 m`. First step: `(80 + 60) / 4 = 35 m` (larger than 5). Last step:
+`5 / 50 = 0.1 m`.
+
+### Line 4: the first "best seen"
+
+The **score** of a place is a number saying how far it is from the points: **lower is better**. It is the calculation of
+Step 1 in section 4: for each point, `ln(1 + (d / σ)²)`, all added up. Before starting, the best place seen is the median
+point.
+
+### Line 5.1: the starting place
+
+In the first restart, the median point. In the other three, one of the points of the list, drawn at random. Starting from
+different places keeps one bad start from spoiling the answer.
+
+### Line 5.2 a: temperature and step size
+
+`j` is the number of the current step, from 0 to 1499. `j / 1500` is the **fraction of the way already done**: 0 at the
+start, 0.5 halfway, almost 1 at the end.
+
+The **temperature** `T` is a number that controls how willing we are to accept a worse place (line c). It starts at 2 and
+ends near 0.001. The step size falls from the first step to the last. Both use the same formula:
+
+```text
+value now = starting value × (final value / starting value) ^ (j / 1500)
+
+T    = 2 × (0.001 / 2) ^ (j / 1500)
+step = first step × (last step / first step) ^ (j / 1500)
+```
+
+`a ^ b` reads "a to the power b". `a ^ 0 = 1` (at the start the value is the starting one), `a ^ 1 = a` (at the end it is
+the final one) and `a ^ 0.5` is the square root of `a` (halfway). The effect is that the value is multiplied by the same
+factor at every step: it drops quickly at first and slowly at the end.
+
+| `j` | fraction | `T` | step (example: from 35 m to 0.1 m) |
+|--:|--:|--:|--:|
+| 0 | 0 | 2 | 35 m |
+| 750 | 0.5 | 0.045 | 1.9 m |
+| 1499 | almost 1 | 0.001 | 0.1 m |
+
+### Line 5.2 b: draw a new place near the current one
+
+A **bell-shaped random number**, called `g` here, is a random number that is usually small: about 68% of the time it is
+between `−1` and `1`, 95% of the time between `−2` and `2`, and it almost never goes beyond `3` either way. Half the time it
+is negative. Computers have a ready function to draw it.
+
+We draw one `g` for the east-west direction and **another** for north-south, and multiply each by the step size:
+
+```text
+new x = current x + g₁ × step
+new y = current y + g₂ × step
+```
+
+**Example:** current place `(10, 20)`, step 35, draws `g₁ = 0.4` and `g₂ = −1.2`. The new place is
+`x = 10 + 0.4 × 35 = 24` and `y = 20 − 1.2 × 35 = −22`. With a small step (0.1 m) the same draws would move only 4 cm and
+12 cm.
+
+### Line 5.2 c: decide whether to move
+
+We compute the score of the new place.
+
+- If it is **lower than or equal to** that of the current place, we move.
+- If it is **higher** (worse), we move only sometimes. First we compute the chance:
+
+```text
+chance = exp((current score − new score) / T)
+```
+
+`exp(a)` is the number 2.718 to the power `a`. As the score got worse, `current score − new score` is negative and the chance
+is between 0 and 1. An **evenly drawn random number**, called `u` here, is a random number between 0 and 1 where every value has the same
+chance. It is used to decide things "with a given probability": `u < 0.8` happens 80% of the time. We move if `u < chance`.
+
+**Example:** current score 12.0, new 12.5. With `T = 2`: `exp(−0.25) = 0.78`, we move 78% of the time. With `T = 0.045`:
+`exp(−11) ≈ 0.00002`, practically never.
+
+### Line 5.2 d: keep the best
+
+After moving, if the score of the place is lower than the best seen, we write down the place and the score. This is needed
+because the explorer may later leave a good place.
+
+### Line 6: the answer
+
+We do the calculation backwards: `longitude = lng0 + x / (111,320 × cos(lat0))` and `latitude = lat0 + y / 111,132`.
+
+### Line 7: the confidence
+
+It is the share of points within `3 × σ` of the answer. **Example:** with `σ = 5 m` we count the points within 15 m; if 36
+out of 40, the confidence is `36 / 40 = 0.9`.
 
 Sources: [4].
 
@@ -195,6 +334,12 @@ Mean error about 4.3 m; about 1.2 m with wrong points.
 | `R, I` | number of restarts and of steps |
 | `log n` | how many times n is halved until reaching 1 |
 | `O(…)` | how work grows when the input grows |
+| `lat0, lng0` | mean of the latitudes and of the longitudes: the centre |
+| `cos` | cosine: discounts the shrinking of a degree of longitude |
+| `√` | square root |
+| `g, g₁, g₂` | bell-shaped random numbers (almost always between −2 and 2) |
+| `u` | evenly drawn random number between 0 and 1 |
+| `a ^ b` | a to the power b |
 
 ## References
 

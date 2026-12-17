@@ -69,23 +69,83 @@ Fontes: [3].
 
 ## 5. O algoritmo
 
-Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: um **índice** é o número da posição de um ponto na lista (de 0 a n−1).
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em palavras, que não é uma linguagem de programação. Cada linha
+numerada é explicada logo depois. Uma **amostra** é uma lista de `n` pontos sorteados da lista original, podendo repetir.
+
 ```text
 ENTRADA: lista de n coordenadas (latitude, longitude)
-SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
+SAÍDA:   uma coordenada (latitude, longitude), uma confiança de 0 a 1
          e um raio de 95% em metros
          (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
 
-1. converta para metros
+1. converta os pontos para metros
 2. repita 200 vezes:
-     sorteie n índices, podendo repetir
-     calcule a mediana geométrica desses pontos (até 100 passos)
-     anote o resultado
-3. resposta = mediana das 200 anotações
-4. raio95 = 190ª menor distância entre as anotações e a resposta
-5. confiança = fração dos pontos a até 2 × (mediana das distâncias), no mínimo 1 m
+     a) sorteie uma amostra
+     b) calcule a mediana geométrica da amostra
+     c) anote o resultado
+3. resposta = mediana dos 200 resultados
+4. calcule o raio de 95%
+5. calcule a confiança
+6. converta a resposta para latitude e longitude
 ```
-Uma semente faz os sorteios se repetirem, o que é útil em testes.
+
+### Linha 1: converter para metros
+
+Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
+metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
+(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+
+```text
+x = (longitude − lng0) × 111 320 × cos(lat0)
+y = (latitude − lat0) × 111 132
+```
+
+`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
+nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
+
+**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
+`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
+
+A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
+distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+
+### Linha 2 a: sortear a amostra
+
+Os pontos da lista têm posições numeradas de 0 a `n − 1`. Sorteiam-se `n` números de posição, um de cada vez, todos com a
+mesma chance; um número já sorteado continua podendo sair. **Exemplo** com 5 pontos: sair `0, 2, 2, 3, 4` significa que o
+ponto 2 entra duas vezes e o ponto 1 fica de fora.
+
+### Linha 2 b: a mediana geométrica da amostra
+
+É o lugar em que a soma das distâncias até os pontos é a menor. Acha-se por tentativas que melhoram:
+
+1. comece em `p` = média da amostra (soma dos `x` dividida por `n`, o mesmo para `y`);
+2. para cada ponto da amostra, `peso = 1 / distância até p` (a distância usada nunca é menor que `0,000000001`, para não
+   dividir por zero);
+3. o `p` novo é a média em que cada ponto conta na proporção do peso:
+   `(peso₁ × x₁ + peso₂ × x₂ + ...) / (peso₁ + peso₂ + ...)`, o mesmo para `y`;
+4. repita os itens 2 e 3 até `p` andar menos de 0,001 m (1 mm), no máximo 100 vezes.
+
+### Linha 3: juntar os 200 resultados
+
+A **mediana** é o valor do meio de uma lista ordenada. Em `2, 3, 9` é `3`. Com quantidade par de valores, é a média dos
+dois do meio: em `2, 3, 9, 50` é `(3 + 9) / 2 = 6`.
+
+O `x` da resposta é a mediana dos 200 `x`; o `y` é a mediana dos 200 `y`.
+
+### Linha 4: o raio de 95%
+
+Meça a distância de cada um dos 200 resultados até a resposta e ordene da menor para a maior. O raio é a **190ª**, porque
+190 é 95% de 200. **Exemplo:** se ela vale 3 m, 95% das repetições caíram a até 3 m da resposta.
+
+### Linha 5: a confiança
+
+Meça a distância de cada **ponto original** até a resposta e tire a mediana. O **limite** é o dobro dela (nunca menor que
+1 m). A confiança é a fração dos pontos dentro do limite.
+
+### Linha 6: voltar para latitude e longitude
+
+Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
 
 Fontes: [1], [3].
 
@@ -164,6 +224,9 @@ Erro médio de cerca de 3,9 m.
 | `B` | número de reamostragens |
 | `k` | número de repetições |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+| `lat0, lng0` | média das latitudes e das longitudes: o centro |
+| `cos` | cosseno: desconta o encolhimento do grau de longitude |
+| `√` | raiz quadrada |
 
 ## Referências
 

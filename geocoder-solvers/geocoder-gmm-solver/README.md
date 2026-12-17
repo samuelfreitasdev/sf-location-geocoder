@@ -112,27 +112,117 @@ Sources: [3].
 
 ## 5. The algorithm
 
-Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: `median` is the middle value; `r` is the chance that each point is good.
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Each numbered line is
+explained right after it. A **good** point was measured near the right place; a **wrong** point may be anywhere in the area.
+
 ```text
 INPUT:  list of n coordinates (latitude, longitude)
 OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
         (empty list: confidence 0; a single point: that point, confidence 1)
 
-1. drop invalid coordinates; with 0 or 1 point, answer at once
-2. convert to metres
-3. first guess: centre = (median of the x, median of the y)
-                σ = median of the distances to that centre / 1.177
-                π = 0.8
+1. convert the points to metres
+2. compute the area A and the score of a wrong point
+3. make the first guess: centre, σ and π
 4. repeat up to 200 times:
-     for each point: compute d and then r
-     compute the new centre, the new σ and the new π
-     if the centre moved less than 0.0001 m, stop
+     a) for each point, compute r, the chance that it is good
+     b) compute the new centre
+     c) compute the new σ
+     d) compute the new π
+     e) if the centre moved less than 0.0001 m, stop
 5. convert the centre to latitude and longitude
-6. confidence = mean of all r
+6. confidence = mean of the r
 ```
-The number `1.177` comes from a property of error in two dimensions: half of the points lie within `1.177 × σ` of the
-centre. So dividing the median distance by 1.177 estimates `σ`. The code also keeps `σ` above 0.5 m, keeps `π` between
-0.01 and 0.99 and uses at least 1 km² for `A`.
+
+### Line 1: convert to metres
+
+Latitude and longitude are angles (degrees), not metres. To compute distances, each point becomes a pair of numbers in
+metres: `x` (how far east of the centre) and `y` (how far north). The "centre" here is the mean of the latitudes (`lat0`)
+and the mean of the longitudes (`lng0`) of all points.
+
+```text
+x = (longitude − lng0) × 111,320 × cos(lat0)
+y = (latitude − lat0) × 111,132
+```
+
+`111,132` is how many metres a degree of latitude has. A degree of longitude is `111,320` m at the equator and shrinks as we
+move away from it; the `cos` (cosine, a calculator key) of `lat0` applies that discount.
+
+**Example:** with `lat0 = −8`, `cos(−8°) ≈ 0.990`. A point 0.001 degrees east of the centre is at
+`x = 0.001 × 111,320 × 0.990 ≈ 110 m`. Invalid coordinates (not numbers) are dropped first.
+
+The **distance** between two places comes from Pythagoras' theorem. If one is 3 m east and 4 m north of the other, the
+distance is `√(3² + 4²) = √25 = 5 m` (`√` is the square root; `3²` is 3 × 3).
+
+### Line 2: the area and the score of a wrong point
+
+`A` is the area of the smallest rectangle (sides east-west and north-south) containing all points:
+
+```text
+A = (largest x − smallest x) × (largest y − smallest y)     (never below 1,000,000 m², which is 1 km²)
+```
+
+A wrong point may fall anywhere, so each square metre has the same chance: `1 / A`.
+
+### Line 3: the first guess
+
+The **median** is the middle value of a sorted list. In `2, 3, 9` it is `3`. With an even number of values it is the mean of
+the two middle ones: in `2, 3, 9, 50` it is `(3 + 9) / 2 = 6`.
+
+- **centre:** the median point (median of the `x` and median of the `y`);
+- **σ** (Greek letter "sigma", the size of the normal GPS error, in metres): the median distance to that centre divided by
+  `1.177`, never below 0.5 m. The `1.177` comes from a property of error in two directions: half of the points fall within
+  `1.177 × σ` of the centre;
+- **π** (Greek letter "pi"; here it is **not** 3.14): the share of good points, guessed at `0.8`.
+
+### Line 4 a: the chance that each point is good
+
+With `d` = distance from the point to the centre:
+
+```text
+"good" score  = π × exp(−d² / (2 × σ²)) / (2 × 3.14159 × σ²)
+"wrong" score = (1 − π) / A
+r = "good" score / ("good" score + "wrong" score)
+```
+
+`exp(a)` is the number 2.718 to the power `a`; `d²` is `d × d`. These two scores are explained in Step 3 of section 4.
+
+### Line 4 b: the new centre
+
+A mean where each point counts in proportion to its `r`:
+
+```text
+new x = (r₁ × x₁ + r₂ × x₂ + ...) / (r₁ + r₂ + ...)
+```
+
+The same for `y`. If the sum of the `r` is practically zero (no point looks good), the algorithm stops.
+
+### Line 4 c: the new σ
+
+Measure `d` from each point to the **new** centre and compute:
+
+```text
+new σ² = (r₁ × d₁² + r₂ × d₂² + ...) / (2 × (r₁ + r₂ + ...))
+new σ = √(new σ²)                                  (never below 0.5 m)
+```
+
+`√` is the square root. The `2` is there because the error happens in two directions. **Example:** two points with `r = 1`,
+at 3 m and 5 m: `σ² = (9 + 25) / (2 × 2) = 8.5`, so `σ ≈ 2.9 m`.
+
+### Line 4 d: the new π
+
+`π = (sum of the r) / n`, kept between 0.01 and 0.99. **Example:** a sum of 36 with 40 points: `π = 0.9`.
+
+### Line 4 e: when to stop
+
+The distance between the old and the new centre is measured; below a tenth of a millimetre it is no longer changing.
+
+### Line 5: back to latitude and longitude
+
+We do the calculation backwards: `longitude = lng0 + x / (111,320 × cos(lat0))` and `latitude = lat0 + y / 111,132`.
+
+### Line 6: the confidence
+
+It is the mean of the `r` of the last round: `(r₁ + r₂ + ... + rₙ) / n`.
 
 Sources: [3], [4].
 
@@ -216,6 +306,9 @@ Mean error about 2.5 m, the best in the project; worst case about 10 m.
 | `k` | number of repetitions |
 | `log n` | how many times n is halved until reaching 1 |
 | `O(…)` | how work grows when the input grows |
+| `lat0, lng0` | mean of the latitudes and of the longitudes: the centre |
+| `cos` | cosine: discounts the shrinking of a degree of longitude |
+| `√` | square root |
 
 ## References
 

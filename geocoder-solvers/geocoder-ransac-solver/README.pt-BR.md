@@ -85,22 +85,91 @@ Fontes: [2].
 
 ## 5. O algoritmo
 
-Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: `n` é o número de pontos; `c` é o candidato; `mín(a, b)` é o menor entre `a` e `b`.
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em palavras, que não é uma linguagem de programação. Cada linha
+numerada é explicada logo depois. Um **candidato** é um ponto da lista testado como possível resposta.
+
 ```text
 ENTRADA: lista de n coordenadas (latitude, longitude)
 SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
          (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
 
-1. converta para metros; calcule t
-2. repita mín(200, 2 × n) vezes:
-     sorteie um ponto c
-     conte os votos de c (pontos a até t de distância)
-     se c tem mais votos que o recorde, guarde c como o melhor
-3. repita 5 vezes:
-     centro = média dos pontos a até t do centro atual
-4. confiança = número final de votos / n
+1. converta os pontos para metros
+2. calcule a distância de voto t
+3. repita (o menor entre 200 e 2 × n) vezes:
+     a) sorteie um candidato
+     b) conte os votos dele
+     c) se tem mais votos que o recorde, ele é o novo vencedor
+4. ajuste o centro, 5 vezes
+5. converta o centro para latitude e longitude
+6. calcule a confiança
 ```
-A semente usada é fixa (42), então rodar de novo dá a mesma resposta.
+
+### Linha 1: converter para metros
+
+Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
+metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
+(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+
+```text
+x = (longitude − lng0) × 111 320 × cos(lat0)
+y = (latitude − lat0) × 111 132
+```
+
+`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
+nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
+
+**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
+`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
+
+A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
+distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+
+### Linha 2: a distância de voto
+
+A **mediana** é o valor do meio de uma lista ordenada. Em `2, 3, 9` é `3`. Com quantidade par de valores, é a média dos
+dois do meio: em `2, 3, 9, 50` é `(3 + 9) / 2 = 6`.
+
+`σ` (letra grega "sigma") é o **tamanho do erro normal** do GPS, em metros: quanto um ponto bom costuma cair longe do lugar
+certo. Ele é calculado assim:
+
+1. acha-se o **ponto mediano**: o `x` é a mediana de todos os `x`, e o `y` é a mediana de todos os `y`;
+2. mede-se a distância de cada ponto até ele;
+3. pega-se a mediana dessas distâncias e divide-se por `1,177`.
+
+O `1,177` vem de uma propriedade do erro em duas direções: metade dos pontos cai a menos de `1,177 × σ` do centro.
+**Exemplo:** se a mediana das distâncias é 5,9 m, então `σ = 5,9 / 1,177 ≈ 5 m`.
+
+A distância de voto é `t = 3 × σ`, e nunca menor que 1 m. Um ponto "vota" no candidato se está a até `t` metros dele.
+**Exemplo:** `σ = 5` dá `t = 15 m`.
+
+### Linha 3 a: sortear um candidato
+
+Escolhe-se uma posição da lista por sorteio, todas com a mesma chance. O mesmo ponto pode ser sorteado mais de uma vez.
+Com 40 pontos são `2 × 40 = 80` sorteios; a partir de 100 pontos, 200. O sorteio usa uma **semente** fixa (o número 42):
+um número de partida que faz o computador sortear sempre a mesma sequência, e assim a resposta se repete.
+
+### Linha 3 b e c: contar votos
+
+Medimos a distância do candidato até cada um dos `n` pontos e contamos quantas são menores ou iguais a `t`. O candidato só
+troca o vencedor se tiver **mais** votos; no empate, fica o que veio primeiro.
+
+### Linha 4: ajustar o centro
+
+Começando no vencedor:
+
+1. separe os pontos a até `t` do centro atual;
+2. o centro novo é a média deles (`x`: soma dos `x` dividida pela quantidade; o mesmo para `y`).
+
+Isso é feito 5 vezes, porque ao mudar o centro, o grupo de pontos ao alcance pode mudar. **Exemplo** numa linha, com
+`t = 3` e vencedor em 12: os pontos ao alcance são `10, 11, 12, 13`, e o centro novo é `46 / 4 = 11,5`.
+
+### Linha 5: voltar para latitude e longitude
+
+Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
+
+### Linha 6: a confiança
+
+É a quantidade de votos do centro final dividida por `n`. **Exemplo:** 4 votos em 5 pontos: `0,8`.
 
 Fontes: [2].
 
@@ -181,6 +250,9 @@ Erro médio de cerca de 3,4 m, o segundo melhor.
 | `m` | número de candidatos sorteados |
 | `log n` | quantas vezes se divide n ao meio até chegar em 1 |
 | `O(…)` | como o trabalho cresce quando a entrada cresce |
+| `lat0, lng0` | média das latitudes e das longitudes: o centro |
+| `cos` | cosseno: desconta o encolhimento do grau de longitude |
+| `√` | raiz quadrada |
 
 ## Referências
 

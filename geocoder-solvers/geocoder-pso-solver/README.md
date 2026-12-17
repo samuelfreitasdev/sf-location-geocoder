@@ -83,22 +83,126 @@ x = 0 + 5.94 = 5.94
 
 ## 5. The algorithm
 
-Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: "own best" is the lowest-score place that explorer has visited.
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Each numbered line is
+explained right after it. A **particle** is the name of one explorer.
+
 ```text
 INPUT:  list of n coordinates (latitude, longitude)
 OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
         (empty list: confidence 0; a single point: that point, confidence 1)
 
-1. convert to metres; estimate σ
-2. create 30 particles: one at the median point, the others near random points
-3. repeat 120 rounds; in each, for each particle:
-     compute the new velocity (with a maximum) and the new position
-     compute the score of that position
-     update own best and flock best
-4. answer = flock best
-5. confidence = share of points within 3 × σ
+1. convert the points to metres
+2. compute σ, the size of the normal error
+3. place 30 particles in the area, standing still
+4. write down the best place of each particle and the best of the group
+5. compute the maximum speed
+6. repeat 120 times; each time, for each of the 30 particles:
+     a) compute the new velocity
+     b) move the particle
+     c) compute the score of the new place
+     d) update the particle's best and the group's best
+7. answer = group's best, converted to latitude and longitude
+8. compute the confidence
 ```
-The velocity limit stops a particle from flying far off the map.
+
+### Line 1: convert to metres
+
+Latitude and longitude are angles (degrees), not metres. To compute distances, each point becomes a pair of numbers in
+metres: `x` (how far east of the centre) and `y` (how far north). The "centre" here is the mean of the latitudes (`lat0`)
+and the mean of the longitudes (`lng0`) of all points.
+
+```text
+x = (longitude − lng0) × 111,320 × cos(lat0)
+y = (latitude − lat0) × 111,132
+```
+
+`111,132` is how many metres a degree of latitude has. A degree of longitude is `111,320` m at the equator and shrinks as we
+move away from it; the `cos` (cosine, a calculator key) of `lat0` applies that discount.
+
+**Example:** with `lat0 = −8`, `cos(−8°) ≈ 0.990`. A point 0.001 degrees east of the centre is at
+`x = 0.001 × 111,320 × 0.990 ≈ 110 m`. Invalid coordinates (not numbers) are dropped first.
+
+The **distance** between two places comes from Pythagoras' theorem. If one is 3 m east and 4 m north of the other, the
+distance is `√(3² + 4²) = √25 = 5 m` (`√` is the square root; `3²` is 3 × 3).
+
+### Line 2: compute σ
+
+The **median** is the middle value of a sorted list. In `2, 3, 9` it is `3`. With an even number of values it is the mean of
+the two middle ones: in `2, 3, 9, 50` it is `(3 + 9) / 2 = 6`.
+
+`σ` (the Greek letter "sigma") is the **size of the normal GPS error**, in metres: how far from the right place a good point
+usually falls. It is computed like this:
+
+1. find the **median point**: its `x` is the median of all `x`, and its `y` the median of all `y`;
+2. measure the distance from each point to it;
+3. take the median of those distances and divide by `1.177`.
+
+The `1.177` comes from a property of error in two directions: half of the points fall within `1.177 × σ` of the centre.
+**Example:** if the median distance is 5.9 m, then `σ = 5.9 / 1.177 ≈ 5 m`. In this solver `σ` is never below 1 m.
+
+### Line 3: where the particles start
+
+The first starts at the median point. Each of the other 29 starts at a point drawn from the list, shifted a little:
+
+```text
+x = x of the drawn point + g₁ × σ
+y = y of the drawn point + g₂ × σ
+```
+
+A **bell-shaped random number**, called `g` here, is a random number that is usually small: about 68% of the time it is
+between `−1` and `1`, 95% of the time between `−2` and `2`, and it almost never goes beyond `3` either way. Half the time it
+is negative. Computers have a ready function to draw it. `g₁` and `g₂` are two different draws. **Example:** point `(10, 20)`, `σ = 5`, `g₁ = 0.6`, `g₂ = −1`: the
+particle starts at `(13, 15)`. The **velocity** (how far it moves in one round, in metres, in `x` and in `y`) starts at zero.
+
+### Line 4: the bests
+
+The **score** of a place says how far it is from the points: **lower is better** (calculation of Step 1 in section 4). Each
+particle's best is, at first, where it was born. The group's best is the lowest score among the 30.
+
+### Line 5: the maximum speed
+
+```text
+width  = largest x − smallest x
+height = largest y − smallest y
+maximum speed = the larger of σ and (width + height) / 10
+```
+
+**Example:** an 80 m × 60 m area and `σ = 5`: `(80 + 60) / 10 = 14 m` per round.
+
+### Line 6 a: the new velocity
+
+The calculation is done separately for `x` and for `y`:
+
+```text
+new velocity = 0.72 × current velocity
+             + 1.49 × r₁ × (my best − where I am)
+             + 1.49 × r₂ × (group best − where I am)
+```
+
+`r₁` and `r₂` are numbers drawn evenly between 0 and 1 (every value equally likely), new for each calculation. The first
+part keeps 72% of the momentum; the second pulls back towards the best the particle has found; the third, towards the
+group's best. If the result exceeds the maximum speed it is cut: with a maximum of 14, a result of 20 becomes 14 and −30
+becomes −14.
+
+### Line 6 b: move
+
+```text
+x = x + velocity in x
+y = y + velocity in y
+```
+
+### Lines 6 c and d: score and bests
+
+The score of the new place is computed. If it is lower than the particle's best score, the place becomes its best. If it is
+also lower than the group's best, it becomes the group's best, and the next particle already uses that information.
+
+### Line 7: the answer
+
+We do the calculation backwards: `longitude = lng0 + x / (111,320 × cos(lat0))` and `latitude = lat0 + y / 111,132`.
+
+### Line 8: the confidence
+
+It is the share of points within `3 × σ` of the answer. **Example:** 36 points out of 40 give `36 / 40 = 0.9`.
 
 Sources: [3], [6].
 
@@ -180,6 +284,10 @@ Mean error about 4.3 m; about 1.2 m with wrong points.
 | `P, I` | number of particles and of rounds |
 | `log n` | how many times n is halved until reaching 1 |
 | `O(…)` | how work grows when the input grows |
+| `lat0, lng0` | mean of the latitudes and of the longitudes: the centre |
+| `cos` | cosine: discounts the shrinking of a degree of longitude |
+| `√` | square root |
+| `g, g₁, g₂` | bell-shaped random numbers (almost always between −2 and 2) |
 
 ## References
 
