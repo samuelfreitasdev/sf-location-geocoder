@@ -89,7 +89,7 @@ Casos pequenos: 0 pontos válidos → vazio; 1 ou 2 pontos → média simples (c
 ## Desvantagens
 
 - **Não determinístico** (a menos que se passe `seed`): execuções diferentes dão resultados ligeiramente diferentes.
-- O mais lento dos seis (~50 ms para dezenas de pontos, contra ~1 ms dos outros) e custo $O(\text{cadeias}\times\text{iterações}\times n)$.
+- O mais lento de todos (~50 ms para dezenas de pontos, contra poucos ms dos outros) e custo $O(\text{cadeias}\times\text{iterações}\times n)$.
 - A média posterior **não é robusta a multimodalidade**: com duas entradas separadas fica entre elas.
 
 ## Limitações

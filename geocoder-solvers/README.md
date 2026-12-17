@@ -20,28 +20,32 @@ Em comum:
 | `DbscanSolver` | centróide do maior cluster por densidade | sim | não | [geocoder-dbscan-solver](geocoder-dbscan-solver/README.md) |
 | `MarkovSolver` | posterior bayesiana amostrada por MCMC | não | **sim (95%)** | [geocoder-markov-solver](geocoder-markov-solver/README.md) |
 | `KdeSolver` | pico da densidade de kernel (mean-shift) | sim | não | [geocoder-kde-solver](geocoder-kde-solver/README.md) |
+| `BootstrapSolver` | mediana geométrica de reamostragens | não | **sim (95%)** | [geocoder-bootstrap-solver](geocoder-bootstrap-solver/README.md) |
+| `PsoSolver` | enxame de partículas minimizando uma perda robusta | não | não | [geocoder-pso-solver](geocoder-pso-solver/README.md) |
+| `AnnealingSolver` | passeio aleatório com resfriamento sobre a mesma perda | não | não | [geocoder-annealing-solver](geocoder-annealing-solver/README.md) |
 
 ## Qual usar?
 
 A página `/evaluation` do serviço roda todos os solvers nos exemplos sintéticos (com verdade conhecida) e a página de
 cada problema sugere o melhor para o formato dos pontos. Erro médio, em metros, por tipo de problema:
 
-| Tipo | Gmm | Ransac | GeoMedian | Dbscan | Markov | Kde |
-|---|--:|--:|--:|--:|--:|--:|
-| Poucos pontos (≤ 5) | 10,4 | 10,4 | 14,0 | 10,4 | ~12 | 16,8 |
-| Duas entradas | 0,6 | 0,6 | 7,2 | 0,6 | dezenas | 0,6 |
-| Com outliers | 1,4 | 1,4 | 1,5 | 1,5 | ~1,4 | 2,4 |
-| Alongado | 6,3 | 12,8 | 5,7 | 15,9 | 3,5 | 48,9 |
-| Ruído alto | 2,2 | 2,2 | 3,5 | 5,0 | 2,5 | 16,3 |
-| Limpo | 0,5 | 0,6 | 0,7 | 0,8 | 0,7 | 2,7 |
+| Tipo | Gmm | Ransac | GeoMedian | Bootstrap | Pso | Annealing | Dbscan | Markov | Kde |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Poucos pontos (≤ 5) | 10,4 | 10,4 | 14,0 | 14,0 | 12,6 | 12,6 | 10,4 | ~12 | 16,8 |
+| Duas entradas | 0,6 | 0,6 | 7,2 | 7,2 | 1,3 | 1,3 | 0,6 | dezenas | 0,6 |
+| Com outliers | 1,4 | 1,4 | 1,5 | 1,4 | 1,2 | 1,2 | 1,5 | ~1,4 | 2,4 |
+| Alongado | 6,3 | 12,8 | 5,7 | 6,1 | 15,6 | 15,6 | 15,9 | 3,1 | 48,9 |
+| Ruído alto | 2,2 | 2,2 | 3,5 | 3,5 | 3,7 | 3,7 | 5,0 | 2,4 | 16,3 |
+| Limpo | 0,5 | 0,6 | 0,7 | 0,7 | 0,8 | 0,8 | 0,8 | 0,7 | 2,7 |
 
-O `MarkovSolver` é estocástico, então os números dele variam entre execuções. Os exemplos são poucos (15), então
+`MarkovSolver`, `BootstrapSolver`, `PsoSolver` e `AnnealingSolver` são estocásticos, então os números deles variam
+entre execuções. Os exemplos são poucos (15), então
 use a tabela como orientação, não como garantia. Os dados reais não têm verdade conhecida e não entram na avaliação.
 
 Regras práticas:
 
 - **Quer só o melhor palpite, sem ajustes:** `GmmSolver`.
-- **Precisa saber a incerteza** ("a verdade está a até X m com 95%"): `MarkovSolver`.
+- **Precisa saber a incerteza** ("a verdade está a até X m com 95%"): `MarkovSolver` (ou `BootstrapSolver`, mais rápido).
 - **O local tem mais de uma entrada** ou grupos separados: `DbscanSolver`, `KdeSolver`, `RansacSolver` ou `GmmSolver`.
   Evite `GeoMedianSolver` e `MarkovSolver` (ficam entre os grupos).
 - **Local alongado** (campus, rua): `MarkovSolver` ou `GeoMedianSolver`.
