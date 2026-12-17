@@ -19,6 +19,9 @@ dependencies {
 	implementation(project(":geocoder-solvers:geocoder-gmm-solver"))
 	implementation(project(":geocoder-solvers:geocoder-dbscan-solver"))
 	implementation(project(":geocoder-solvers:geocoder-geomedian-solver"))
+	implementation(project(":geocoder-solvers:geocoder-bootstrap-solver"))
+	implementation(project(":geocoder-solvers:geocoder-pso-solver"))
+	implementation(project(":geocoder-solvers:geocoder-annealing-solver"))
 
 	implementation(libs.kotlin.coroutines.reactive)
 	implementation(libs.bundles.spring) {

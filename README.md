@@ -17,7 +17,7 @@ previous events (GPS of past deliveries, geocoder answers, customer pins) to det
 
 ## Features
 
-- **Six solvers** that run side by side on the same problem and are compared on a map and in a table or chart.
+- **Nine solvers** that run side by side on the same problem and are compared on a map and in a table or chart.
 - **Evaluation**: every solver is run on synthetic examples with a known true location, and the mean, median and
 worst error are reported, overall and per kind of problem.
 - **Automatic suggestion**: the kind of problem is detected from the shape of its points and the solver page suggests
@@ -36,6 +36,9 @@ Each solver has its own documentation with the idea, the formulas, advantages, d
 | `GmmSolver` | Gaussian (the place) + uniform background (wrong geocodings), fitted with EM | [read more](geocoder-solvers/geocoder-gmm-solver/README.md) |
 | `RansacSolver` | Center with the largest consensus of points, refined by the inlier mean | [read more](geocoder-solvers/geocoder-ransac-solver/README.md) |
 | `GeoMedianSolver` | Point that minimizes the sum of distances (Weiszfeld), a robust baseline | [read more](geocoder-solvers/geocoder-geomedian-solver/README.md) |
+| `BootstrapSolver` | Geometric median of many resamples, with a 95% radius (stochastic) | [read more](geocoder-solvers/geocoder-bootstrap-solver/README.md) |
+| `PsoSolver` | Particle swarm minimizing a robust loss (stochastic) | [read more](geocoder-solvers/geocoder-pso-solver/README.md) |
+| `AnnealingSolver` | Simulated annealing over the same loss (stochastic) | [read more](geocoder-solvers/geocoder-annealing-solver/README.md) |
 | `DbscanSolver` | Centroid of the largest density cluster, noise ignored | [read more](geocoder-solvers/geocoder-dbscan-solver/README.md) |
 | `MarkovSolver` | Bayesian posterior sampled with Metropolis-Hastings, with a 95% credible radius | [read more](geocoder-solvers/geocoder-markov-solver/README.md) |
 | `KdeSolver` | Peak of a Gaussian kernel density estimate (mean-shift) | [read more](geocoder-solvers/geocoder-kde-solver/README.md) |
