@@ -91,6 +91,9 @@ With logarithms, the code computes:
 accept if ln(random number between 0 and 1) < score(new) − score(current)
 ```
 
+Why `ln`? The score is already a sum of logarithms, and `score(new) − score(current)` equals `ln(ratio)`. Comparing the
+logarithms gives the same result as comparing the numbers.
+
 The same is done for the width `σ`: propose a new value and accept or not.
 
 Sources: [3], [4].
@@ -110,6 +113,13 @@ Four independent walks must reach the same region. The number **R-hat** compares
 other with how much each one spreads. Near 1 they agree. From 1.1 on we do not trust it, and the confidence becomes 0.
 
 Sources: [1], [5].
+
+### The picture
+
+![How MarkovSolver treats the example points](figure.svg)
+
+The picture uses the [shared example](../FUNDAMENTALS.md#the-shared-example): five good measurements (A to E, in blue) and a wrong
+one (F, in red, too far to fit). For these points `MarkovSolver` answers `x = 4.3` m and `y = 4.5` m.
 
 ## 5. The algorithm
 
@@ -139,23 +149,12 @@ OUTPUT: one coordinate (latitude, longitude), a confidence from 0 to 1
 
 ### Line 1: convert to metres
 
-Latitude and longitude are angles (degrees), not metres. To compute distances, each point becomes a pair of numbers in
-metres: `x` (how far east of the centre) and `y` (how far north). The "centre" here is the mean of the latitudes (`lat0`)
-and the mean of the longitudes (`lng0`) of all points.
+Each point becomes a pair of numbers in metres: `x` (how far east of the centre) and `y` (how far north). The centre is the
+mean of the latitudes (`lat0`) and of the longitudes (`lng0`). Invalid coordinates (not numbers) are dropped first. The
+calculation, with an example: [Fundamentals, metres](../FUNDAMENTALS.md#metres).
 
-```text
-x = (longitude − lng0) × 111,320 × cos(lat0)
-y = (latitude − lat0) × 111,132
-```
-
-`111,132` is how many metres a degree of latitude has. A degree of longitude is `111,320` m at the equator and shrinks as we
-move away from it; the `cos` (cosine, a calculator key) of `lat0` applies that discount.
-
-**Example:** with `lat0 = −8`, `cos(−8°) ≈ 0.990`. A point 0.001 degrees east of the centre is at
-`x = 0.001 × 111,320 × 0.990 ≈ 110 m`. Invalid coordinates (not numbers) are dropped first.
-
-The **distance** between two places comes from Pythagoras' theorem. If one is 3 m east and 4 m north of the other, the
-distance is `√(3² + 4²) = √25 = 5 m` (`√` is the square root; `3²` is 3 × 3).
+The **distance** between two places is the length of the straight line between them: 3 m east and 4 m north give 5 m
+([how it is computed](../FUNDAMENTALS.md#distance)).
 
 ### Line 2: the two widths
 
@@ -176,9 +175,8 @@ the two middle ones: in `2, 3, 9, 50` it is `(3 + 9) / 2 = 6`.
   kept between 0.5 m and 50,000 m;
 - **step sizes:** the one for the place starts equal to the starting width; the one for `ln σ`, at 0.5.
 
-A **bell-shaped random number**, called `g` here, is a random number that is usually small: about 68% of the time it is
-between `−1` and `1`, 95% of the time between `−2` and `2`, and it almost never goes beyond `3` either way. Half the time it
-is negative. Computers have a ready function to draw it.
+A **bell-shaped random number**, called `g` here, is a random number almost always between −2 and 2, usually small, and
+negative half of the time ([more](../FUNDAMENTALS.md#random-numbers)).
 
 ### The score of a place and a σ
 
@@ -201,8 +199,7 @@ new y = current y + g₂ × place step
 
 `g₁` and `g₂` are two bell-shaped draws. **Example:** place `(10, 20)`, step 4, `g₁ = 0.5`, `g₂ = −1`: new place `(12, 16)`.
 
-To decide: An **evenly drawn random number**, called `u` here, is a random number between 0 and 1 where every value has the same
-chance. It is used to decide things "with a given probability": `u < 0.8` happens 80% of the time. The new place is accepted if `ln(u) < new score − current score`. If the score improved, the right
+To decide: An **evenly drawn random number**, called `u` here, is between 0 and 1, with every value equally likely. The new place is accepted if `ln(u) < new score − current score`. If the score improved, the right
 side is positive and `ln(u)` is always negative: accept. If it got worse by 0.7, accept when `ln(u) < −0.7`, which happens
 about 50% of the time. If refused, the walk stays where it is.
 
@@ -238,7 +235,7 @@ and the chances are averaged.
 
 ### Line 4: the answer
 
-The `4 × 3000 = 12,000` written places are put together and the mean of the `x` and of the `y` is taken. We do the calculation backwards: `longitude = lng0 + x / (111,320 × cos(lat0))` and `latitude = lat0 + y / 111,132`.
+The `4 × 3000 = 12,000` written places are put together and the mean of the `x` and of the `y` is taken. The calculation of line 1 is done backwards, from metres to degrees ([formula](../FUNDAMENTALS.md#back-to-latitude-and-longitude)).
 
 ### Line 5: the 95% radius
 
@@ -319,7 +316,7 @@ The `n` points and the `c × i` positions: `O(n + c·i)`.
 
 ## 9. Using it for another problem
 
-Use it whenever you can write "how likely are my data if the value were X": a website's conversion rate, how fast a disease
+Use it whenever you can write "how likely are my data if the value were X": the share of a website's visitors who end up buying, how fast a disease
 spreads. Replace only the scoring function; the walk and R-hat stay the same.
 
 ## 10. How it did in the project tests

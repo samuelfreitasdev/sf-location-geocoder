@@ -5,6 +5,8 @@
 Este documento apresenta os nove métodos do projeto. Primeiro vêm as palavras e a matemática necessárias, depois os
 métodos e como escolher entre eles.
 
+Para começar: [Fundamentos](FUNDAMENTALS.pt-BR.md) (contas comuns e exemplo com desenhos) e [Resumo para entrevista](INTERVIEW.pt-BR.md).
+
 ## O que um solver recebe e devolve
 
 Um **solver** é um método para responder a uma pergunta: "dadas várias coordenadas anotadas para o mesmo lugar, onde o

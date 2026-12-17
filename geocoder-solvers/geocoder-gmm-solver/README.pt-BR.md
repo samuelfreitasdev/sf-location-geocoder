@@ -110,6 +110,13 @@ Com centro, `σ` e `π` novos, as chances `r` mudam. Repetimos os passos 3 a 6 a
 
 Fontes: [3].
 
+### O desenho
+
+![Desenho de como o GmmSolver trata os pontos de exemplo](figure.pt-BR.svg)
+
+O desenho usa o [exemplo comum](../FUNDAMENTALS.pt-BR.md#o-exemplo-comum): cinco medições boas (A a E, em azul) e uma errada
+(F, em vermelho, tão longe que não cabe). Para esses pontos, o `GmmSolver` responde `x = 3,8` m e `y = 4,2` m.
+
 ## 5. O algoritmo
 
 Abaixo está o algoritmo em **pseudocódigo**: uma receita em palavras, que não é uma linguagem de programação. Cada linha
@@ -136,23 +143,12 @@ SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
 
 ### Linha 1: converter para metros
 
-Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
-metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
-(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+Cada ponto vira um par de números em metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O centro é a
+média das latitudes (`lat0`) e das longitudes (`lng0`). Coordenadas inválidas (que não são números) são descartadas antes.
+A conta, com exemplo: [Fundamentos, metros](../FUNDAMENTALS.pt-BR.md#metros).
 
-```text
-x = (longitude − lng0) × 111 320 × cos(lat0)
-y = (latitude − lat0) × 111 132
-```
-
-`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
-nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
-
-**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
-`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
-
-A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
-distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+A **distância** entre dois lugares é o comprimento da linha reta entre eles: de 3 m a leste e 4 m ao norte resultam 5 m
+([como se calcula](../FUNDAMENTALS.pt-BR.md#distância)).
 
 ### Linha 2: a área e a nota do ponto errado
 
@@ -219,7 +215,7 @@ Mede-se a distância entre o centro antigo e o novo; abaixo de um décimo de mil
 
 ### Linha 5: voltar para latitude e longitude
 
-Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
+Faz-se a conta da linha 1 ao contrário, de metros para graus ([fórmula](../FUNDAMENTALS.pt-BR.md#voltar-para-latitude-e-longitude)).
 
 ### Linha 6: a confiança
 
@@ -240,7 +236,7 @@ distância).
 | Letra | O que significa | Valor aqui |
 |---|---|---|
 | `n` | número de coordenadas na entrada | depende dos dados |
-| `k` | número de repetições do passo 4 | no máximo 200 |
+| `k` | número de repetições da linha 4 da seção 5 | no máximo 200 |
 | `log n` | "logaritmo de n": quantas vezes dá para dividir n ao meio até chegar em 1 | com n = 1 024, vale 10 |
 
 ### Montando a conta

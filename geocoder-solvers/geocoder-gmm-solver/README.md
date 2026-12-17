@@ -110,6 +110,13 @@ With a new centre, `σ` and `π`, the chances `r` change. We repeat steps 3 to 6
 
 Sources: [3].
 
+### The picture
+
+![How GmmSolver treats the example points](figure.svg)
+
+The picture uses the [shared example](../FUNDAMENTALS.md#the-shared-example): five good measurements (A to E, in blue) and a wrong
+one (F, in red, too far to fit). For these points `GmmSolver` answers `x = 3.8` m and `y = 4.2` m.
+
 ## 5. The algorithm
 
 Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Each numbered line is
@@ -135,23 +142,12 @@ OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
 
 ### Line 1: convert to metres
 
-Latitude and longitude are angles (degrees), not metres. To compute distances, each point becomes a pair of numbers in
-metres: `x` (how far east of the centre) and `y` (how far north). The "centre" here is the mean of the latitudes (`lat0`)
-and the mean of the longitudes (`lng0`) of all points.
+Each point becomes a pair of numbers in metres: `x` (how far east of the centre) and `y` (how far north). The centre is the
+mean of the latitudes (`lat0`) and of the longitudes (`lng0`). Invalid coordinates (not numbers) are dropped first. The
+calculation, with an example: [Fundamentals, metres](../FUNDAMENTALS.md#metres).
 
-```text
-x = (longitude − lng0) × 111,320 × cos(lat0)
-y = (latitude − lat0) × 111,132
-```
-
-`111,132` is how many metres a degree of latitude has. A degree of longitude is `111,320` m at the equator and shrinks as we
-move away from it; the `cos` (cosine, a calculator key) of `lat0` applies that discount.
-
-**Example:** with `lat0 = −8`, `cos(−8°) ≈ 0.990`. A point 0.001 degrees east of the centre is at
-`x = 0.001 × 111,320 × 0.990 ≈ 110 m`. Invalid coordinates (not numbers) are dropped first.
-
-The **distance** between two places comes from Pythagoras' theorem. If one is 3 m east and 4 m north of the other, the
-distance is `√(3² + 4²) = √25 = 5 m` (`√` is the square root; `3²` is 3 × 3).
+The **distance** between two places is the length of the straight line between them: 3 m east and 4 m north give 5 m
+([how it is computed](../FUNDAMENTALS.md#distance)).
 
 ### Line 2: the area and the score of a wrong point
 
@@ -218,7 +214,7 @@ The distance between the old and the new centre is measured; below a tenth of a 
 
 ### Line 5: back to latitude and longitude
 
-We do the calculation backwards: `longitude = lng0 + x / (111,320 × cos(lat0))` and `latitude = lat0 + y / 111,132`.
+The calculation of line 1 is done backwards, from metres to degrees ([formula](../FUNDAMENTALS.md#back-to-latitude-and-longitude)).
 
 ### Line 6: the confidence
 
@@ -239,7 +235,7 @@ measuring a distance).
 | Letter | What it means | Value here |
 |---|---|---|
 | `n` | number of coordinates in the input | depends on the data |
-| `k` | number of repetitions of step 4 | at most 200 |
+| `k` | number of repetitions of line 4 in section 5 | at most 200 |
 | `log n` | "logarithm of n": how many times n can be halved until reaching 1 | with n = 1,024 it is 10 |
 
 ### Building the count

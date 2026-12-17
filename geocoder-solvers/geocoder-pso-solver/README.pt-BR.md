@@ -55,6 +55,8 @@ em "quantos erros normais". O `ln` segura os pontos muito distantes:
 | `100 × σ` | 9,2 | 10 000 |
 
 `σ` é estimado como a mediana das distâncias até o ponto mediano, dividida por 1,177.
+O **ponto mediano** tem como `x` a mediana (valor do meio) dos `x` e como `y` a mediana dos `y`; o `1,177` é explicado na
+linha 2 da seção 5.
 
 Fontes: [1], [2].
 
@@ -82,6 +84,13 @@ v = 0,72×1 + 1,49×0,5×2 + 1,49×0,5×5 = 0,72 + 1,49 + 3,73 = 5,94
 x = 0 + 5,94 = 5,94
 ```
 
+### O desenho
+
+![Desenho de como o PsoSolver trata os pontos de exemplo](figure.pt-BR.svg)
+
+O desenho usa o [exemplo comum](../FUNDAMENTALS.pt-BR.md#o-exemplo-comum): cinco medições boas (A a E, em azul) e uma errada
+(F, em vermelho, tão longe que não cabe). Para esses pontos, o `PsoSolver` responde `x = 4,1` m e `y = 4,3` m.
+
 ## 5. O algoritmo
 
 Abaixo está o algoritmo em **pseudocódigo**: uma receita em palavras, que não é uma linguagem de programação. Cada linha
@@ -108,23 +117,12 @@ SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
 
 ### Linha 1: converter para metros
 
-Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
-metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
-(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+Cada ponto vira um par de números em metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O centro é a
+média das latitudes (`lat0`) e das longitudes (`lng0`). Coordenadas inválidas (que não são números) são descartadas antes.
+A conta, com exemplo: [Fundamentos, metros](../FUNDAMENTALS.pt-BR.md#metros).
 
-```text
-x = (longitude − lng0) × 111 320 × cos(lat0)
-y = (latitude − lat0) × 111 132
-```
-
-`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
-nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
-
-**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
-`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
-
-A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
-distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+A **distância** entre dois lugares é o comprimento da linha reta entre eles: de 3 m a leste e 4 m ao norte resultam 5 m
+([como se calcula](../FUNDAMENTALS.pt-BR.md#distância)).
 
 ### Linha 2: calcular σ
 
@@ -150,9 +148,8 @@ x = x do ponto sorteado + g₁ × σ
 y = y do ponto sorteado + g₂ × σ
 ```
 
-Um **número sorteado em sino**, que aqui chamamos de `g`, é um número aleatório que costuma ser pequeno: em cerca de 68%
-das vezes fica entre `−1` e `1`, em 95% entre `−2` e `2`, e quase nunca passa de `3` para um lado ou outro. Metade das
-vezes é negativo. O computador tem uma função pronta para sorteá-lo. `g₁` e `g₂` são dois sorteios diferentes. **Exemplo:** ponto `(10, 20)`, `σ = 5`, `g₁ = 0,6`, `g₂ = −1`: a
+Um **número sorteado em sino**, aqui chamado `g`, é um número aleatório quase sempre entre −2 e 2, pequeno na maioria das
+vezes, e negativo na metade delas ([mais detalhes](../FUNDAMENTALS.pt-BR.md#sorteios)). `g₁` e `g₂` são dois sorteios diferentes. **Exemplo:** ponto `(10, 20)`, `σ = 5`, `g₁ = 0,6`, `g₂ = −1`: a
 partícula começa em `(13, 15)`. A **velocidade** (quanto ela anda em uma rodada, em metros, em `x` e em `y`) começa em
 zero.
 
@@ -200,7 +197,7 @@ que a melhor do grupo, vira o melhor do grupo, e a partícula seguinte já usa e
 
 ### Linha 7: a resposta
 
-Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
+Faz-se a conta da linha 1 ao contrário, de metros para graus ([fórmula](../FUNDAMENTALS.pt-BR.md#voltar-para-latitude-e-longitude)).
 
 ### Linha 8: a confiança
 

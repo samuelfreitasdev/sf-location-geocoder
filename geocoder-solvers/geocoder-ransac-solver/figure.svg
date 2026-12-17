@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 686" width="660" height="686" font-family="sans-serif" role="img" aria-label="RANSAC: votes for each candidate">
+<rect width="660" height="686" fill="white"/>
+<clipPath id="area"><rect x="0" y="40" width="660" height="570"/></clipPath>
+<text x="12.0" y="26.0" font-size="16" fill="#1f2328" text-anchor="start">RANSAC: votes for each candidate</text>
+<g clip-path="url(#area)">
+<circle cx="300.0" cy="340.0" r="267.4" fill="none" stroke="#1a7f37" stroke-width="1.5" opacity="1" stroke-dasharray="6 4"/>
+<circle cx="588.0" cy="82.0" r="267.4" fill="none" stroke="#d1242f" stroke-width="1.5" opacity="1" stroke-dasharray="6 4"/>
+<circle cx="180.0" cy="460.0" r="6.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="188.0" y="452.0" font-size="13" fill="#1f2328" text-anchor="start">A</text>
+<circle cx="360.0" cy="400.0" r="6.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="368.0" y="392.0" font-size="13" fill="#1f2328" text-anchor="start">B</text>
+<circle cx="240.0" cy="250.0" r="6.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="248.0" y="242.0" font-size="13" fill="#1f2328" text-anchor="start">C</text>
+<circle cx="390.0" cy="220.0" r="6.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="398.0" y="212.0" font-size="13" fill="#1f2328" text-anchor="start">D</text>
+<circle cx="300.0" cy="340.0" r="6.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="308.0" y="358.0" font-size="13" fill="#1f2328" text-anchor="start">E</text>
+<line x1="552.0" y1="112.0" x2="588.0" y2="82.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="588.0" cy="82.0" r="6.0" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="654.0" y="61.0" font-size="13" fill="#d1242f" text-anchor="end">F (60, 40)</text>
+<path d="M287.0 327.0L301.0 341.0M287.0 341.0L301.0 327.0" stroke="#bc4c00" stroke-width="3"/>
+</g>
+<rect x="0.5" y="40" width="659" height="570" fill="none" stroke="#8c959f"/>
+<line x1="30.0" y1="580.0" x2="180.0" y2="580.0" stroke="#1f2328" stroke-width="3" opacity="1"/>
+<text x="105.0" y="572.0" font-size="13" fill="#1f2328" text-anchor="middle">5 m</text>
+<text x="12.0" y="632.0" font-size="13" fill="#1f2328" text-anchor="start">Green circle: reach t = 8.9 m around candidate E, which gets 5 votes.</text>
+<text x="12.0" y="652.0" font-size="13" fill="#1f2328" text-anchor="start">Red circle: candidate F gets only its own vote.</text>
+<text x="12.0" y="672.0" font-size="13" fill="#1f2328" text-anchor="start">Orange X: the answer, the mean of the 5 voters.</text>
+</svg>
