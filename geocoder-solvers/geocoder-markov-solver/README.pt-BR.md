@@ -1,115 +1,377 @@
 [English](README.md) | **Português**
 
-# MarkovSolver: modelo bayesiano com Metropolis-Hastings
+# MarkovSolver: o detetive que mede a própria dúvida
 
-Nome no sistema: `MarkovSolver` · Classes: `MarkovSolver`, `MetropolisHastings`
+Classes no código: `MarkovSolver`, `MetropolisHastings`
 
-## Resumo
+## 1. O que este solver faz
 
-Trata a coordenada verdadeira como uma variável aleatória desconhecida e calcula sua **distribuição a posteriori** a
-partir das observações. A estimativa é a média dessa distribuição; como bônus, o solver informa um **raio de 95%**
-(região onde a coordenada verdadeira está com 95% de probabilidade) e um diagnóstico de convergência. A distribuição é
-explorada por amostragem MCMC (cadeias de Markov), daí o nome.
+Em vez de dar só um ponto, descobre quão provável é cada lugar. Assim responde "o centro está aqui, e com 95% de chance a
+menos de tantos metros".
 
-É o único solver que responde "quão incerta é a estimativa?" de forma probabilística.
+## 2. Antes de começar
 
-## A ideia
+Estas ideias valem para todos os solvers:
 
-Cada coordenada histórica é a verdade mais um erro (GPS, geocodificador, cliente que marcou no lugar errado). Em vez de
-escolher uma regra (média, mediana...), escrevemos como os dados foram gerados e usamos o teorema de Bayes para inverter:
+- **Entrada:** as coordenadas anotadas para um mesmo lugar, cada uma com latitude e longitude. **Saída:** uma única
+  coordenada, a mais provável, e uma **confiança** de 0 a 1.
+- **n:** o número de coordenadas na entrada. Se há 40 coordenadas, `n = 40`.
+- **Metros em vez de graus:** antes das contas, cada coordenada vira uma posição `x` (metros para leste) e `y` (metros
+  para norte) a partir do meio dos pontos. A resposta é convertida de volta no fim.
+- **Distância:** entre duas posições é o teorema de Pitágoras: `√(diferença em x² + diferença em y²)`. O `²` quer dizer
+  "o número vezes ele mesmo" e `√` é a raiz quadrada.
+- **Média:** soma dividida pela quantidade. **Mediana:** o valor do meio depois de colocar em ordem. Em
+  `10, 11, 12, 13, 100`, a média é 29,2 e a mediana é 12.
+- **Ponto errado (outlier):** uma coordenada muito longe das outras.
 
-$$
-p(\mu, \sigma \mid \text{dados}) \;\propto\; p(\text{dados} \mid \mu, \sigma)\; p(\mu)\; p(\sigma)
-$$
+Palavras próprias deste solver:
 
-- $\mu = (x, y)$: posição verdadeira, em metros num plano local (projeção equirretangular em torno do centróide, erro
-  muito abaixo de 1 m em áreas de poucos km).
-- $\sigma$: ruído típico das observações.
-- Priors: $\mu$ uniforme (sem informação) e $\log\sigma$ uniforme em $[\ln 0{,}5;\ \ln 50\,000]$ (prior de escala,
-  não privilegia nenhuma ordem de grandeza).
+- **Probabilidade:** um número de 0 a 1 que mede a chance de algo.
+- **Bayes:** regra para atualizar o que acreditamos depois de ver dados.
+- **Posterior:** o que acreditamos **depois** de ver os dados. É o que queremos calcular.
+- **Amostra:** uma posição visitada e anotada durante o passeio.
+- **Cadeia de Markov:** um passeio em que o próximo passo só depende de onde você está agora.
+- **Metropolis-Hastings:** a regra para aceitar ou recusar cada passo.
+- **σ ("sigma"):** quantos metros o GPS costuma errar. Aqui também não o conhecemos.
+- **Logaritmo (`ln`):** função que transforma multiplicações em somas: `ln(a × b) = ln a + ln b`.
 
-## Verossimilhança: mistura de escalas
+## 3. A ideia em uma analogia
 
-Cada ponto $z_i$ vem de uma mistura de duas gaussianas isotrópicas **centradas em $\mu$**:
+Procurar um objeto no escuro, um passo de cada vez. Se o novo lugar explica melhor as pistas, você vai. Se explica pior,
+às vezes vai mesmo assim. Os lugares mais visitados são os mais prováveis.
 
-$$
-p(z_i \mid \mu,\sigma) = (1-w)\,\mathcal{N}(z_i;\mu,\sigma^2 I) \;+\; w\,\mathcal{N}(z_i;\mu,W^2 I),
-\qquad w = 0{,}2
-$$
+## 4. A matemática, passo a passo
 
-onde $W$ é a dispersão total (não robusta) dos dados, fixa. O componente largo dá **caudas pesadas**: um geocódigo
-errado a 3 km tem probabilidade razoável sob o componente largo e, por isso, não puxa $\mu$ nem infla $\sigma$.
-Esse é o mesmo princípio de uma distribuição t de Student, implementado como mistura de escala.
+### Passo 1: virar a pergunta
 
-Em log-espaço (evita *underflow*; longitudes como -38° quebrariam densidades diretas):
+É difícil responder direto "onde é o centro?". É fácil responder "se o centro fosse **aqui**, quão prováveis seriam os
+pontos que vi?". A regra de Bayes diz que, sem preferência inicial por nenhum lugar, os lugares que explicam melhor os
+pontos são os mais prováveis.
 
-$$
-\log p(\text{dados}\mid\mu,\sigma) = \sum_i \ln\!\Big[(1-w)\tfrac{e^{-d_i^2/2\sigma^2}}{2\pi\sigma^2} + w\,\tfrac{e^{-d_i^2/2W^2}}{2\pi W^2}\Big],
-\quad d_i=\lVert z_i-\mu\rVert
-$$
+Fontes: [1].
 
-## Amostragem: Metropolis-within-Gibbs
+### Passo 2: quão provável é um ponto
 
-1. **Cadeias:** 4 cadeias independentes, cada uma começando em um ponto de dados sorteado e com $\log\sigma$ perturbado.
-2. **Passo de posição:** propõe $\mu' = \mu + \epsilon\,\mathcal{N}(0, s_\mu^2 I)$ e aceita com probabilidade
-   $\min\!\big(1,\ e^{\log p(\mu')-\log p(\mu)}\big)$ (proposta simétrica, então basta a razão das posteriores).
-3. **Passo de escala:** igual, mas sobre $\log\sigma$ com passo $s_\sigma$.
-4. **Burn-in (1 000 iterações):** os passos $s_\mu, s_\sigma$ são adaptados a cada 50 iterações para mirar 30% de
-   aceitação, $s \leftarrow s\cdot e^{(\text{aceitação} - 0{,}3)}$. **Depois do burn-in os passos ficam congelados**, de modo que
-   as 3 000 amostras retidas por cadeia formam uma cadeia de Markov válida.
-5. **Estimativa:** média das amostras de todas as cadeias, reprojetada para lat/lng.
+Usamos o desenho do sino: perto do centro é comum, longe é raro. Misturamos dois sinos com o mesmo centro:
 
-## Diagnóstico de convergência: R-hat de Gelman-Rubin
+```text
+chance do ponto = 0,8 × sino estreito (largura σ)  +  0,2 × sino largo (largura W)
+```
 
-Com $m$ cadeias de $n$ amostras, $W$ é a variância média dentro das cadeias e $B$ a variância entre as médias:
+O estreito representa medidas normais (80%). O largo representa erros grosseiros (20%). `W` é o espalhamento de todos os
+pontos, com no mínimo 20 m. Cada sino é calculado assim, com `d` = distância do ponto ao centro testado:
 
-$$
-\hat R = \sqrt{\frac{\tfrac{n-1}{n}W + \tfrac{1}{n}B}{W}}
-$$
+```text
+sino(d, largura) = exp(−d² / (2 × largura²)) / (2 × 3,14159 × largura²)
+```
 
-Perto de 1 significa que as cadeias exploram a mesma distribuição. O solver usa o maior $\hat R$ entre $x$, $y$ e
-$\log\sigma$; se $\hat R \ge 1{,}1$ a **confiança é zerada** (o resultado ainda é devolvido, mas sinalizado).
+Fontes: [2].
 
-## Saídas
+### Passo 3: juntar todos os pontos
 
-| Campo | Significado |
+A chance de ver todos os pontos é a **multiplicação** das chances de cada um. Multiplicar muitos números pequenos produz
+um número que o computador arredonda para zero. Por isso somamos os logaritmos, que guardam a mesma comparação.
+
+```text
+nota(lugar) = ln(chance do ponto 1) + ln(chance do ponto 2) + ... 
+```
+
+Fontes: [1].
+
+### Passo 4: o passeio
+
+Propomos um lugar novo, um pouco ao lado, e comparamos. Seja `razão = chance no novo / chance no atual`.
+
+- `razão` maior ou igual a 1: aceitamos.
+- `razão = 0,5`: aceitamos em metade das vezes.
+
+Como temos logaritmos, a conta no código é:
+
+```text
+aceita se ln(número sorteado entre 0 e 1) < nota(novo) − nota(atual)
+```
+
+O mesmo é feito para a largura `σ`: propomos um valor novo e aceitamos ou não.
+
+Fontes: [3], [4].
+
+### Passo 5: o resultado
+
+A resposta é a **média** das posições anotadas. O raio de 95% é a distância, a partir da resposta, que contém 95 de cada
+100 posições anotadas.
+
+A **confiança** é a fração dos pontos que parecem ter vindo do sino estreito, ou seja, que parecem medidas normais.
+
+Fontes: [1].
+
+### Passo 6: conferir
+
+Quatro passeios independentes devem chegar à mesma região. O número **R-hat** compara o quanto os quatro passeios
+diferem entre si com o quanto cada um se espalha. Perto de 1, concordam. A partir de 1,1, não confiamos, e a confiança
+vira 0.
+
+Fontes: [1], [5].
+
+## 5. O algoritmo
+
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em palavras, que não é uma linguagem de programação. Cada linha
+numerada é explicada logo depois. Uma **cadeia** é um passeio: uma sequência de lugares, cada um sorteado perto do
+anterior. `σ` (letra grega "sigma") é o tamanho do erro normal do GPS, em metros, que o passeio também vai descobrindo.
+
+```text
+ENTRADA: lista de n coordenadas (latitude, longitude)
+SAÍDA:   uma coordenada (latitude, longitude), uma confiança de 0 a 1
+         e um raio de 95% em metros
+         (lista vazia: confiança 0; 1 ou 2 pontos: a média deles, confiança 1 ou 0,5)
+
+1. converta os pontos para metros
+2. calcule a largura inicial e a largura W dos erros grosseiros
+3. faça 4 cadeias; em cada uma:
+     3.1 escolha a partida (lugar e σ) e os tamanhos de passo
+     3.2 repita 4000 vezes:
+           a) proponha um lugar novo; aceite ou recuse
+           b) proponha um σ novo; aceite ou recuse
+           c) nas primeiras 1000 vezes (aquecimento), a cada 50, ajuste os passos
+           d) depois do aquecimento, anote o lugar e o σ
+4. resposta = média dos lugares anotados, convertida para latitude e longitude
+5. calcule o raio de 95%
+6. calcule o R-hat e a confiança
+```
+
+### Linha 1: converter para metros
+
+Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
+metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
+(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+
+```text
+x = (longitude − lng0) × 111 320 × cos(lat0)
+y = (latitude − lat0) × 111 132
+```
+
+`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
+nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
+
+**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
+`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
+
+A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
+distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+
+### Linha 2: as duas larguras
+
+A **mediana** é o valor do meio de uma lista ordenada. Em `2, 3, 9` é `3`. Com quantidade par de valores, é a média dos
+dois do meio: em `2, 3, 9, 50` é `(3 + 9) / 2 = 6`.
+
+- **largura inicial:** a distância mediana dos pontos até o ponto mediano (mediana dos `x` e mediana dos `y`), nunca menor
+  que 1 m;
+- **W:** o espalhamento de todos os pontos, incluindo os errados. Calcula-se a média dos `x` e a dos `y`; somam-se os
+  quadrados das diferenças de cada ponto até elas, nas duas direções; divide-se por `2 × n` e tira-se a raiz quadrada.
+  Nunca menor que 20 m.
+
+### Linha 3.1: a partida
+
+- **lugar:** um dos pontos da lista, sorteado;
+- **σ:** a largura inicial, multiplicada ou dividida um pouco ao acaso, para cada cadeia começar diferente. A conta é feita
+  no **logaritmo**: `ln σ = ln(largura inicial) + g × 0,5`. `ln` é o logaritmo natural, que transforma multiplicações em
+  somas; somar no `ln σ` é o mesmo que multiplicar `σ`, e assim ele nunca fica negativo. `σ` é mantido entre 0,5 m e
+  50 000 m;
+- **passos:** o do lugar começa igual à largura inicial; o do `ln σ`, em 0,5.
+
+Um **número sorteado em sino**, que aqui chamamos de `g`, é um número aleatório que costuma ser pequeno: em cerca de 68%
+das vezes fica entre `−1` e `1`, em 95% entre `−2` e `2`, e quase nunca passa de `3` para um lado ou outro. Metade das
+vezes é negativo. O computador tem uma função pronta para sorteá-lo.
+
+### A nota de um lugar e de um σ
+
+Com `d` = distância de cada ponto ao lugar testado:
+
+```text
+estreito = exp(−d² / (2 × σ²)) / (2 × 3,14159 × σ²)
+largo    = exp(−d² / (2 × W²)) / (2 × 3,14159 × W²)
+nota = soma, em todos os pontos, de ln(0,8 × estreito + 0,2 × largo)
+```
+
+`exp(a)` é o número 2,718 elevado a `a`. Aqui, **quanto maior a nota, melhor** o lugar explica os pontos.
+
+### Linha 3.2 a: propor um lugar novo e decidir
+
+```text
+x novo = x atual + g₁ × passo do lugar
+y novo = y atual + g₂ × passo do lugar
+```
+
+`g₁` e `g₂` são dois sorteios em sino. **Exemplo:** lugar `(10, 20)`, passo 4, `g₁ = 0,5`, `g₂ = −1`: lugar novo `(12, 16)`.
+
+Para decidir: Um **número sorteado por igual**, que aqui chamamos de `u`, é um número aleatório entre 0 e 1 em que todos os valores têm
+a mesma chance. Serve para decidir coisas "com certa probabilidade": `u < 0,8` acontece em 80% das vezes. Aceita-se o lugar novo se `ln(u) < nota nova − nota atual`. Se a nota melhorou, o lado direito é
+positivo e `ln(u)` é sempre negativo: aceita. Se piorou 0,7, aceita quando `ln(u) < −0,7`, o que acontece em cerca de 50%
+das vezes. Se recusar, continua onde está.
+
+### Linha 3.2 b: propor um σ novo e decidir
+
+`ln σ novo = ln σ atual + g × passo do σ`. Se o valor sair dos limites, é recusado. Senão, calcula-se a nota no lugar atual
+com o `σ` novo e usa-se a mesma regra da linha anterior.
+
+### Linha 3.2 c: ajustar os passos no aquecimento
+
+As primeiras 1000 repetições são o **aquecimento**: o passeio ainda está chegando à região certa, e nada é anotado. A cada
+50 repetições, conta-se a fração de propostas aceitas e corrige-se cada passo (o do lugar e o do σ, separadamente):
+
+```text
+passo novo = passo × exp(fração aceita − 0,3)
+```
+
+Aceitou mais que 30%: o passo cresce (está tímido). Aceitou menos: diminui (está ousado demais). **Exemplo:** passo 4 m e
+40 aceitas em 50 (0,8): `4 × exp(0,5) = 6,6 m`. Depois do aquecimento os passos não mudam mais.
+
+### Linha 3.2 d: anotar
+
+Nas 3000 repetições restantes, anota-se o lugar atual (mesmo que a proposta tenha sido recusada) e o `ln σ`. A cada 20
+anotações, calcula-se também a fração de pontos bons naquele momento: para cada ponto,
+
+```text
+a = (0,8 / σ²) × exp(−d² / (2 × σ²))
+b = (0,2 / W²) × exp(−d² / (2 × W²))
+chance de ser bom = a / (a + b)
+```
+
+e tira-se a média das chances.
+
+### Linha 4: a resposta
+
+Juntam-se os `4 × 3000 = 12 000` lugares anotados e tira-se a média dos `x` e a dos `y`. Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
+
+### Linha 5: o raio de 95%
+
+Mede-se a distância de cada um dos 12 000 lugares até a resposta, ordena-se, e pega-se o valor na posição que deixa 95% para
+trás (a 11 400ª).
+
+### Linha 6: R-hat e confiança
+
+O **R-hat** verifica se as 4 cadeias chegaram ao mesmo lugar. Faz-se a conta para os `x`:
+
+1. calcule a média de cada cadeia;
+2. **dentro:** em cada cadeia, some os quadrados das diferenças até a média dela e divida por `2999` (são 3000 valores);
+   tire a média dos 4 resultados. Isso é a **variância** de dentro: quanto cada passeio se espalha;
+3. **entre:** some os quadrados das diferenças de cada média de cadeia até a média das 4, divida por `3` e multiplique por
+   `3000`. É quanto os passeios discordam;
+4. `R = √( (2999/3000 × dentro + entre / 3000) / dentro )`.
+
+Se as cadeias concordam, "entre" é pequeno e `R` fica perto de 1. Repete-se para os `y` e para o `ln σ`, e o **R-hat** é o
+maior dos três. Se ele é menor que 1,1, a confiança é a fração média de pontos bons (linha 3.2 d); senão, é 0.
+
+Fontes: [3], [4], [6].
+
+## 6. Quanto custa rodar
+
+Aqui "custo" é **quanto trabalho** o computador faz, e como esse trabalho aumenta quando há mais coordenadas. Não é o
+tempo em segundos, que depende do computador.
+
+Contamos **cálculos de ponto**: cada um é olhar uma coordenada e fazer algumas continhas com ela (como medir uma
+distância).
+
+### As letras desta seção
+
+| Letra | O que significa | Valor aqui |
+|---|---|---|
+| `n` | número de coordenadas na entrada | depende dos dados |
+| `c` | número de cadeias (passeios) | 4 |
+| `i` | número de passos de cada cadeia | 1 000 + 3 000 = 4 000 |
+
+### Montando a conta
+
+1. Calcular a nota de um lugar exige olhar os `n` pontos: **n cálculos**.
+2. Cada passo calcula duas notas (uma para a posição, outra para `σ`): **2 × n**.
+3. Uma cadeia tem `i` passos: **2 × i × n = 8 000 × n**.
+4. São `c` cadeias: **4 × 8 000 × n = 32 000 × n**.
+5. Ordenar as 12 000 posições anotadas (4 × 3 000) para achar o raio é um custo fixo, que não depende de `n`.
+
+### Um exemplo com números
+
+Com 40 pontos: `32 000 × 40 = 1,28 milhão` de cálculos.
+
+### A notação O
+
+Programadores resumem o custo com a **notação O**: `O(…)` diz como o trabalho cresce, deixando de lado os números fixos.
+Dentro dele, o ponto `·` significa "vezes".
+`O(n)` quer dizer "dobrou os pontos, dobrou o trabalho"; `O(n²)` quer dizer "dobrou os pontos, o trabalho ficou 4 vezes
+maior"; `n·log n` é o custo de colocar `n` números em ordem, um pouco mais que `n`.
+
+Neste solver: `O(c·i·n)`. Cresce em linha reta com `n`, mas o número que multiplica `n` é enorme. Por isso é o mais lento com poucos pontos.
+
+### Memória
+
+É quanto espaço o computador precisa para guardar dados enquanto calcula.
+
+Os `n` pontos e as `c × i` posições: `O(n + c·i)`.
+
+## 7. Pontos fortes
+
+- Informa a incerteza (raio de 95%) e confere se o cálculo deu certo.
+- Aguenta pontos errados sem você definir um corte.
+- A resposta não depende de um único ponto.
+
+## 8. Pontos fracos e limitações
+
+- Usa sorteio: cada execução varia um pouco.
+- É o mais lento.
+- Com duas entradas, a média cai entre elas (erro de dezenas de metros).
+- Supõe o mesmo erro em todas as direções.
+- Funciona para áreas de poucos quilômetros.
+
+## 9. Usando em outro problema
+
+Serve sempre que você consegue escrever "quão prováveis são meus dados se o valor for X": taxa de conversão de um site,
+velocidade de propagação de uma doença. Troque só a função que calcula a nota; o passeio e o R-hat continuam iguais.
+
+## 10. Como foi nos testes do projeto
+
+O melhor em lugares compridos (cerca de 3 m) e fraco em duas entradas. Os números variam entre execuções.
+
+## Legenda dos símbolos
+
+| Símbolo | Significado |
 |---|---|
-| coordenada | média a posteriori de $\mu$ |
-| `confidence` | fração média de pontos atribuídos ao componente estreito (responsabilidade), ou 0 se $\hat R \ge 1{,}1$ |
-| `radius95Meters` | percentil 95 da distância entre as amostras e a média: raio credível de 95% |
-| `inliers` / `totalPoints` | `round(confidence * n)` / n |
-
-Casos pequenos: 0 pontos válidos → vazio; 1 ou 2 pontos → média simples (confiança 1 ou 0,5), sem MCMC.
-
-## Vantagens
-
-- Quantifica a incerteza (raio de 95%) e verifica a própria convergência.
-- Robusto a outliers moderados sem limiar manual: o modelo "aprende" $\sigma$ e quem é ruído.
-- Estimativa suave (média posterior), sem depender de um único ponto observado.
-- Modelo explícito: suposições visíveis e fáceis de estender (priors, pesos por fonte).
-
-## Desvantagens
-
-- **Não determinístico** (a menos que se passe `seed`): execuções diferentes dão resultados ligeiramente diferentes.
-- O mais lento de todos (~50 ms para dezenas de pontos, contra poucos ms dos outros) e custo $O(\text{cadeias}\times\text{iterações}\times n)$.
-- A média posterior **não é robusta a multimodalidade**: com duas entradas separadas fica entre elas.
-
-## Limitações
-
-- Assume **um único local verdadeiro** com ruído isotrópico (mesma dispersão em todas as direções). Locais alongados
-  (campus, rua comprida) ficam com $\sigma$ superestimado numa direção.
-- A fração de outliers é fixada em 20% e a escala larga é fixa; contaminações muito maiores que isso degradam o modelo.
-- Projeção plana: válida para áreas de poucos km, não para dados espalhados por centenas de km.
-- Priors não informativos: com poucos pontos (< 5) a posterior é larga e o raio de 95% grande (o que é correto, mas
-  pouco útil).
-
-## Na avaliação do projeto
-
-Bom em casos alongados (o melhor deles) e com ruído alto; fraco em **duas entradas** (erro de dezenas de metros, pois
-a média fica entre os dois grupos). Como é estocástico, os números variam entre execuções.
+| `n` | número de coordenadas na entrada |
+| `x, y` | posição em metros para leste e para norte |
+| `d, dᵢ` | distância até um ponto (o de número i) |
+| `²` | o número vezes ele mesmo |
+| `σ (sigma)` | quanto o GPS costuma errar, em metros |
+| `exp(x)` | o número 2,718 elevado a x |
+| `ln` | logaritmo natural |
+| `W` | espalhamento de todos os pontos |
+| `c, i` | número de cadeias e de passos por cadeia |
+| `O(…)` | como o trabalho cresce quando a entrada cresce |
+| `lat0, lng0` | média das latitudes e das longitudes: o centro |
+| `cos` | cosseno: desconta o encolhimento do grau de longitude |
+| `√` | raiz quadrada |
+| `g, g₁, g₂` | números sorteados em sino (quase sempre entre −2 e 2) |
+| `u` | número sorteado por igual entre 0 e 1 |
+| `a, b` | peso de um ponto como bom e como errado |
 
 ## Referências
 
-- Gelman et al., *Bayesian Data Analysis*, 3ª ed. (MCMC, R-hat, misturas de escala).
-- Metropolis et al. (1953); Hastings (1970), algoritmo de Metropolis-Hastings.
-- Gelman & Rubin (1992), "Inference from iterative simulation using multiple sequences".
+Uma **referência** é uma obra publicada (artigo ou livro) que dá base ao que está escrito aqui. Os números entre colchetes, como [1], apontam para a lista abaixo. **DOI** é o número de identificação permanente de uma publicação: clicando nele abre a página da editora, mas o texto completo pode ser pago. Os títulos ficam no idioma original, para você conseguir procurá-los.
+
+1. Gelman, A.; Carlin, J. B.; Stern, H. S.; Dunson, D. B.; Vehtari, A.; Rubin, D. B. (2013). *Bayesian Data Analysis*, 3rd ed. Chapman and Hall/CRC. DOI: [10.1201/b16018](https://doi.org/10.1201/b16018)
+    - Sustenta: livro-texto sobre a regra de Bayes, somas de logaritmos, aquecimento, ajuste do passo e leitura do R-hat.
+2. Box, G. E. P.; Tiao, G. C. (1968). A Bayesian approach to some outlier problems. *Biometrika*, 55(1), 119–129. DOI: [10.1093/biomet/55.1.119](https://doi.org/10.1093/biomet/55.1.119)
+    - Sustenta: tratar erros grosseiros misturando um sino estreito com um largo, usando a regra de Bayes.
+3. Metropolis, N.; Rosenbluth, A. W.; Rosenbluth, M. N.; Teller, A. H.; Teller, E. (1953). Equation of state calculations by fast computing machines. *The Journal of Chemical Physics*, 21(6), 1087–1092. DOI: [10.1063/1.1699114](https://doi.org/10.1063/1.1699114)
+    - Sustenta: a regra que sempre aceita uma melhora e às vezes aceita uma piora.
+4. Hastings, W. K. (1970). Monte Carlo sampling methods using Markov chains and their applications. *Biometrika*, 57(1), 97–109. DOI: [10.1093/biomet/57.1.97](https://doi.org/10.1093/biomet/57.1.97)
+    - Sustenta: a forma geral dessa regra, usada para passear pelos lugares prováveis.
+5. Gelman, A.; Rubin, D. B. (1992). Inference from iterative simulation using multiple sequences. *Statistical Science*, 7(4), 457–472. DOI: [10.1214/ss/1177011136](https://doi.org/10.1214/ss/1177011136)
+    - Sustenta: rodar vários passeios e compará-los com o R-hat.
+6. Roberts, G. O.; Gelman, A.; Gilks, W. R. (1997). Weak convergence and optimal scaling of random walk Metropolis algorithms. *The Annals of Applied Probability*, 7(1), 110–120. DOI: [10.1214/aoap/1034625254](https://doi.org/10.1214/aoap/1034625254)
+    - Sustenta: por que a proporção de passos aceitos importa e não deve ser nem muito alta nem muito baixa.
+
+### O que é escolha deste projeto
+
+O método vem das obras acima. Os itens abaixo são decisões deste projeto e **não** foram tirados delas:
+
+- a mistura de 80% / 20%, o mínimo de 20 m para `W`, as 4 cadeias de 4 000 passos, os 1 000 passos de aquecimento e a meta de 30% de passos aceitos;
+- o custo computacional da seção 6, contado a partir do código deste projeto;
+- os resultados de testes da seção 10, produzidos por este projeto;
+- a analogia da seção 3, escrita apenas para explicar.

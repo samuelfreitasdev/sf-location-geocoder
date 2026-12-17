@@ -20,6 +20,24 @@ knows no framework and talks to the world through *ports* implemented by adapter
                    └───────────────────────────┘
 ```
 
+## Words used in this document
+
+Read this before the rest.
+
+| Word | What it means |
+|---|---|
+| **Domain** | the part of the code with the rules of the subject (places, coordinates, solutions), with nothing about database or web |
+| **Framework** | a ready-made library giving the program its structure, such as Spring Boot |
+| **Port** | an interface: the list of what the domain needs, without saying how |
+| **Adapter** | the code that fulfils a port with a concrete technology |
+| **Hexagonal architecture** | organising code so the domain talks to the rest only through ports |
+| **SPI** | the interface a new module implements to plug into the system |
+| **ServiceLoader** | a Java feature that finds those implementations by itself |
+| **Coroutine** | a light task that can pause while waiting, without blocking the program |
+| **Queue and topic** | queue: each message is handled by one only; topic: everyone receives it |
+| **Scheduler** | a clock that triggers tasks at intervals |
+| **Migration** | a file that changes the database structure, applied only once |
+
 ## Modules
 
 | Module | Role |
