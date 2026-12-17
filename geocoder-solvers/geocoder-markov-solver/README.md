@@ -1,113 +1,116 @@
-# MarkovSolver: modelo bayesiano com Metropolis-Hastings
+**English** | [Português](README.pt-BR.md)
 
-Nome no sistema: `MarkovSolver` · Classes: `MarkovSolver`, `MetropolisHastings`
+# MarkovSolver: Bayesian model with Metropolis-Hastings
 
-## Resumo
+System name: `MarkovSolver` · Classes: `MarkovSolver`, `MetropolisHastings`
 
-Trata a coordenada verdadeira como uma variável aleatória desconhecida e calcula sua **distribuição a posteriori** a
-partir das observações. A estimativa é a média dessa distribuição; como bônus, o solver informa um **raio de 95%**
-(região onde a coordenada verdadeira está com 95% de probabilidade) e um diagnóstico de convergência. A distribuição é
-explorada por amostragem MCMC (cadeias de Markov), daí o nome.
+## Summary
 
-É o único solver que responde "quão incerta é a estimativa?" de forma probabilística.
+Treats the true coordinate as an unknown random variable and computes its **posterior distribution** from the
+observations. The estimate is the mean of that distribution; as a bonus the solver reports a **95% radius** (region
+holding the true coordinate with 95% probability) and a convergence diagnostic. The distribution is explored by MCMC
+sampling (Markov chains), hence the name.
 
-## A ideia
+It is one of the solvers that answer "how uncertain is the estimate?", and does so probabilistically.
 
-Cada coordenada histórica é a verdade mais um erro (GPS, geocodificador, cliente que marcou no lugar errado). Em vez de
-escolher uma regra (média, mediana...), escrevemos como os dados foram gerados e usamos o teorema de Bayes para inverter:
+## Idea
+
+Each historical coordinate is the truth plus an error (GPS, geocoder, a customer who marked the wrong spot). Instead of
+picking a rule (mean, median...), we write down how the data was generated and invert it with Bayes' theorem:
 
 $$
-p(\mu, \sigma \mid \text{dados}) \;\propto\; p(\text{dados} \mid \mu, \sigma)\; p(\mu)\; p(\sigma)
+p(\mu, \sigma \mid \text{data}) \;\propto\; p(\text{data} \mid \mu, \sigma)\; p(\mu)\; p(\sigma)
 $$
 
-- $\mu = (x, y)$: posição verdadeira, em metros num plano local (projeção equirretangular em torno do centróide, erro
-  muito abaixo de 1 m em áreas de poucos km).
-- $\sigma$: ruído típico das observações.
-- Priors: $\mu$ uniforme (sem informação) e $\log\sigma$ uniforme em $[\ln 0{,}5;\ \ln 50\,000]$ (prior de escala,
-  não privilegia nenhuma ordem de grandeza).
+- $\mu = (x, y)$: true position, in metres on a local plane (equirectangular projection around the centroid, error well
+  under 1 m for areas of a few km).
+- $\sigma$: typical noise of the observations.
+- Priors: $\mu$ uniform (no information) and $\log\sigma$ uniform on $[\ln 0.5;\ \ln 50\,000]$ (a scale prior that
+  favours no order of magnitude).
 
-## Verossimilhança: mistura de escalas
+## Likelihood: scale mixture
 
-Cada ponto $z_i$ vem de uma mistura de duas gaussianas isotrópicas **centradas em $\mu$**:
+Each point $z_i$ comes from a mixture of two isotropic Gaussians **centred on $\mu$**:
 
 $$
 p(z_i \mid \mu,\sigma) = (1-w)\,\mathcal{N}(z_i;\mu,\sigma^2 I) \;+\; w\,\mathcal{N}(z_i;\mu,W^2 I),
-\qquad w = 0{,}2
+\qquad w = 0.2
 $$
 
-onde $W$ é a dispersão total (não robusta) dos dados, fixa. O componente largo dá **caudas pesadas**: um geocódigo
-errado a 3 km tem probabilidade razoável sob o componente largo e, por isso, não puxa $\mu$ nem infla $\sigma$.
-Esse é o mesmo princípio de uma distribuição t de Student, implementado como mistura de escala.
+where $W$ is the total (non-robust) spread of the data, fixed. The wide component gives **heavy tails**: a wrong
+geocoding 3 km away is reasonably likely under it, so it neither pulls $\mu$ nor inflates $\sigma$. It is the same
+principle as a Student t distribution, implemented as a scale mixture.
 
-Em log-espaço (evita *underflow*; longitudes como -38° quebrariam densidades diretas):
+In log space (avoids *underflow*; longitudes such as -38° would break plain densities):
 
 $$
-\log p(\text{dados}\mid\mu,\sigma) = \sum_i \ln\!\Big[(1-w)\tfrac{e^{-d_i^2/2\sigma^2}}{2\pi\sigma^2} + w\,\tfrac{e^{-d_i^2/2W^2}}{2\pi W^2}\Big],
+\log p(\text{data}\mid\mu,\sigma) = \sum_i \ln\!\Big[(1-w)\tfrac{e^{-d_i^2/2\sigma^2}}{2\pi\sigma^2} + w\,\tfrac{e^{-d_i^2/2W^2}}{2\pi W^2}\Big],
 \quad d_i=\lVert z_i-\mu\rVert
 $$
 
-## Amostragem: Metropolis-within-Gibbs
+## Sampling: Metropolis-within-Gibbs
 
-1. **Cadeias:** 4 cadeias independentes, cada uma começando em um ponto de dados sorteado e com $\log\sigma$ perturbado.
-2. **Passo de posição:** propõe $\mu' = \mu + \epsilon\,\mathcal{N}(0, s_\mu^2 I)$ e aceita com probabilidade
-   $\min\!\big(1,\ e^{\log p(\mu')-\log p(\mu)}\big)$ (proposta simétrica, então basta a razão das posteriores).
-3. **Passo de escala:** igual, mas sobre $\log\sigma$ com passo $s_\sigma$.
-4. **Burn-in (1 000 iterações):** os passos $s_\mu, s_\sigma$ são adaptados a cada 50 iterações para mirar 30% de
-   aceitação, $s \leftarrow s\cdot e^{(\text{aceitação} - 0{,}3)}$. **Depois do burn-in os passos ficam congelados**, de modo que
-   as 3 000 amostras retidas por cadeia formam uma cadeia de Markov válida.
-5. **Estimativa:** média das amostras de todas as cadeias, reprojetada para lat/lng.
+1. **Chains:** 4 independent chains, each starting at a random data point with a perturbed $\log\sigma$.
+2. **Position step:** propose $\mu' = \mu + \epsilon\,\mathcal{N}(0, s_\mu^2 I)$ and accept with probability
+   $\min\!\big(1,\ e^{\log p(\mu')-\log p(\mu)}\big)$ (symmetric proposal, so the posterior ratio is enough).
+3. **Scale step:** same, over $\log\sigma$ with step $s_\sigma$.
+4. **Burn-in (1,000 iterations):** steps $s_\mu, s_\sigma$ adapt every 50 iterations towards 30% acceptance,
+   $s \leftarrow s\cdot e^{(\text{acceptance} - 0.3)}$. **After burn-in the steps are frozen**, so the 3,000 samples kept
+   per chain form a valid Markov chain.
+5. **Estimate:** mean of the samples of all chains, projected back to lat/lng.
 
-## Diagnóstico de convergência: R-hat de Gelman-Rubin
+## Convergence: Gelman-Rubin R-hat
 
-Com $m$ cadeias de $n$ amostras, $W$ é a variância média dentro das cadeias e $B$ a variância entre as médias:
+With $m$ chains of $n$ samples, $W$ the mean within-chain variance and $B$ the variance between chain means:
 
 $$
 \hat R = \sqrt{\frac{\tfrac{n-1}{n}W + \tfrac{1}{n}B}{W}}
 $$
 
-Perto de 1 significa que as cadeias exploram a mesma distribuição. O solver usa o maior $\hat R$ entre $x$, $y$ e
-$\log\sigma$; se $\hat R \ge 1{,}1$ a **confiança é zerada** (o resultado ainda é devolvido, mas sinalizado).
+Close to 1 means the chains explore the same distribution. The solver takes the largest $\hat R$ among $x$, $y$ and
+$\log\sigma$; if $\hat R \ge 1.1$ the **confidence is zeroed** (the result is still returned, but flagged).
 
-## Saídas
+## Outputs
 
-| Campo | Significado |
+| Field | Meaning |
 |---|---|
-| coordenada | média a posteriori de $\mu$ |
-| `confidence` | fração média de pontos atribuídos ao componente estreito (responsabilidade), ou 0 se $\hat R \ge 1{,}1$ |
-| `radius95Meters` | percentil 95 da distância entre as amostras e a média: raio credível de 95% |
+| coordinate | posterior mean of $\mu$ |
+| `confidence` | mean share of points assigned to the narrow component (responsibility), or 0 if $\hat R \ge 1.1$ |
+| `radius95Meters` | 95th percentile of the distance between samples and mean: 95% credible radius |
 | `inliers` / `totalPoints` | `round(confidence * n)` / n |
 
-Casos pequenos: 0 pontos válidos → vazio; 1 ou 2 pontos → média simples (confiança 1 ou 0,5), sem MCMC.
+Small cases: 0 valid points → empty; 1 or 2 points → plain mean (confidence 1 or 0.5), no MCMC.
 
-## Vantagens
+## Advantages
 
-- Quantifica a incerteza (raio de 95%) e verifica a própria convergência.
-- Robusto a outliers moderados sem limiar manual: o modelo "aprende" $\sigma$ e quem é ruído.
-- Estimativa suave (média posterior), sem depender de um único ponto observado.
-- Modelo explícito: suposições visíveis e fáceis de estender (priors, pesos por fonte).
+- Quantifies uncertainty (95% radius) and checks its own convergence.
+- Robust to moderate outliers with no manual threshold: the model "learns" $\sigma$ and what is noise.
+- Smooth estimate (posterior mean), not tied to a single observed point.
+- Explicit model: visible assumptions, easy to extend (priors, per-source weights).
 
-## Desvantagens
+## Disadvantages
 
-- **Não determinístico** (a menos que se passe `seed`): execuções diferentes dão resultados ligeiramente diferentes.
-- O mais lento de todos (~50 ms para dezenas de pontos, contra poucos ms dos outros) e custo $O(\text{cadeias}\times\text{iterações}\times n)$.
-- A média posterior **não é robusta a multimodalidade**: com duas entradas separadas fica entre elas.
+- **Not deterministic** (unless a `seed` is given): runs differ slightly.
+- The slowest of all (~50 ms for tens of points, against a few ms for the others) with cost
+  $O(\text{chains}\times\text{iterations}\times n)$.
+- The posterior mean is **not robust to multimodality**: with two separate entrances it lands between them.
 
-## Limitações
+## Limitations
 
-- Assume **um único local verdadeiro** com ruído isotrópico (mesma dispersão em todas as direções). Locais alongados
-  (campus, rua comprida) ficam com $\sigma$ superestimado numa direção.
-- A fração de outliers é fixada em 20% e a escala larga é fixa; contaminações muito maiores que isso degradam o modelo.
-- Projeção plana: válida para áreas de poucos km, não para dados espalhados por centenas de km.
-- Priors não informativos: com poucos pontos (< 5) a posterior é larga e o raio de 95% grande (o que é correto, mas
-  pouco útil).
+- Assumes **a single true place** with isotropic noise. Elongated places (campus, long street) get $\sigma$
+  overestimated in one direction.
+- The outlier share is fixed at 20% and the wide scale is fixed; much heavier contamination degrades the model.
+- Flat projection: valid for areas of a few km, not for data spread over hundreds of km.
+- Uninformative priors: with few points (< 5) the posterior is wide and the 95% radius large (correct, but not very
+  useful).
 
-## Na avaliação do projeto
+## In the project's evaluation
 
-Bom em casos alongados (o melhor deles) e com ruído alto; fraco em **duas entradas** (erro de dezenas de metros, pois
-a média fica entre os dois grupos). Como é estocástico, os números variam entre execuções.
+Good on elongated cases (the best there) and high noise; weak on **two entrances** (tens of metres, as the mean lands
+between the groups). Being stochastic, the numbers vary between runs.
 
-## Referências
+## References
 
-- Gelman et al., *Bayesian Data Analysis*, 3ª ed. (MCMC, R-hat, misturas de escala).
-- Metropolis et al. (1953); Hastings (1970), algoritmo de Metropolis-Hastings.
+- Gelman et al., *Bayesian Data Analysis*, 3rd ed. (MCMC, R-hat, scale mixtures).
+- Metropolis et al. (1953); Hastings (1970), the Metropolis-Hastings algorithm.
 - Gelman & Rubin (1992), "Inference from iterative simulation using multiple sequences".

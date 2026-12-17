@@ -1,36 +1,38 @@
-# BootstrapSolver: bootstrap da mediana geométrica
+**English** | [Português](README.pt-BR.md)
 
-Nome no sistema: `BootstrapSolver` · Classes: `BootstrapSolver`, `BootstrapEstimator`
+# BootstrapSolver: bootstrap of the geometric median
 
-## Resumo
+System name: `BootstrapSolver` · Classes: `BootstrapSolver`, `BootstrapEstimator`
 
-Reamostra as observações com reposição (200 vezes), calcula a mediana geométrica de cada amostra e devolve a mediana
-(por coordenada) dessas estimativas. É estocástico e informa um **raio de 95%**.
+## Summary
 
-## Algoritmo
+Resamples the observations with replacement (200 times), computes the geometric median of each sample and returns the
+coordinate-wise median of those estimates. It is stochastic and reports a **95% radius**.
 
-1. Sorteia $n$ pontos com reposição.
-2. Calcula a mediana geométrica da amostra (Weiszfeld).
-3. Repete 200 vezes; a resposta é a mediana das estimativas.
-4. O raio de 95% é a distância que contém 95% das estimativas em torno da resposta.
+## Algorithm
 
-Aceita uma semente (`seed`) para resultados reproduzíveis; sem ela, cada execução varia um pouco.
+1. Draw $n$ points with replacement.
+2. Compute the geometric median of the sample (Weiszfeld).
+3. Repeat 200 times; the answer is the median of the estimates.
+4. The 95% radius is the distance from the answer holding 95% of the estimates.
 
-## Confiança
+It accepts a `seed` for reproducible results; without one each run differs slightly.
 
-Fração de pontos a no máximo $\max(2\cdot\text{mediana das distâncias},\ 1\text{ m})$ da estimativa.
+## Confidence
 
-## Vantagens
+Share of points within $\max(2\cdot\text{median of the distances},\ 1\text{ m})$ of the estimate.
 
-- Mede a incerteza sem assumir distribuição.
-- Robusto como a mediana geométrica.
+## Advantages
 
-## Desvantagens
+- Measures uncertainty without assuming a distribution.
+- As robust as the geometric median.
 
-- Precisão quase igual à do `GeoMedianSolver`: o ganho é o raio, não o centro.
-- Em duas entradas fica puxado para o grupo menor (~7 m).
+## Disadvantages
 
-## Limitações
+- Accuracy almost equal to `GeoMedianSolver`: the gain is the radius, not the centre.
+- With two entrances it is pulled towards the smaller group (~7 m).
 
-- Assume um único local.
-- Com poucos pontos o raio é pouco confiável.
+## Limitations
+
+- Assumes a single place.
+- With few points the radius is unreliable.

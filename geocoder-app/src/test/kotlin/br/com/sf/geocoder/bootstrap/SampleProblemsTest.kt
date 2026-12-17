@@ -34,7 +34,7 @@ class SampleProblemsTest {
 	@Test
 	fun `synthetic examples cover Fortaleza, Sao Paulo, New York and England`() {
 		val names = SampleProblems.synthetic().map { it.name }
-		listOf("Fortaleza", "São Paulo", "Nova York", "Inglaterra").forEach { region ->
+		listOf("Fortaleza", "São Paulo", "New York", "England").forEach { region ->
 			assertTrue(names.count { region in it } >= 3, "expected at least 3 examples for $region")
 		}
 	}
@@ -49,10 +49,10 @@ class SampleProblemsTest {
 
 	@Test
 	fun `the true location is written in the name and the cluster is centered on it`() {
-		val problem = SampleProblems.synthetic().first { "Cluster único" in it.name }
+		val problem = SampleProblems.synthetic().first { "Single cluster" in it.name }
 		val (lat, lng) =
 			problem.name
-				.substringAfter("verdade ")
+				.substringAfter("truth ")
 				.split(',')
 				.map { it.toDouble() }
 		val mean = Coordinate(problem.points.map { it.lat }.average(), problem.points.map { it.lng }.average())
@@ -64,7 +64,7 @@ class SampleProblemsTest {
 		val problem = SampleProblems.synthetic().first { "Outliers" in it.name }
 		val (lat, lng) =
 			problem.name
-				.substringAfter("verdade ")
+				.substringAfter("truth ")
 				.split(',')
 				.map { it.toDouble() }
 		val truth = Coordinate(lat, lng)
@@ -85,7 +85,7 @@ class SampleProblemsTest {
 		val problems = SampleProblems.real(csv)
 
 		assertEquals(listOf(2, 1), problems.map { it.points.size })
-		assertEquals("[Real] Fortaleza · cliente 01 · 2 pts", problems[0].name)
+		assertEquals("[Real] Fortaleza · customer 01 · 2 pts", problems[0].name)
 		problems.forEach { assertFalse("SILVA" in it.name || "PEREIRA" in it.name) }
 	}
 

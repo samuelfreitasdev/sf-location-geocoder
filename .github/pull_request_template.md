@@ -13,3 +13,4 @@
 
 <!-- How you verified it. -->
 - [ ] `CHANGELOG.md` updated for user-visible changes
+- [ ] Docs and UI texts updated in English and Portuguese

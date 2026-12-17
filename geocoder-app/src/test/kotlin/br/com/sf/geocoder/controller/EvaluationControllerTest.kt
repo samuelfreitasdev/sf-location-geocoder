@@ -73,7 +73,7 @@ class EvaluationControllerTest {
 			webTestClient
 				.post()
 				.uri("/api/problems")
-				.bodyValue(GeocoderProblem(0L, "Recomendação", points))
+				.bodyValue(GeocoderProblem(0L, "Recommendation", points))
 				.exchange()
 				.expectStatus()
 				.isCreated

@@ -1,68 +1,69 @@
-# GeoMedianSolver: mediana geométrica (Weiszfeld)
+**English** | [Português](README.pt-BR.md)
 
-Nome no sistema: `GeoMedianSolver` · Classes: `GeoMedianSolver`, `GeometricMedian`
+# GeoMedianSolver: geometric median (Weiszfeld)
 
-## Resumo
+System name: `GeoMedianSolver` · Classes: `GeoMedianSolver`, `GeometricMedian`
 
-Devolve o ponto que **minimiza a soma das distâncias** a todas as observações. É a generalização da mediana para duas
-dimensões: robusta, sem parâmetros e determinística. Serve de **linha de base** para comparar os demais.
+## Summary
 
-## A ideia
+Returns the point that **minimizes the sum of distances** to all observations. It generalizes the median to two
+dimensions: robust, parameter-free and deterministic. It is the **baseline** to compare the others against.
 
-A média aritmética minimiza a soma dos **quadrados** das distâncias, e por isso um ponto muito distante a puxa
-com força. A mediana geométrica minimiza a soma das distâncias simples:
+## Idea
+
+The arithmetic mean minimizes the sum of **squared** distances, so a very distant point pulls it hard. The geometric
+median minimizes the sum of plain distances:
 
 $$
 \hat\mu = \arg\min_{p}\ \sum_{i=1}^{n}\lVert p - z_i\rVert
 $$
 
-O ponto de ruptura (fração de pontos arbitrariamente ruins que ela tolera) é **50%**, contra 0% da média.
+Its breakdown point (share of arbitrarily bad points it tolerates) is **50%**, against 0% for the mean.
 
-## Algoritmo de Weiszfeld
+## Weiszfeld's algorithm
 
-Não há fórmula fechada; usa-se uma média ponderada iterativa, começando no centróide:
+There is no closed form; it is an iterative weighted mean starting at the centroid:
 
 $$
 p_{k+1} = \frac{\sum_i z_i / \lVert p_k - z_i\rVert}{\sum_i 1 / \lVert p_k - z_i\rVert}
 $$
 
-Pontos mais próximos pesam mais (peso $1/d$). Para quando o deslocamento fica < 0,1 mm (máx. 200 iterações). Se a
-estimativa cair exatamente sobre uma observação, a distância é limitada inferiormente por $10^{-9}$ para evitar divisão
-por zero.
+Closer points weigh more (weight $1/d$). It stops when the displacement is < 0.1 mm (at most 200 iterations). If the
+estimate falls exactly on an observation, the distance is bounded below by $10^{-9}$ to avoid dividing by zero.
 
-## Confiança
+## Confidence
 
-Fração de pontos a no máximo $\max(2\cdot\text{mediana das distâncias},\ 1\text{ m})$ da estimativa.
+Share of points within $\max(2\cdot\text{median of the distances},\ 1\text{ m})$ of the estimate.
 
-## Complexidade
+## Complexity
 
-$O(n\cdot\text{iter})$, rápido.
+$O(n\cdot\text{iter})$, fast.
 
-## Vantagens
+## Advantages
 
-- **Sem parâmetros** a ajustar; resultado reproduzível.
-- Robusto: até metade dos pontos pode estar errada sem arrastar a estimativa para longe.
-- Simples de explicar e de auditar; ótima baseline.
+- **No parameters** to tune; reproducible.
+- Robust: up to half of the points may be wrong without dragging the estimate far.
+- Easy to explain and audit; a great baseline.
 
-## Desvantagens
+## Disadvantages
 
-- Não distingue ruído de sinal: outliers pesam menos que na média, mas ainda pesam (por isso ~1,5 m onde outros
-  chegam a 1,4 m).
-- Em **duas entradas** fica puxada para o grupo menor (erro de ~7 m no exemplo, contra ~0,6 m dos solvers de
-  densidade/consenso).
-- Sem medida de incerteza própria além da fração de pontos próximos.
+- Does not tell noise from signal: outliers weigh less than in the mean but still weigh (hence ~1.5 m where others reach
+  1.4 m).
+- With **two entrances** it is pulled towards the smaller group (~7 m of error, against ~0.6 m for density/consensus
+  solvers).
+- No uncertainty measure beyond the share of nearby points.
 
-## Limitações
+## Limitations
 
-- Assume um único local (unimodal).
-- Convergência de Weiszfeld é linear e pode ser lenta perto de uma observação; aqui limitada a 200 iterações.
-- Plano local, áreas de poucos km.
+- Assumes a single place (unimodal).
+- Weiszfeld converges linearly and may be slow near an observation; capped at 200 iterations here.
+- Local plane, areas of a few km.
 
-## Na avaliação do projeto
+## In the project's evaluation
 
-Terceiro em erro médio (~3,9 m, pior caso 14 m); é o solver que menos surpreende.
+Third best mean error (~3.9 m, worst case 14 m); the least surprising solver.
 
-## Referências
+## References
 
 - Weiszfeld (1937); Vardi & Zhang (2000), "The multivariate L1-median and associated data depth".
-- Lopuhaä & Rousseeuw (1991), pontos de ruptura de estimadores de localização.
+- Lopuhaä & Rousseeuw (1991), breakdown points of location estimators.

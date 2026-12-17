@@ -1,3 +1,5 @@
+**English** | [Português](CODE_OF_CONDUCT.pt-BR.md)
+
 # Code of Conduct
 
 ## Our pledge

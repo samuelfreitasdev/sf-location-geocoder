@@ -1,3 +1,5 @@
+**English** | [Português](README.pt-BR.md)
+
 # Smart Geocoder Inference Engine
 
 Estimate where a place really is from a history of noisy coordinates. Kotlin + Spring Boot (WebFlux) + Apache Camel +
@@ -25,7 +27,7 @@ the solver that did best on that kind.
 - **Live updates** over WebSocket while a solver runs, with cancel and clean.
 - **Address search** worldwide (OpenStreetMap Nominatim) to place or check points on the map.
 - **Example problems** in New York, Fortaleza, São Paulo and England, created at startup in the `dev` profile.
-- Portuguese and English interface, light and dark themes, responsive down to a phone.
+- English (default) and Portuguese interface, light and dark themes, responsive down to a phone.
 
 ## Solvers
 
@@ -138,7 +140,7 @@ The project uses a [hexagonal architecture](https://jmgarridopaz.github.io/conte
 
 ## Documentation
 
-The guides are in Portuguese:
+Every document is available in English and Portuguese (`*.pt-BR.md`):
 
 - [Architecture](docs/architecture.md): modules, ports, the flow of a solve, persistence;
 - [API](docs/api.md): endpoints, payloads, WebSocket;
@@ -164,4 +166,4 @@ Released under the [MIT License](LICENSE).
 
 - Coverage is measured with JaCoCo; `build` fails when a module drops below its floor.
 - The REST contract is guarded by `ApiContractTest` (backend) and `contract.test.ts` (web client).
-- To add a solver, see [geocoder-solvers/README.md](geocoder-solvers/README.md#como-adicionar-um-solver).
+- To add a solver, see [geocoder-solvers/README.md](geocoder-solvers/README.md#adding-a-solver).

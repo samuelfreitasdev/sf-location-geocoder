@@ -1,3 +1,5 @@
+**English** | [Português](SECURITY.pt-BR.md)
+
 # Security Policy
 
 ## Supported versions

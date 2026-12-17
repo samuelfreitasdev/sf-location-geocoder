@@ -1,6 +1,9 @@
+**English** | [Português](CONTRIBUTING.pt-BR.md)
+
 # Contributing
 
-Thanks for your interest in improving the geocoder. Bug reports, ideas, docs and code are all welcome.
+Thanks for your interest in improving the geocoder. Bug reports, ideas, docs and code are all welcome, in English
+or Portuguese.
 
 ## Ground rules
 
@@ -31,11 +34,12 @@ More detail lives in [docs/](docs/): architecture, API, evaluation and developme
 5. Changed the REST API on purpose? Update the contract with
    `UPDATE_API_CONTRACT=true ./gradlew :geocoder-app:test --tests '*ApiContractTest'` and `npm run generate-ts-api`.
 6. Changed the schema? Add a new Flyway migration for both `postgres` and `h2`; never edit an applied one.
-7. Open a pull request using the template. CI must be green.
+7. Docs and UI texts: update English **and** Portuguese.
+8. Open a pull request using the template. CI must be green.
 
 ## Adding a solver
 
-Follow [geocoder-solvers/README.md](geocoder-solvers/README.md#como-adicionar-um-solver). Include unit tests and the
+Follow [geocoder-solvers/README.md](geocoder-solvers/README.md#adding-a-solver). Include unit tests and the
 `META-INF/services` registration.
 
 ## Commit messages and releases
