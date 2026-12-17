@@ -1,164 +1,180 @@
 **English** | [Português](README.pt-BR.md)
 
-# KdeSolver: mode of the kernel density (mean-shift)
+# KdeSolver: the top of the mountain
 
-System name: `KdeSolver` · Classes: `KdeSolver`, `KernelDensityEstimator`
+Classes in the code: `KdeSolver`, `KernelDensityEstimator`
 
-## Summary
+## 1. What this solver does
 
-Builds a **density surface** from the points (a smooth "mountain" where points are many) and returns its **highest
-peak**. It assumes no shape for the distribution, only that the true place is where points concentrate most.
-Deterministic.
+Imagines a small pile over each coordinate, adds them all and returns the highest top.
 
-## Analogy
+## 2. Before you start
 
-Each point drops a small pile of sand on the map. Where points are many, the piles add up into a mountain. The answer is
-the highest top.
+These ideas apply to every solver:
 
-## The maths, step by step
+- **Input:** the coordinates recorded for one place, each with latitude and longitude. **Output:** a single coordinate, the
+  most likely one, and a **confidence** from 0 to 1.
+- **n:** the number of coordinates in the input. With 40 coordinates, `n = 40`.
+- **Metres instead of degrees:** before any calculation each coordinate becomes a position `x` (metres east) and `y`
+  (metres north) from the middle of the points. The answer is converted back at the end.
+- **Distance:** between two positions it is Pythagoras' theorem: `√(difference in x² + difference in y²)`. `²` means "the
+  number times itself" and `√` is the square root.
+- **Mean:** sum divided by count. **Median:** the middle value after sorting. For `10, 11, 12, 13, 100` the mean is 29.2
+  and the median is 12.
+- **Wrong point (outlier):** a coordinate very far from the others.
 
-**The pile** is a bell curve: 1 at the point itself, falling with distance. The mountain's height at a place `p` is the sum
-of all piles:
+Words specific to this solver:
+
+- **KDE:** short for "kernel density estimation". The **kernel** is the shape of the pile.
+- **Density:** how bunched the points are at a place.
+- **h (bandwidth):** the size of each pile, in metres.
+- **Mean-shift:** the way to climb the mountain, "shift to the mean".
+- **σ ("sigma"):** how far points usually sit from the centre.
+
+## 3. The idea as an analogy
+
+Each point pours some sand on the map. Where points are many, sand piles up. The highest top is the answer.
+
+## 4. The maths, step by step
+
+### Step 1: the shape of a pile
+
+The height a point puts at a place depends on the distance `d` between them:
 
 ```text
-height(p) = Σ exp( −dᵢ² / 2h² )
+height = exp(−d² / (2 × h²))
 ```
 
-**`h` is the width of a pile.** Too small and every point is a peak; too large and everything is one hill. Silverman's
-rule picks `h = σ × n^(−1/6)`: more points, thinner piles. To stop gross errors widening `h`, `σ` is the smaller of the
-standard deviation and the middle range of the data (25% to 75%) divided by 1.34.
+`exp(x)` is the number 2.718 raised to `x`. At the point itself (`d = 0`) the height is 1. At distance `h` it is 0.61. At
+`2 × h`, 0.14. At `3 × h`, almost 0.
 
-**How to climb?** With **mean-shift**: stand somewhere, look around giving more weight to near points, and move to their
-weighted mean. Repeat.
+### Step 2: adding the piles
+
+The mountain's height at a place is the sum of the heights from all points (`Σ` means "add over all").
 
 ```text
-weight = exp(−d² / 2h²)
-new p  = Σ(weight × point) / Σ weight
+mountain(place) = Σ exp(−dᵢ² / (2 × h²))          (dᵢ is the distance to point number i)
 ```
 
-## Implementation, step by step
+### Step 3: choosing the width `h`
+
+Too small an `h` makes every point a peak. Too large merges everything into one hill. We use a known rule (Silverman's):
 
 ```text
-INPUT:  list of n coordinates (lat, lng)
-OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
+h = σ × n^(−1/6)
+```
+
+`n^(−1/6)` means "1 divided by the sixth root of `n`". With 64 points the sixth root is 2 (because `2×2×2×2×2×2 = 64`), so
+`h = σ / 2`. More points, thinner piles.
+
+So that absurd points do not enlarge `h`, `σ` is the smaller of two values: the **standard deviation** (the typical gap from
+the mean) and the **width of the middle half** of the data (from the point at 25% to the one at 75% of the sorted list)
+divided by 1.34.
+
+### Step 4: climbing the mountain
+
+Standing somewhere, we look at the points around. We take a mean where each point weighs the height it puts there, and walk
+to that mean. Repeating, we reach a top.
+
+```text
+weight = exp(−d² / (2 × h²))
+new place = Σ(weight × point) / Σ weight
+```
+
+## 5. The algorithm
+
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: "climb" means repeating step 4.
+```text
+INPUT:  list of n coordinates (latitude, longitude)
+OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
         (empty list: confidence 0; a single point: that point, confidence 1)
-PARAMETERS: automatic width h; up to 100 steps per climb
 
-1. convert to metres; compute h (at least 0.5 m)
-2. from every starting point:
-     climb with mean-shift (up to 100 steps, or until moving under 1 cm)
-     measure the height at the top reached
+1. convert to metres; compute h (never less than 0.5 m)
+2. for each of the n points, used as a starting point:
+     climb until moving less than 0.01 m (at most 100 steps)
+     compute the mountain's height at the top found
 3. the answer is the highest top
-4. confidence = share of points within 4h of the top
+4. confidence = share of points within 4 × h of that top
 ```
-
 Starting from every point guarantees no hill is missed.
 
-## Computational cost
+## 6. What it costs to run
 
-- **Time:** `O(k·n²), with k ≤ 100`
-- **Memory:** O(n)
-- **Quadratic**: 10 times the points, 100 times the work. It scales the worst here.
+Here "cost" means **how much work** the computer does, and how that work grows with more coordinates. It is not the
+time in seconds, which depends on the computer.
 
-| Step | Cost |
-|---|---|
-| compute h (sorting) | O(n log n) |
-| one mean-shift step | O(n) |
-| one climb of up to k steps | O(k·n) |
-| one climb per point | O(k·n²) |
+We count **point computations**: each one is looking at one coordinate and doing a few small sums with it (such as
+measuring a distance).
 
-For many points: climb from a sample only, or use a grid. On the notation, see [how to read the cost](../README.md#computational-cost).
+### The letters in this section
 
-## Reusing it for another problem
+| Letter | What it means | Value here |
+|---|---|---|
+| `n` | number of coordinates in the input | depends on the data |
+| `k` | number of steps of one climb | at most 100 |
 
-Use it for heat maps, rush hours (the data are times instead of coordinates) or the most common price of a product. Tune
-`h`, the parameter that changes the result most.
+### Building the count
 
-New to the maths? Start with the [basics](../README.md#basic-maths-used-by-all-solvers).
+1. One climbing step weighs all `n` points: **n computations**.
+2. A climb has up to `k` steps: **k × n**.
+3. There is one climb for each of the `n` points: **n × k × n = k × n²**, where `n²` is `n × n`.
+4. In the worst case: **100 × n²**.
 
-## Technical reference
+### An example with numbers
 
-### Idea
+With 40 points: `100 × 40 × 40 = 160,000` computations. With 400 points (10 times more): `16 million` (100 times more).
 
-Kernel density estimation (KDE) puts a small Gaussian on each observation and adds them up:
+### Big O notation
 
-$$
-\hat f(p) = \frac{1}{n\,h^2\,2\pi}\sum_{i=1}^{n}\exp\!\Big(-\tfrac{1}{2}\big\lVert (p-z_i)/h\big\rVert^2\Big)
-$$
+Programmers summarise cost with **Big O notation**: `O(…)` says how work grows, leaving fixed numbers aside. Inside it, the dot `·` means "times". `O(n)` means
+"twice the points, twice the work"; `O(n²)` means "twice the points, four times the work"; `n·log n` is the cost of putting
+`n` numbers in order, a little more than `n`.
 
-where $h$ is the **bandwidth**. The global mode of $\hat f$ is the estimate.
+In this solver: `O(k·n²)`. It grows the worst in the project: 10 times the points, 100 times the work.
 
-### Algorithm
+### Memory
 
-1. **Projection** to a plane in metres around the centroid.
-2. **Bandwidth** by Silverman's rule in 2D, with a robust spread:
+That is how much space the computer needs to keep data while it works.
 
-$$
-h = \max\!\big(0.5,\ \bar\sigma\, n^{-1/6}\big),\qquad
-\bar\sigma = \tfrac12\big(\sigma_x + \sigma_y\big),\quad
-\sigma_k = \min\!\Big(\mathrm{std}_k,\ \tfrac{\mathrm{IQR}_k}{1.34}\Big)
-$$
+We keep `x` and `y` of each point: `O(n)`.
 
-   Taking the minimum of the standard deviation and IQR/1.34 keeps outliers from inflating $h$.
-3. **Mean-shift** from every point: repeat $p \leftarrow \dfrac{\sum_i w_i z_i}{\sum_i w_i}$ with
-   $w_i=\exp\!\big(-\tfrac12\lVert (p-z_i)/h\rVert^2\big)$ until the displacement is < 1 cm (at most 100 iterations).
-   Each climb converges to a local mode.
-4. Among the modes found, take the one with the **highest density** $\hat f$.
+## 7. Strengths
 
-### Confidence
+- Assumes no shape for the data.
+- With two entrances it picks the busier one.
+- Always gives the same answer.
 
-Share of points within $4h$ of the mode (about 2 sigmas, since $h \approx \sigma/2$).
+## 8. Weaknesses and limitations
 
-### Advantages
+- The result changes a lot with `h`.
+- Does poorly in long places and with very few points.
+- Gets slow with many points.
+- The confidence is only the share of nearby points, not a chance.
 
-- **Non-parametric:** assumes neither a single cluster nor Gaussianity.
-- Naturally **multimodal**: with two entrances it returns the denser one, not the middle.
-- Deterministic, no sampling or seed.
-- Robust to isolated outliers (they create no relevant peak).
+## 9. Using it for another problem
 
-### Disadvantages
+Use it for heat maps, to find the rush hour (the data are times) or the most common price of a product. The setting that
+matters most is `h`.
 
-- Sensitive to the bandwidth: too small creates spurious peaks, too large merges groups.
-- On elongated data Silverman's (isotropic) rule picks an $h$ that fits neither direction; it is the worst solver there
-  (~49 m of error).
-- With few points (< 5) the density is irregular and the peak unstable (~17 m on the 4-point case).
+## 10. How it did in the project tests
 
-### Limitations
+About 0.6 m with two entrances; about 49 m in long places.
 
-- A single $h$ for the whole set (no adaptive width).
-- Climbing from every point is quadratic: unsuited to tens of thousands of points without sampling.
-- The confidence is only a share of nearby points, not a probability.
-- Local plane: meant for areas of a few km.
+## 11. To learn more
 
-### In the project's evaluation
-
-Good on two entrances (0.6 m) and clean clusters; poor on elongated places and few points.
-
-### References
-
-- Silverman (1986), *Density Estimation for Statistics and Data Analysis*.
-- Fukunaga & Hostetler (1975); Comaniciu & Meer (2002), "Mean shift: a robust approach toward feature space analysis".
+Silverman (1986), *Density Estimation*; Comaniciu and Meer (2002), on mean-shift.
 
 ## Symbols
 
 | Symbol | Meaning |
 |---|---|
-| `n` | number of points |
-| `Σ` | summation: add over all items |
-| `O(…)` | Big O: how cost grows as the input grows |
-| `σ (sigma)` | typical spread (noise) of the points around the centre |
-| `h` | bandwidth: width of each pile |
-| `f(p)` | density (mountain height) at position p |
-| `p` | candidate position on the map |
-| `d, dᵢ` | distance from a point (number i) to the centre |
-| `zᵢ` | observed point number i |
-| `ω (omega)` | share of good points |
-| `exp(x), eˣ` | the number e (≈ 2.718) raised to x |
-| `π` | 3.14159… |
-| `‖a − b‖` | distance between a and b |
-| `≈, ≤, ≥` | approximately, at most, at least |
-| `^ (hat, e.g. μ̂, σ̂, f̂)` | value estimated from the data |
-| `k` | number of iterations |
-| `IQR` | interquartile range: width of the middle 50% of the data |
-| `std` | standard deviation |
-| `wᵢ` | weight of point i |
+| `n` | number of coordinates in the input |
+| `x, y` | position in metres east and north |
+| `d, dᵢ` | distance to a point (number i) |
+| `Σ` | add over all points |
+| `²` | the number times itself |
+| `σ (sigma)` | how far the GPS usually misses, in metres |
+| `exp(x)` | the number 2.718 raised to x |
+| `h` | size of each pile, in metres |
+| `k` | number of repetitions |
+| `O(…)` | how work grows when the input grows |

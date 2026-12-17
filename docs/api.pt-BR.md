@@ -5,6 +5,22 @@
 Base: `http://localhost:8080`. Contrato completo e interativo: `/swagger-ui.html`; especificação em `/v3/api-docs`
 (JSON). O cliente TypeScript do frontend é gerado dela (`npm run generate-ts-api`).
 
+## Palavras usadas neste documento
+
+Leia antes das tabelas.
+
+| Palavra | O que significa |
+|---|---|
+| **API REST** | o conjunto de endereços da web que outros programas chamam para usar o serviço |
+| **Rota** | o endereço de uma operação, como `/api/problems` |
+| **GET, POST, PUT, DELETE** | o tipo do pedido: ler, criar ou executar, alterar, apagar |
+| **`{id}`** | um espaço a preencher, aqui com o número do problema |
+| **JSON** | formato de texto para trocar dados, com pares `"nome": valor` |
+| **200, 201, 404** | códigos de resposta: deu certo, criado, não encontrado |
+| **Problema** | um lugar e a lista de coordenadas anotadas para ele |
+| **Solver** | um método que calcula a coordenada mais provável |
+| **Enfileirar** | colocar na fila para ser feito quando chegar a vez |
+
 ## Problemas
 
 | Método | Rota | Descrição |

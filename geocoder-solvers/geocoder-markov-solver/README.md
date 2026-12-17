@@ -1,228 +1,210 @@
 **English** | [Português](README.pt-BR.md)
 
-# MarkovSolver: Bayesian model with Metropolis-Hastings
+# MarkovSolver: the detective who measures their own doubt
 
-System name: `MarkovSolver` · Classes: `MarkovSolver`, `MetropolisHastings`
+Classes in the code: `MarkovSolver`, `MetropolisHastings`
 
-## Summary
+## 1. What this solver does
 
-Treats the true coordinate as an unknown random variable and computes its **posterior distribution** from the
-observations. The estimate is the mean of that distribution; as a bonus the solver reports a **95% radius** (region
-holding the true coordinate with 95% probability) and a convergence diagnostic. The distribution is explored by MCMC
-sampling (Markov chains), hence the name.
+Instead of giving just one point, it finds how likely each place is. So it answers "the centre is here, and with 95% chance
+within so many metres".
 
-It is one of the solvers that answer "how uncertain is the estimate?", and does so probabilistically.
+## 2. Before you start
 
-## Analogy
+These ideas apply to every solver:
 
-Looking for something in the dark, one step at a time. If the new spot explains the clues better, you move there. If it
-explains them worse, sometimes you still go. After a long time, the places you visited most are the most likely.
+- **Input:** the coordinates recorded for one place, each with latitude and longitude. **Output:** a single coordinate, the
+  most likely one, and a **confidence** from 0 to 1.
+- **n:** the number of coordinates in the input. With 40 coordinates, `n = 40`.
+- **Metres instead of degrees:** before any calculation each coordinate becomes a position `x` (metres east) and `y`
+  (metres north) from the middle of the points. The answer is converted back at the end.
+- **Distance:** between two positions it is Pythagoras' theorem: `√(difference in x² + difference in y²)`. `²` means "the
+  number times itself" and `√` is the square root.
+- **Mean:** sum divided by count. **Median:** the middle value after sorting. For `10, 11, 12, 13, 100` the mean is 29.2
+  and the median is 12.
+- **Wrong point (outlier):** a coordinate very far from the others.
 
-## The maths, step by step
+Words specific to this solver:
 
-**Bayes' question.** We do not ask "what is the centre?" but "how likely is each centre, given what I saw?".
+- **Probability:** a number from 0 to 1 measuring the chance of something.
+- **Bayes:** a rule for updating what we believe after seeing data.
+- **Posterior:** what we believe **after** seeing the data. It is what we want to compute.
+- **Sample:** a position visited and written down during the walk.
+- **Markov chain:** a walk where the next step depends only on where you are now.
+- **Metropolis-Hastings:** the rule for accepting or refusing each step.
+- **σ ("sigma"):** how many metres the GPS usually misses by. Here we do not know it either.
+- **Logarithm (`ln`):** a function that turns multiplications into sums: `ln(a × b) = ln a + ln b`.
+
+## 3. The idea as an analogy
+
+Looking for something in the dark, one step at a time. If the new spot explains the clues better, you go. If it explains
+them worse, sometimes you still go. The most visited places are the most likely.
+
+## 4. The maths, step by step
+
+### Step 1: turn the question around
+
+It is hard to answer "where is the centre?" directly. It is easy to answer "if the centre were **here**, how likely would the
+points I saw be?". Bayes' rule says that, with no initial preference for any place, the places that explain the points best
+are the most likely.
+
+### Step 2: how likely is one point
+
+We use the bell drawing: near the centre is common, far is rare. We mix two bells with the same centre:
 
 ```text
-chance of the centre, given the points  ∝  chance of the points, given the centre  ×  prior belief
+chance of the point = 0.8 × narrow bell (width σ)  +  0.2 × wide bell (width W)
 ```
 
-(`∝` means "proportional to". The prior here is neutral: any place is fine.)
-
-**Chance of one point.** 80% of the time it is a normal measurement (narrow bell, unknown width `σ`) and 20% an error
-(very wide bell, `W`, the total spread of the data):
+The narrow one stands for normal measurements (80%). The wide one for gross errors (20%). `W` is the spread of all points,
+at least 20 m. Each bell is computed like this, with `d` = distance from the point to the tested centre:
 
 ```text
-P(point) = 0.8 × bell(d, σ) + 0.2 × bell(d, W)
+bell(d, width) = exp(−d² / (2 × width²)) / (2 × 3.14159 × width²)
 ```
 
-The chance of **all** points is the product of the chances. Multiplying many small numbers gives zero in a computer, so
-we add logarithms instead (`ln(a×b) = ln a + ln b`).
+### Step 3: join all the points
 
-**The walk (Metropolis-Hastings).** Propose a new centre a little aside. Compute `ratio = P(new) / P(current)`. If it is 1
-or more, accept. If it is 0.5, accept with 50% chance. In code, with logarithms:
+The chance of seeing all points is the **product** of each one's chance. Multiplying many small numbers produces a number the
+computer rounds to zero. So we add logarithms, which keep the same comparison.
 
 ```text
-accept if ln(random between 0 and 1) < lnP(new) − lnP(current)
+score(place) = ln(chance of point 1) + ln(chance of point 2) + ...
 ```
 
-**Checking it worked (R-hat).** Four independent walkers. If all end in the same region, `R-hat ≈ 1`. It compares the
-spread inside each path with the difference between paths.
+### Step 4: the walk
 
-## Implementation, step by step
+We propose a new place a little aside and compare. Let `ratio = chance at the new / chance at the current`.
+
+- `ratio` 1 or more: accept.
+- `ratio = 0.5`: accept half of the time.
+
+With logarithms, the code computes:
 
 ```text
-INPUT:  list of n coordinates (lat, lng)
-OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
-        and 95% radius in metres
-        (empty list: confidence 0; 1 or 2 points: the mean, confidence 1 or 0.5)
-PARAMETERS: 4 chains; 1000 warm-up + 3000 kept steps; optional seed
+accept if ln(random number between 0 and 1) < score(new) − score(current)
+```
 
-1. with fewer than 3 points return the mean (no sampling)
-2. convert to metres; compute the initial width and W (at least 20 m)
+The same is done for the width `σ`: propose a new value and accept or not.
+
+### Step 5: the result
+
+The answer is the **mean** of the positions written down. The 95% radius is the distance from the answer holding 95 out of
+every 100 of them.
+
+The **confidence** is the share of points that seem to come from the narrow bell, that is, that look like normal measurements.
+
+### Step 6: check
+
+Four independent walks must reach the same region. The number **R-hat** compares how much the four walks differ from each
+other with how much each one spreads. Near 1 they agree. From 1.1 on we do not trust it, and the confidence becomes 0.
+
+## 5. The algorithm
+
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: a **chain** is one walk; **warm-up** is the first steps, thrown away because the walk is still on
+its way to the right region.
+```text
+INPUT:  list of n coordinates (latitude, longitude)
+OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
+        and a 95% radius in metres
+        (empty list: confidence 0; 1 or 2 points: their mean, confidence 1 or 0.5)
+
+1. with fewer than 3 points, answer their mean
+2. convert to metres; estimate the initial width and W
 3. for each of the 4 chains:
      start at a random point
      repeat 4000 times:
-        propose a new position; accept or not
-        propose a new σ (on a logarithmic scale); accept or not
-        during the first 1000 (warm-up): tune step sizes to accept ~30%
-        afterwards: store the position
-4. answer = mean of the stored positions
-5. 95% radius = distance holding 95% of them
-6. compute R-hat; if 1.1 or more, confidence 0
+         propose a new position; accept or refuse
+         propose a new σ; accept or refuse
+         during the first 1000 steps (warm-up):
+             every 50, tune the step size to accept about 30%
+         after warm-up: write down the position
+4. answer = mean of the written positions
+5. radius95 = distance holding 95% of the written positions
+6. compute R-hat; confidence = share of good points, or 0 if R-hat ≥ 1.1
 ```
+After warm-up the step size no longer changes, so the method stays mathematically correct.
 
-The step size stops changing after warm-up, otherwise the sampling is no longer statistically valid.
+## 6. What it costs to run
 
-## Computational cost
+Here "cost" means **how much work** the computer does, and how that work grows with more coordinates. It is not the
+time in seconds, which depends on the computer.
 
-- **Time:** `O(c·i·n), with c = 4 chains and i = 4000 steps`
-- **Memory:** O(n + c·i)
-- **Linear** in n, but with a **huge constant**: about 32,000 × n point computations.
+We count **point computations**: each one is looking at one coordinate and doing a few small sums with it (such as
+measuring a distance).
 
-| Step | Cost |
-|---|---|
-| evaluate the posterior once | O(n) |
-| each step (position and σ): two evaluations | O(n) |
-| 4 chains × 4000 steps | O(c·i·n) |
-| sort the 12,000 samples for the radius | fixed, independent of n |
+### The letters in this section
 
-That is why it is the slowest with few points, despite being linear. On the notation, see [how to read the cost](../README.md#computational-cost).
+| Letter | What it means | Value here |
+|---|---|---|
+| `n` | number of coordinates in the input | depends on the data |
+| `c` | number of chains (walks) | 4 |
+| `i` | number of steps of each chain | 1,000 + 3,000 = 4,000 |
 
-## Reusing it for another problem
+### Building the count
 
-It works whenever you can write "how likely is my data if the value were X": conversion rates, parameters of an epidemic,
-age of a sample. Replace only `logPosterior`; the walk and R-hat stay the same.
+1. Computing the score of one place means looking at the `n` points: **n computations**.
+2. Each step computes two scores (one for the position, one for `σ`): **2 × n**.
+3. A chain has `i` steps: **2 × i × n = 8,000 × n**.
+4. There are `c` chains: **4 × 8,000 × n = 32,000 × n**.
+5. Sorting the 12,000 written positions (4 × 3,000) to find the radius is a fixed cost that does not depend on `n`.
 
-New to the maths? Start with the [basics](../README.md#basic-maths-used-by-all-solvers).
+### An example with numbers
 
-## Technical reference
+With 40 points: `32,000 × 40 = 1.28 million` computations.
 
-### Idea
+### Big O notation
 
-Each historical coordinate is the truth plus an error (GPS, geocoder, a customer who marked the wrong spot). Instead of
-picking a rule (mean, median...), we write down how the data was generated and invert it with Bayes' theorem:
+Programmers summarise cost with **Big O notation**: `O(…)` says how work grows, leaving fixed numbers aside. Inside it, the dot `·` means "times". `O(n)` means
+"twice the points, twice the work"; `O(n²)` means "twice the points, four times the work"; `n·log n` is the cost of putting
+`n` numbers in order, a little more than `n`.
 
-$$
-p(\mu, \sigma \mid \text{data}) \;\propto\; p(\text{data} \mid \mu, \sigma)\; p(\mu)\; p(\sigma)
-$$
+In this solver: `O(c·i·n)`. Grows in a straight line with `n`, but the number multiplying `n` is huge. So it is the slowest with few points.
 
-- $\mu = (x, y)$: true position, in metres on a local plane (equirectangular projection around the centroid, error well
-  under 1 m for areas of a few km).
-- $\sigma$: typical noise of the observations.
-- Priors: $\mu$ uniform (no information) and $\log\sigma$ uniform on $[\ln 0.5;\ \ln 50\,000]$ (a scale prior that
-  favours no order of magnitude).
+### Memory
 
-### Likelihood: scale mixture
+That is how much space the computer needs to keep data while it works.
 
-Each point $z_i$ comes from a mixture of two isotropic Gaussians **centred on $\mu$**:
+The `n` points and the `c × i` positions: `O(n + c·i)`.
 
-$$
-p(z_i \mid \mu,\sigma) = (1-w)\,\mathcal{N}(z_i;\mu,\sigma^2 I) \;+\; w\,\mathcal{N}(z_i;\mu,W^2 I),
-\qquad w = 0.2
-$$
+## 7. Strengths
 
-where $W$ is the total (non-robust) spread of the data, fixed. The wide component gives **heavy tails**: a wrong
-geocoding 3 km away is reasonably likely under it, so it neither pulls $\mu$ nor inflates $\sigma$. It is the same
-principle as a Student t distribution, implemented as a scale mixture.
+- Reports the uncertainty (95% radius) and checks whether the computation worked.
+- Withstands wrong points without you setting a cut-off.
+- The answer does not depend on a single point.
 
-In log space (avoids *underflow*; longitudes such as -38° would break plain densities):
+## 8. Weaknesses and limitations
 
-$$
-\log p(\text{data}\mid\mu,\sigma) = \sum_i \ln\!\Big[(1-w)\tfrac{e^{-d_i^2/2\sigma^2}}{2\pi\sigma^2} + w\,\tfrac{e^{-d_i^2/2W^2}}{2\pi W^2}\Big],
-\quad d_i=\lVert z_i-\mu\rVert
-$$
+- Uses random draws: each run varies a little.
+- It is the slowest.
+- With two entrances the mean falls between them (tens of metres of error).
+- Assumes the same error in every direction.
+- Works for areas of a few kilometres.
 
-### Sampling: Metropolis-within-Gibbs
+## 9. Using it for another problem
 
-1. **Chains:** 4 independent chains, each starting at a random data point with a perturbed $\log\sigma$.
-2. **Position step:** propose $\mu' = \mu + \epsilon\,\mathcal{N}(0, s_\mu^2 I)$ and accept with probability
-   $\min\!\big(1,\ e^{\log p(\mu')-\log p(\mu)}\big)$ (symmetric proposal, so the posterior ratio is enough).
-3. **Scale step:** same, over $\log\sigma$ with step $s_\sigma$.
-4. **Burn-in (1,000 iterations):** steps $s_\mu, s_\sigma$ adapt every 50 iterations towards 30% acceptance,
-   $s \leftarrow s\cdot e^{(\text{acceptance} - 0.3)}$. **After burn-in the steps are frozen**, so the 3,000 samples kept
-   per chain form a valid Markov chain.
-5. **Estimate:** mean of the samples of all chains, projected back to lat/lng.
+Use it whenever you can write "how likely are my data if the value were X": a website's conversion rate, how fast a disease
+spreads. Replace only the scoring function; the walk and R-hat stay the same.
 
-### Convergence: Gelman-Rubin R-hat
+## 10. How it did in the project tests
 
-With $m$ chains of $n$ samples, $W$ the mean within-chain variance and $B$ the variance between chain means:
+The best in long places (about 3 m) and weak with two entrances. Numbers vary between runs.
 
-$$
-\hat R = \sqrt{\frac{\tfrac{n-1}{n}W + \tfrac{1}{n}B}{W}}
-$$
+## 11. To learn more
 
-Close to 1 means the chains explore the same distribution. The solver takes the largest $\hat R$ among $x$, $y$ and
-$\log\sigma$; if $\hat R \ge 1.1$ the **confidence is zeroed** (the result is still returned, but flagged).
-
-### Outputs
-
-| Field | Meaning |
-|---|---|
-| coordinate | posterior mean of $\mu$ |
-| `confidence` | mean share of points assigned to the narrow component (responsibility), or 0 if $\hat R \ge 1.1$ |
-| `radius95Meters` | 95th percentile of the distance between samples and mean: 95% credible radius |
-| `inliers` / `totalPoints` | `round(confidence * n)` / n |
-
-Small cases: 0 valid points → empty; 1 or 2 points → plain mean (confidence 1 or 0.5), no MCMC.
-
-### Advantages
-
-- Quantifies uncertainty (95% radius) and checks its own convergence.
-- Robust to moderate outliers with no manual threshold: the model "learns" $\sigma$ and what is noise.
-- Smooth estimate (posterior mean), not tied to a single observed point.
-- Explicit model: visible assumptions, easy to extend (priors, per-source weights).
-
-### Disadvantages
-
-- **Not deterministic** (unless a `seed` is given): runs differ slightly.
-- The slowest of all (~50 ms for tens of points, against a few ms for the others) with cost
-  $O(\text{chains}\times\text{iterations}\times n)$.
-- The posterior mean is **not robust to multimodality**: with two separate entrances it lands between them.
-
-### Limitations
-
-- Assumes **a single true place** with isotropic noise. Elongated places (campus, long street) get $\sigma$
-  overestimated in one direction.
-- The outlier share is fixed at 20% and the wide scale is fixed; much heavier contamination degrades the model.
-- Flat projection: valid for areas of a few km, not for data spread over hundreds of km.
-- Uninformative priors: with few points (< 5) the posterior is wide and the 95% radius large (correct, but not very
-  useful).
-
-### In the project's evaluation
-
-Good on elongated cases (the best there) and high noise; weak on **two entrances** (tens of metres, as the mean lands
-between the groups). Being stochastic, the numbers vary between runs.
-
-### References
-
-- Gelman et al., *Bayesian Data Analysis*, 3rd ed. (MCMC, R-hat, scale mixtures).
-- Metropolis et al. (1953); Hastings (1970), the Metropolis-Hastings algorithm.
-- Gelman & Rubin (1992), "Inference from iterative simulation using multiple sequences".
+Gelman et al., *Bayesian Data Analysis*; Metropolis (1953) and Hastings (1970); Gelman and Rubin (1992).
 
 ## Symbols
 
 | Symbol | Meaning |
 |---|---|
-| `n` | number of points |
-| `Σ` | summation: add over all items |
-| `O(…)` | Big O: how cost grows as the input grows |
-| `μ (mu)` | true centre to be estimated |
-| `σ (sigma)` | typical spread (noise) of the points around the centre |
-| `σ²` | variance: the standard deviation squared |
-| `d, dᵢ` | distance from a point (number i) to the centre |
-| `zᵢ` | observed point number i |
-| `N(z; μ, σ²)` | bell curve (normal distribution) with centre μ and variance σ², evaluated at z |
-| `W` | total spread of the data, width of the error bell |
-| `w` | weight of the error component (0.2) |
-| `π` | 3.14159… |
-| `∝` | proportional to |
-| `exp(x), eˣ` | the number e (≈ 2.718) raised to x |
-| `ln, log` | natural logarithm |
-| `R̂ (R-hat)` | agreement indicator between chains (close to 1 is good) |
-| `s_μ, s_σ` | step size of the random walk |
-| `B, W (in R-hat)` | variance between and within chains |
-| `‖a − b‖` | distance between a and b |
-| `∈` | belongs to (lies in the range) |
-| `≈, ≤, ≥` | approximately, at most, at least |
+| `n` | number of coordinates in the input |
+| `x, y` | position in metres east and north |
+| `d, dᵢ` | distance to a point (number i) |
+| `²` | the number times itself |
+| `σ (sigma)` | how far the GPS usually misses, in metres |
+| `exp(x)` | the number 2.718 raised to x |
+| `ln` | natural logarithm |
+| `W` | spread of all the points |
 | `c, i` | number of chains and of steps per chain |
-| `I` (in σ²I) | identity matrix: the same spread in every direction |
+| `O(…)` | how work grows when the input grows |

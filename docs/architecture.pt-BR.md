@@ -20,6 +20,24 @@ frameworks e conversa com o mundo por *ports* implementados em adaptadores.
                    └───────────────────────────┘
 ```
 
+## Palavras usadas neste documento
+
+Leia antes do restante.
+
+| Palavra | O que significa |
+|---|---|
+| **Domínio** | a parte do código com as regras do assunto (lugares, coordenadas, soluções), sem nada de banco ou web |
+| **Framework** | biblioteca pronta que dá a estrutura do programa, como o Spring Boot |
+| **Port** | uma interface: a lista do que o domínio precisa, sem dizer como é feito |
+| **Adaptador** | o código que cumpre um port usando uma tecnologia concreta |
+| **Arquitetura hexagonal** | organizar o código para o domínio só falar com o resto por ports |
+| **SPI** | a interface que um módulo novo implementa para se ligar ao sistema |
+| **ServiceLoader** | recurso do Java que encontra essas implementações sozinho |
+| **Coroutine** | tarefa leve que pode pausar enquanto espera, sem travar o programa |
+| **Fila e tópico** | fila: cada mensagem é tratada por um só; tópico: todos recebem |
+| **Scheduler** | um relógio que dispara tarefas em intervalos |
+| **Migration** | um arquivo que muda a estrutura do banco, aplicado uma única vez |
+
 ## Módulos
 
 | Módulo | Papel |

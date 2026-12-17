@@ -1,124 +1,182 @@
 [English](README.md) | **Português**
 
-# PsoSolver: enxame de partículas (PSO)
+# PsoSolver: o bando de pássaros
 
-Nome no sistema: `PsoSolver` · Classes: `PsoSolver`, `ParticleSwarm`
+Classes no código: `PsoSolver`, `ParticleSwarm`
 
-## Resumo
+## 1. O que este solver faz
 
-Um enxame de 30 partículas se move por 120 iterações para minimizar uma perda robusta (Cauchy), que quase ignora
-pontos distantes e por isso encontra a região mais densa. É estocástico.
+Solta 30 "exploradores" no mapa. Eles se movem, contam uns aos outros onde estão os melhores lugares e convergem para a
+resposta.
 
-## Analogia
+## 2. Antes de começar
 
-Um bando de pássaros procurando comida. Cada um lembra o melhor lugar que já achou e sabe qual é o melhor do bando.
+Estas ideias valem para todos os solvers:
 
-## A matemática, passo a passo
+- **Entrada:** as coordenadas anotadas para um mesmo lugar, cada uma com latitude e longitude. **Saída:** uma única
+  coordenada, a mais provável, e uma **confiança** de 0 a 1.
+- **n:** o número de coordenadas na entrada. Se há 40 coordenadas, `n = 40`.
+- **Metros em vez de graus:** antes das contas, cada coordenada vira uma posição `x` (metros para leste) e `y` (metros
+  para norte) a partir do meio dos pontos. A resposta é convertida de volta no fim.
+- **Distância:** entre duas posições é o teorema de Pitágoras: `√(diferença em x² + diferença em y²)`. O `²` quer dizer
+  "o número vezes ele mesmo" e `√` é a raiz quadrada.
+- **Média:** soma dividida pela quantidade. **Mediana:** o valor do meio depois de colocar em ordem. Em
+  `10, 11, 12, 13, 100`, a média é 29,2 e a mediana é 12.
+- **Ponto errado (outlier):** uma coordenada muito longe das outras.
 
-**O que significa "bom lugar"?** Damos uma **nota de erro** a cada lugar (quanto menor, melhor):
+Palavras próprias deste solver:
+
+- **PSO:** abreviação em inglês de "otimização por enxame de partículas".
+- **Otimizar:** procurar o melhor valor.
+- **Partícula:** um explorador, com uma posição e uma velocidade.
+- **Nota de erro (perda):** um número que diz quão ruim é um lugar. Menor é melhor.
+- **Logaritmo (`ln`):** função que cresce cada vez mais devagar.
+- **σ ("sigma"):** quantos metros o GPS costuma errar.
+
+## 3. A ideia em uma analogia
+
+Um bando procura comida. Cada pássaro lembra o melhor lugar que achou e sabe qual foi o melhor de todo o bando.
+
+## 4. A matemática, passo a passo
+
+### Passo 1: dar nota a um lugar
 
 ```text
-L(p) = Σ ln(1 + (dᵢ / σ)²)
+nota(lugar) = Σ ln(1 + (d / σ)²)
 ```
 
-O `ln` impede que pontos distantes mandem na nota. Com `d = σ` o ponto soma 0,7; com `d = 100σ` soma só 9,2 (ao
-quadrado puro somaria 10 000).
+`Σ` significa "some para todos os pontos" e `d` é a distância do lugar até um ponto. Dividir `d` por `σ` mede a distância
+em "quantos erros normais". O `ln` segura os pontos muito distantes:
 
-**O movimento.** Cada pássaro tem posição `x` e velocidade `v`:
+| Distância | Soma na nota com `ln` | Somaria sem `ln` |
+|---|--:|--:|
+| `σ` | 0,7 | 1 |
+| `10 × σ` | 4,6 | 100 |
+| `100 × σ` | 9,2 | 10 000 |
+
+`σ` é estimado como a mediana das distâncias até o ponto mediano, dividida por 1,177.
+
+### Passo 2: mover um explorador
+
+Cada explorador tem uma posição `x` e uma velocidade `v` (quanto ele anda por rodada). A cada rodada:
 
 ```text
-v = 0,72 × v                              // continuar na direção atual (inércia)
-  + 1,49 × r₁ × (meu_melhor − x)          // voltar ao meu melhor lugar
-  + 1,49 × r₂ × (melhor_do_bando − x)     // seguir o bando
+v = 0,72 × v                                (continua na direção em que ia)
+  + 1,49 × r₁ × (meu melhor − x)            (puxão para o melhor lugar dele)
+  + 1,49 × r₂ × (melhor do bando − x)       (puxão para o melhor lugar do grupo)
 x = x + v
 ```
 
-`r₁` e `r₂` são sorteios entre 0 e 1.
+`r₁` e `r₂` são números sorteados entre 0 e 1.
 
-**Exemplo numa reta:** `x = 0`, `v = 1`, meu melhor 2, melhor do bando 5, `r₁ = r₂ = 0,5`:
-`v = 0,72 + 1,49 + 3,73 ≈ 5,9`.
+### Passo 3: um exemplo numa linha
 
-## Implementação, passo a passo
+`x = 0`, `v = 1`, meu melhor = 2, melhor do bando = 5, `r₁ = r₂ = 0,5`:
 
 ```text
-ENTRADA: lista de n coordenadas (lat, lng)
-SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
-         (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
-PARÂMETROS: 30 partículas; 120 iterações; semente opcional
-
-1. converta para metros; σ = mediana(distâncias ao ponto mediano) / 1,177
-2. crie 30 partículas: a primeira na mediana, as outras perto de pontos sorteados
-3. repita 120 vezes, para cada partícula:
-     atualize a velocidade (limitada a um máximo) e a posição
-     calcule L; atualize o melhor próprio e o melhor do bando
-4. resposta = melhor do bando
-5. confiança = fração dos pontos a até 3σ
+v = 0,72×1 + 1,49×0,5×2 + 1,49×0,5×5 = 0,72 + 1,49 + 3,73 = 5,94
+x = 0 + 5,94 = 5,94
 ```
 
-Limitar a velocidade evita que as partículas "voem para fora do mapa".
+## 5. O algoritmo
 
-## Custo computacional
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: "melhor próprio" é o lugar de menor nota que aquele explorador já visitou.
+```text
+ENTRADA: lista de n coordenadas (latitude, longitude)
+SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
+         (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
 
-- **Tempo:** `O(P·I·n), com P = 30 partículas e I = 120 iterações`
-- **Memória:** O(n + P)
-- **Linear** em n: cerca de 3 600 × n cálculos de ponto.
+1. converta para metros; estime σ
+2. crie 30 partículas: uma no ponto mediano, as outras perto de pontos sorteados
+3. repita 120 rodadas; em cada uma, para cada partícula:
+     calcule a velocidade nova (com um limite máximo) e a posição nova
+     calcule a nota dessa posição
+     atualize o melhor próprio e o melhor do bando
+4. resposta = melhor do bando
+5. confiança = fração dos pontos a até 3 × σ
+```
+O limite de velocidade impede que uma partícula saia voando para longe do mapa.
 
-| Etapa | Custo |
-|---|---|
-| σ (medianas) | O(n log n) |
-| nota de uma posição | O(n) |
-| P partículas × I iterações | O(P·I·n) |
+## 6. Quanto custa rodar
 
-Mais partículas ou iterações melhoram a busca e custam na mesma proporção. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
+Aqui "custo" é **quanto trabalho** o computador faz, e como esse trabalho aumenta quando há mais coordenadas. Não é o
+tempo em segundos, que depende do computador.
 
-## Reaproveitando em outro problema
+Contamos **cálculos de ponto**: cada um é olhar uma coordenada e fazer algumas continhas com ela (como medir uma
+distância).
 
-Qualquer problema em que você consegue **dar uma nota** a uma solução formada por números: ajustar parâmetros de um
-modelo, posicionar antenas, calibrar um sensor. Troque `L` e o número de dimensões. Não precisa de derivadas.
+### As letras desta seção
 
-Novo em matemática? Comece pela [matemática básica](../README.pt-BR.md#matemática-básica-usada-em-todos-os-solvers).
+| Letra | O que significa | Valor aqui |
+|---|---|---|
+| `n` | número de coordenadas na entrada | depende dos dados |
+| `P` | número de partículas | 30 |
+| `I` | número de rodadas (o I é maiúsculo, de iterações) | 120 |
 
-## Referência técnica
+### Montando a conta
 
-### Algoritmo
+1. A nota de **um** lugar olha os `n` pontos: **n cálculos**.
+2. Em uma rodada, cada uma das `P` partículas calcula a sua nota: **P × n**.
+3. São `I` rodadas: **I × P × n**.
+4. Com os valores do projeto: `120 × 30 × n = 3 600 × n`.
 
-Perda: $\sum_i \ln(1 + (d_i/s)^2)$, com $s$ estimado pela mediana das distâncias. Cada partícula combina inércia (0,72),
-atração pela própria melhor posição e pela melhor do enxame (1,49).
+### Um exemplo com números
 
-Aceita uma semente (`seed`) para resultados reproduzíveis; sem ela, cada execução varia um pouco.
+Com 40 pontos: `3 600 × 40 = 144 000` cálculos.
 
-### Confiança
+### A notação O
 
-Fração de pontos a no máximo $3s$ da estimativa.
+Programadores resumem o custo com a **notação O**: `O(…)` diz como o trabalho cresce, deixando de lado os números fixos.
+Dentro dele, o ponto `·` significa "vezes".
+`O(n)` quer dizer "dobrou os pontos, dobrou o trabalho"; `O(n²)` quer dizer "dobrou os pontos, o trabalho ficou 4 vezes
+maior"; `n·log n` é o custo de colocar `n` números em ordem, um pouco mais que `n`.
 
-### Vantagens
+Neste solver: `O(P·I·n)`. Como `P` e `I` são fixos, o custo cresce em linha reta com `n`.
 
-- Aceita qualquer função de custo, sem derivadas.
-- Ótimo com outliers (menor erro na avaliação).
+### Memória
 
-### Desvantagens
+É quanto espaço o computador precisa para guardar dados enquanto calcula.
 
-- Sem medida de incerteza própria.
-- Pior em locais alongados (~16 m).
+Os `n` pontos e as `P` partículas: `O(n + P)`.
 
-### Limitações
+## 7. Pontos fortes
 
-- Assume um único local.
-- Em áreas muito espalhadas pode precisar de mais partículas.
+- Funciona com qualquer nota de erro, sem contas de cálculo avançado.
+- Ótimo com pontos errados.
+
+## 8. Pontos fracos e limitações
+
+- Não informa incerteza.
+- Vai mal em lugares compridos (cerca de 16 m).
+- Usa sorteio: varia um pouco a cada execução.
+- Em áreas muito grandes pode precisar de mais partículas.
+
+## 9. Usando em outro problema
+
+Serve para qualquer problema em que você consegue dar nota a uma solução feita de números: ajustar um modelo, posicionar
+antenas, calibrar um sensor. Troque a função de nota e o tamanho da posição.
+
+## 10. Como foi nos testes do projeto
+
+Erro médio de cerca de 4,3 m; cerca de 1,2 m com pontos errados.
+
+## 11. Para saber mais
+
+Kennedy e Eberhart (1995), artigo que apresentou o PSO.
 
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
 |---|---|
-| `n` | número de pontos |
-| `Σ` | somatório: some para todos os itens |
-| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
-| `L(p)` | nota de erro da posição p |
-| `d, dᵢ` | distância de um ponto (o de número i) até o centro |
-| `σ (sigma)` | espalhamento típico (ruído) dos pontos em torno do centro |
+| `n` | número de coordenadas na entrada |
+| `x, y` | posição em metros para leste e para norte |
+| `d, dᵢ` | distância até um ponto (o de número i) |
+| `Σ` | some para todos os pontos |
+| `²` | o número vezes ele mesmo |
+| `σ (sigma)` | quanto o GPS costuma errar, em metros |
+| `ln` | logaritmo natural |
 | `v, x` | velocidade e posição de uma partícula |
 | `r₁, r₂` | números sorteados entre 0 e 1 |
-| `ln, log` | logaritmo natural |
-| `P, I` | número de partículas e de iterações |
-| `s` | escala de ruído usada na perda (o mesmo σ) |
-| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |
+| `P, I` | número de partículas e de rodadas |
+| `log n` | quantas vezes se divide n ao meio até chegar em 1 |
+| `O(…)` | como o trabalho cresce quando a entrada cresce |

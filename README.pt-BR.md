@@ -7,6 +7,20 @@ Apache Camel + jOOQ, com um cliente web em Vue 3.
 
 ![Resolvendo um problema e comparando os solvers](docs/images/solve-all.gif)
 
+## Palavras usadas neste documento
+
+Você não precisa conhecer a área para ler o que vem a seguir.
+
+| Palavra | O que significa |
+|---|---|
+| **Coordenada** | um ponto no mapa, dado por latitude (norte-sul) e longitude (leste-oeste) |
+| **Geocodificação** | transformar um endereço escrito em uma coordenada |
+| **Solver** | um método que recebe várias coordenadas de um lugar e devolve a mais provável |
+| **Ruído** | o erro comum do GPS, que espalha os pontos em torno do lugar |
+| **Outlier** | um ponto muito errado, longe dos outros |
+| **API** | a porta por onde outros programas conversam com o serviço |
+| **WebSocket** | uma conexão que fica aberta para o servidor avisar novidades na hora |
+
 ## O que é?
 
 Dado um conjunto de coordenadas históricas do mesmo lugar, um *solver* estima a coordenada mais precisa, normalmente
@@ -30,19 +44,19 @@ de clientes) e determina uma coordenada precisa.
 
 ## Solvers
 
-Cada solver tem sua documentação com a ideia, as fórmulas, vantagens, desvantagens e limitações.
+Cada solver tem sua documentação que explica do zero a ideia, a matemática, o algoritmo, o custo e as limitações.
 
 | Solver | Como funciona | Docs |
 |---|---|---|
-| `GmmSolver` | Gaussiana (o lugar) + fundo uniforme (erros), ajustados por EM | [ler](geocoder-solvers/geocoder-gmm-solver/README.pt-BR.md) |
-| `RansacSolver` | Centro com maior consenso de pontos, refinado pela média | [ler](geocoder-solvers/geocoder-ransac-solver/README.pt-BR.md) |
-| `GeoMedianSolver` | Ponto que minimiza a soma das distâncias (Weiszfeld) | [ler](geocoder-solvers/geocoder-geomedian-solver/README.pt-BR.md) |
-| `BootstrapSolver` | Mediana geométrica de reamostragens, com raio de 95% (estocástico) | [ler](geocoder-solvers/geocoder-bootstrap-solver/README.pt-BR.md) |
-| `PsoSolver` | Enxame de partículas minimizando uma perda robusta (estocástico) | [ler](geocoder-solvers/geocoder-pso-solver/README.pt-BR.md) |
-| `AnnealingSolver` | Recozimento simulado sobre a mesma perda (estocástico) | [ler](geocoder-solvers/geocoder-annealing-solver/README.pt-BR.md) |
-| `DbscanSolver` | Centróide do maior cluster por densidade | [ler](geocoder-solvers/geocoder-dbscan-solver/README.pt-BR.md) |
-| `MarkovSolver` | Posterior bayesiana amostrada com Metropolis-Hastings, com raio de 95% | [ler](geocoder-solvers/geocoder-markov-solver/README.pt-BR.md) |
-| `KdeSolver` | Pico da densidade de kernel (mean-shift) | [ler](geocoder-solvers/geocoder-kde-solver/README.pt-BR.md) |
+| `GmmSolver` | Descobre quais pontos são bons e tira a média deles | [ler](geocoder-solvers/geocoder-gmm-solver/README.pt-BR.md) |
+| `RansacSolver` | Elege o ponto com mais vizinhos e tira a média deles | [ler](geocoder-solvers/geocoder-ransac-solver/README.pt-BR.md) |
+| `GeoMedianSolver` | Ponto com a menor soma de distâncias até todos | [ler](geocoder-solvers/geocoder-geomedian-solver/README.pt-BR.md) |
+| `BootstrapSolver` | Refaz o cálculo em 200 sorteios dos pontos; informa um raio de incerteza (usa sorteio) | [ler](geocoder-solvers/geocoder-bootstrap-solver/README.pt-BR.md) |
+| `PsoSolver` | 30 "exploradores" que trocam informação (usa sorteio) | [ler](geocoder-solvers/geocoder-pso-solver/README.pt-BR.md) |
+| `AnnealingSolver` | Um explorador que aceita piorar cada vez menos (usa sorteio) | [ler](geocoder-solvers/geocoder-annealing-solver/README.pt-BR.md) |
+| `DbscanSolver` | Meio do maior aglomerado de pontos | [ler](geocoder-solvers/geocoder-dbscan-solver/README.pt-BR.md) |
+| `MarkovSolver` | Passeio ao acaso que visita mais os lugares prováveis; informa um raio de 95% | [ler](geocoder-solvers/geocoder-markov-solver/README.pt-BR.md) |
+| `KdeSolver` | Topo mais alto de uma "montanha" formada pelos pontos | [ler](geocoder-solvers/geocoder-kde-solver/README.pt-BR.md) |
 
 Como escolher e como adicionar um novo: [geocoder-solvers/README.pt-BR.md](geocoder-solvers/README.pt-BR.md).
 

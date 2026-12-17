@@ -1,122 +1,191 @@
 **English** | [Português](README.pt-BR.md)
 
-# AnnealingSolver: simulated annealing
+# AnnealingSolver: cooling the metal
 
-System name: `AnnealingSolver` · Classes: `AnnealingSolver`, `SimulatedAnnealing`
+Classes in the code: `AnnealingSolver`, `SimulatedAnnealing`
 
-## Summary
+## 1. What this solver does
 
-A random walk over the same robust loss as PSO that accepts worse positions while the "temperature" is high, to escape
-local minima. It runs 4 restarts of 1500 steps. It is stochastic.
+An explorer walks at random looking for the place with the lowest error score. At first it accepts getting worse, to
+explore; later it accepts almost only improvements.
 
-## Analogy
+## 2. Before you start
 
-In metallurgy hot metal cools slowly to reach a good structure. Or: you want the deepest valley of a mountain range. At
-first you accept climbing to explore; later you only go down.
+These ideas apply to every solver:
 
-## The maths, step by step
+- **Input:** the coordinates recorded for one place, each with latitude and longitude. **Output:** a single coordinate, the
+  most likely one, and a **confidence** from 0 to 1.
+- **n:** the number of coordinates in the input. With 40 coordinates, `n = 40`.
+- **Metres instead of degrees:** before any calculation each coordinate becomes a position `x` (metres east) and `y`
+  (metres north) from the middle of the points. The answer is converted back at the end.
+- **Distance:** between two positions it is Pythagoras' theorem: `√(difference in x² + difference in y²)`. `²` means "the
+  number times itself" and `√` is the square root.
+- **Mean:** sum divided by count. **Median:** the middle value after sorting. For `10, 11, 12, 13, 100` the mean is 29.2
+  and the median is 12.
+- **Wrong point (outlier):** a coordinate very far from the others.
 
-The error score is the same as PSO's: `L(p) = Σ ln(1 + (dᵢ/σ)²)`. Take a random step and see how the score changed,
-`ΔL = L(new) − L(current)`:
+Words specific to this solver:
 
-- if `ΔL ≤ 0` (better), accept;
-- if worse, accept with probability `exp(−ΔL / T)`.
+- **Annealing:** heating a metal and cooling it slowly so it ends up well organised.
+- **Temperature `T`:** here it is just a number saying how much worsening we accept.
+- **Error score:** how bad a place is. Lower is better.
+- **Local minimum:** a place better than its neighbours but not the best of all.
+- **Restart:** beginning again from another place.
+- **σ ("sigma"):** how many metres the GPS usually misses by.
 
-**The temperature `T` sets the boldness.** For a worsening of 1: at `T = 2` it is accepted 61% of the time; at `T = 0.1`,
-0.005%.
+## 3. The idea as an analogy
 
-**Geometric cooling:** `T` falls by the same factor every time, from 2 to 0.001. The step size falls the same way, from "a
-quarter of the map" to `σ/50`.
+You want the deepest valley of a mountain range, in fog. At first you accept climbing so as not to get stuck in a shallow
+hole. Later you only go down.
+
+## 4. The maths, step by step
+
+### Step 1: the score of a place
 
 ```text
-T(k) = 2 × (0.001 / 2) ^ (k / 1500)
+score(place) = Σ ln(1 + (d / σ)²)
 ```
 
-## Implementation, step by step
+`Σ` means "add over all points", `d` is the distance from the place to a point and `ln` is the logarithm, which makes very
+distant points count little. `σ` is the median of the distances to the median point, divided by 1.177.
+
+### Step 2: taking a step
+
+We draw a nearby place and compute the difference `ΔL` (read "delta L", meaning "how much it changed"):
 
 ```text
-INPUT:  list of n coordinates (lat, lng)
-OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
+ΔL = score(new) − score(current)
+```
+
+If `ΔL` is zero or negative it improved (or tied): accept.
+
+### Step 3: and when it gets worse?
+
+We accept with chance `exp(−ΔL / T)`, where `exp(x)` is 2.718 raised to `x`. For a worsening of 1:
+
+| Temperature `T` | Chance of accepting |
+|--:|--:|
+| 2 | 61% |
+| 0.5 | 14% |
+| 0.1 | 0.005% |
+
+### Step 4: cooling
+
+The temperature starts at 2 and ends at 0.001. It is multiplied by the same factor at every step. At step number `j` (0 to
+1,499):
+
+```text
+T = 2 × (0.001 / 2)^(j / 1500)
+```
+
+At the start `j = 0` and `T = 2`. At the end `T` is close to 0.001. The step size shrinks the same way, from a quarter of the
+size of the points' area down to `σ / 50`.
+
+## 5. The algorithm
+
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: "best seen" is the lowest-score place found so far.
+```text
+INPUT:  list of n coordinates (latitude, longitude)
+OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
         (empty list: confidence 0; a single point: that point, confidence 1)
-PARAMETERS: 4 restarts of 1500 steps; optional seed
 
-1. convert to metres; compute σ
+1. convert to metres; estimate σ
 2. for each of the 4 restarts:
-     start at the median (first) or at a random point
+     start at the median point (first one) or at a random point
      repeat 1500 times:
-        compute T and the step size
-        propose position = current + Gaussian random × step
-        accept by the rule above
-        remember the best position seen
-3. answer = best position seen
-4. confidence = share of points within 3σ
+         compute the temperature and the step size
+         propose a new place, drawn near the current one
+         accept by the rule of steps 2 and 3
+         if the score is the lowest seen, keep the place
+3. answer = best seen
+4. confidence = share of points within 3 × σ
 ```
+Keeping the best seen matters, because the explorer may leave it later.
 
-Remembering the best position is essential, since the walker may leave it later.
+## 6. What it costs to run
 
-## Computational cost
+Here "cost" means **how much work** the computer does, and how that work grows with more coordinates. It is not the
+time in seconds, which depends on the computer.
 
-- **Time:** `O(R·I·n), with R = 4 restarts and I = 1500 steps`
-- **Memory:** O(n)
-- **Linear** in n: about 6,000 × n point computations.
+We count **point computations**: each one is looking at one coordinate and doing a few small sums with it (such as
+measuring a distance).
 
-| Step | Cost |
-|---|---|
-| σ (medians) | O(n log n) |
-| score of one position | O(n) |
-| R restarts × I steps | O(R·I·n) |
+### The letters in this section
 
-Minimal memory: it only keeps the current and the best position. On the notation, see [how to read the cost](../README.md#computational-cost).
+| Letter | What it means | Value here |
+|---|---|---|
+| `n` | number of coordinates in the input | depends on the data |
+| `R` | number of restarts | 4 |
+| `I` | number of steps in each restart (capital I, for iterations) | 1,500 |
+| `log n` | "logarithm of n": how many times n can be halved until reaching 1 | with n = 1,024 it is 10 |
 
-## Reusing it for another problem
+### Building the count
 
-Widely used for **ordering and combination** problems: travelling salesman routes, timetables, fitting pieces. Replace
-"random step" by a small change in the solution (swap two cities) and `L` by your problem's cost.
+1. The score of **one** place looks at the `n` points: **n computations**.
+2. Each step computes the score of a new place: **n computations per step**.
+3. A restart has `I` steps: **I × n = 1,500 × n**.
+4. There are `R` restarts: **R × I × n = 4 × 1,500 × n = 6,000 × n**.
+5. Before that, estimating `σ` requires sorting (about `n × log n`), much smaller than the rest.
 
-New to the maths? Start with the [basics](../README.md#basic-maths-used-by-all-solvers).
+### An example with numbers
 
-## Technical reference
+With 40 points: `6,000 × 40 = 240,000` computations.
 
-### Algorithm
+### Big O notation
 
-Loss: $\sum_i \ln(1 + (d_i/s)^2)$. A worse step is accepted with probability $e^{-\Delta/T}$. Temperature and step size
-decay geometrically.
+Programmers summarise cost with **Big O notation**: `O(…)` says how work grows, leaving fixed numbers aside. Inside it, the dot `·` means "times". `O(n)` means
+"twice the points, twice the work"; `O(n²)` means "twice the points, four times the work"; `n·log n` is the cost of putting
+`n` numbers in order, a little more than `n`.
 
-It accepts a `seed` for reproducible results; without one each run differs slightly.
+In this solver: `O(R·I·n)`. `R` and `I` are fixed, so doubling the points doubles the work.
 
-### Confidence
+### Memory
 
-Share of points within $3s$ of the estimate.
+That is how much space the computer needs to keep data while it works.
 
-### Advantages
+The `n` points, the current position and the best one: `O(n)`.
 
-- Escapes local minima; good with several groups.
-- Accepts any cost function.
+## 7. Strengths
 
-### Disadvantages
+- Can get out of solutions that only look good.
+- Works with any error score.
+- Uses little memory.
 
-- The slowest of the three new ones (~4 ms).
-- Worse on elongated places (~16 m).
+## 8. Weaknesses and limitations
 
-### Limitations
+- The slowest of the three newer random methods (Bootstrap, PSO and this one).
+- Does poorly in long places (about 16 m).
+- The cooling speed is fixed.
+- Uses random draws: varies a little each run.
 
-- Assumes a single place.
-- Cooling parameters are fixed.
+## 9. Using it for another problem
+
+Widely used for ordering and combination problems: delivery routes, class timetables. Replace the "step" by a small change in
+the solution (swap two cities) and the score by your problem's cost.
+
+## 10. How it did in the project tests
+
+Mean error about 4.3 m; about 1.2 m with wrong points.
+
+## 11. To learn more
+
+Kirkpatrick, Gelatt and Vecchi (1983), the paper that introduced the method.
 
 ## Symbols
 
 | Symbol | Meaning |
 |---|---|
-| `n` | number of points |
-| `Σ` | summation: add over all items |
-| `O(…)` | Big O: how cost grows as the input grows |
-| `L(p)` | error score of position p |
-| `d, dᵢ` | distance from a point (number i) to the centre |
-| `σ (sigma)` | typical spread (noise) of the points around the centre |
+| `n` | number of coordinates in the input |
+| `x, y` | position in metres east and north |
+| `d, dᵢ` | distance to a point (number i) |
+| `Σ` | add over all points |
+| `²` | the number times itself |
+| `σ (sigma)` | how far the GPS usually misses, in metres |
+| `ln` | natural logarithm |
+| `exp(x)` | the number 2.718 raised to x |
+| `ΔL` | how much the error score changed |
 | `T` | temperature: how much worsening is accepted |
-| `ΔL (delta L)` | change in the error score |
-| `exp(x), eˣ` | the number e (≈ 2.718) raised to x |
-| `ln, log` | natural logarithm |
+| `j` | number of the current step |
 | `R, I` | number of restarts and of steps |
-| `s` | noise scale used in the loss (same as σ) |
-| `≈, ≤, ≥` | approximately, at most, at least |
+| `log n` | how many times n is halved until reaching 1 |
+| `O(…)` | how work grows when the input grows |

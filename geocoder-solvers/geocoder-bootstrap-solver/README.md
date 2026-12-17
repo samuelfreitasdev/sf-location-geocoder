@@ -1,110 +1,157 @@
 **English** | [Português](README.pt-BR.md)
 
-# BootstrapSolver: bootstrap of the geometric median
+# BootstrapSolver: repeating the survey 200 times
 
-System name: `BootstrapSolver` · Classes: `BootstrapSolver`, `BootstrapEstimator`
+Classes in the code: `BootstrapSolver`, `BootstrapEstimator`
 
-## Summary
+## 1. What this solver does
 
-Resamples the observations with replacement (200 times), computes the geometric median of each sample and returns the
-coordinate-wise median of those estimates. It is stochastic and reports a **95% radius**.
+Computes the centre many times, each with a different draw of the same points. How much the answers vary shows the size of
+the doubt.
 
-## Analogy
+## 2. Before you start
 
-To know whether a survey is trustworthy, you draw new samples from the answers themselves and see if the result changes
-much.
+These ideas apply to every solver:
 
-## The maths, step by step
+- **Input:** the coordinates recorded for one place, each with latitude and longitude. **Output:** a single coordinate, the
+  most likely one, and a **confidence** from 0 to 1.
+- **n:** the number of coordinates in the input. With 40 coordinates, `n = 40`.
+- **Metres instead of degrees:** before any calculation each coordinate becomes a position `x` (metres east) and `y`
+  (metres north) from the middle of the points. The answer is converted back at the end.
+- **Distance:** between two positions it is Pythagoras' theorem: `√(difference in x² + difference in y²)`. `²` means "the
+  number times itself" and `√` is the square root.
+- **Mean:** sum divided by count. **Median:** the middle value after sorting. For `10, 11, 12, 13, 100` the mean is 29.2
+  and the median is 12.
+- **Wrong point (outlier):** a coordinate very far from the others.
 
-**Resampling with replacement** means drawing `n` values from your `n` data, putting each back before the next draw. From
-`10, 11, 12, 13, 100` you may get `10, 12, 12, 13, 100`: some repeat, others vanish.
+Words specific to this solver:
 
-Each sample yields an estimate (here, the geometric median). With 200 of them:
+- **Sample:** a set drawn from your data.
+- **With replacement:** after being drawn, a point goes back into the bag and may come out again.
+- **Resampling:** drawing, with replacement, a sample the same size as the data.
+- **Geometric median:** the point whose sum of distances to the sample is smallest.
+- **95% radius:** the distance holding 95 out of every 100 answers.
 
-- the **answer** is the median of the estimates (in x and in y);
-- the **95% radius** is the distance covering 190 of the 200 (95%).
+## 3. The idea as an analogy
 
-If the 200 fall together, you are sure. If they spread, you are not. No shape of the data has to be assumed.
+To know whether a survey is trustworthy, you redo the sum with groups drawn from the answers themselves and see if the result
+changes much.
 
-## Implementation, step by step
+## 4. The maths, step by step
 
+### Step 1: draw with replacement
+
+With the data `10, 11, 12, 13, 100`, a draw of 5 may give `10, 12, 12, 13, 100`: 12 came out twice and 11 did not.
+
+### Step 2: the centre of each sample
+
+For each sample we find the geometric median: start at the mean and repeat a mean where each point weighs `1 / distance`,
+until it stops moving (Weiszfeld's method, explained in [GeoMedianSolver](../geocoder-geomedian-solver/README.md)).
+
+### Step 3: combine the 200 answers
+
+The **final answer** is the median (middle value) of the 200 positions, taken separately east-west and north-south.
+
+### Step 4: measure the doubt
+
+We measure the distance from each of the 200 answers to the final one and sort them. The 190th is the 95% radius, because 190
+is 95% of 200. Answers close together give a small radius; spread out, a large one.
+
+## 5. The algorithm
+
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: an **index** is the position number of a point in the list (0 to n−1).
 ```text
-INPUT:  list of n coordinates (lat, lng)
-OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
-        and 95% radius in metres
+INPUT:  list of n coordinates (latitude, longitude)
+OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
+        and a 95% radius in metres
         (empty list: confidence 0; a single point: that point, confidence 1)
-PARAMETERS: 200 resamples; optional seed
 
 1. convert to metres
 2. repeat 200 times:
-     draw n indexes between 0 and n−1 (repeats allowed)
-     compute the geometric median of those points (Weiszfeld, up to 100 steps)
-3. answer = median of the 200 estimates
-4. radius = the 190th smallest distance between the estimates and the answer
+     draw n indexes, repeats allowed
+     compute the geometric median of those points (up to 100 steps)
+     write down the result
+3. answer = median of the 200 notes
+4. radius95 = 190th smallest distance between the notes and the answer
+5. confidence = share of points within 2 × (median of the distances), at least 1 m
 ```
+A seed makes the draws repeat, which is useful in tests.
 
-Use a seed for reproducible tests.
+## 6. What it costs to run
 
-## Computational cost
+Here "cost" means **how much work** the computer does, and how that work grows with more coordinates. It is not the
+time in seconds, which depends on the computer.
 
-- **Time:** `O(B·k·n), with B = 200 and k ≤ 100`
-- **Memory:** O(n + B)
-- **Linear** in n, times a large constant (up to 20,000).
+We count **point computations**: each one is looking at one coordinate and doing a few small sums with it (such as
+measuring a distance).
 
-| Step | Cost |
-|---|---|
-| one resample | O(n) |
-| geometric median of the sample | O(k·n) |
-| B resamples | O(B·k·n) |
-| median and radius of the estimates | O(B log B) |
-| confidence | O(n log n) |
+### The letters in this section
 
-The 200 resamples are independent: they could run in parallel. On the notation, see [how to read the cost](../README.md#computational-cost).
+| Letter | What it means | Value here |
+|---|---|---|
+| `n` | number of coordinates in the input | depends on the data |
+| `B` | number of resamples | 200 |
+| `k` | steps to find one sample's geometric median | at most 100 |
 
-## Reusing it for another problem
+### Building the count
 
-The most general tool in this list: it gives an error margin for **any** calculation (mean, median, rate, a model's
-output). Swap the geometric median for your statistic. Beware: with very little data the margin is misleading.
+1. One step of the geometric median looks at the `n` points of the sample: **n computations**.
+2. A sample uses up to `k` steps: **k × n**.
+3. There are `B` samples: **B × k × n**.
+4. In the worst case: `200 × 100 × n = 20,000 × n`.
 
-New to the maths? Start with the [basics](../README.md#basic-maths-used-by-all-solvers).
+### An example with numbers
 
-## Technical reference
+With 40 points, worst case: `20,000 × 40 = 800,000` computations.
 
-### Algorithm
+### Big O notation
 
-1. Draw $n$ points with replacement.
-2. Compute the geometric median of the sample (Weiszfeld).
-3. Repeat 200 times; the answer is the median of the estimates.
-4. The 95% radius is the distance from the answer holding 95% of the estimates.
+Programmers summarise cost with **Big O notation**: `O(…)` says how work grows, leaving fixed numbers aside. Inside it, the dot `·` means "times". `O(n)` means
+"twice the points, twice the work"; `O(n²)` means "twice the points, four times the work"; `n·log n` is the cost of putting
+`n` numbers in order, a little more than `n`.
 
-It accepts a `seed` for reproducible results; without one each run differs slightly.
+In this solver: `O(B·k·n)`. Grows in a straight line with `n`, times a large number.
 
-### Confidence
+### Memory
 
-Share of points within $\max(2\cdot\text{median of the distances},\ 1\text{ m})$ of the estimate.
+That is how much space the computer needs to keep data while it works.
 
-### Advantages
+The `n` points and the `B` answers: `O(n + B)`.
 
-- Measures uncertainty without assuming a distribution.
-- As robust as the geometric median.
+## 7. Strengths
 
-### Disadvantages
+- Measures uncertainty without assuming any shape for the data.
+- Withstands wrong points as well as the geometric median.
+- The 200 samples are independent and could run at the same time.
 
-- Accuracy almost equal to `GeoMedianSolver`: the gain is the radius, not the centre.
-- With two entrances it is pulled towards the smaller group (~7 m).
+## 8. Weaknesses and limitations
 
-### Limitations
+- The centre is almost the same as GeoMedianSolver's: the gain is the radius.
+- With two entrances it is pulled towards the smaller one (about 7 m).
+- With few points the radius misleads.
+- Uses random draws: varies a little each run.
 
-- Assumes a single place.
-- With few points the radius is unreliable.
+## 9. Using it for another problem
+
+The most general tool here: it gives an error margin for any calculation (mean, rate, a program's output). Swap the geometric
+median for your calculation.
+
+## 10. How it did in the project tests
+
+Mean error about 3.9 m.
+
+## 11. To learn more
+
+Efron (1979), the paper that introduced the bootstrap.
 
 ## Symbols
 
 | Symbol | Meaning |
 |---|---|
-| `n` | number of points |
-| `O(…)` | Big O: how cost grows as the input grows |
+| `n` | number of coordinates in the input |
+| `x, y` | position in metres east and north |
+| `d, dᵢ` | distance to a point (number i) |
+| `²` | the number times itself |
 | `B` | number of resamples |
-| `k` | number of iterations |
-| `Σ` | summation: add over all items |
-| `≈, ≤, ≥` | approximately, at most, at least |
+| `k` | number of repetitions |
+| `O(…)` | how work grows when the input grows |

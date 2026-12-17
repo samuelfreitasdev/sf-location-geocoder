@@ -1,188 +1,209 @@
 [English](README.md) | **Português**
 
-# GmmSolver: gaussiana + fundo uniforme (EM)
+# GmmSolver: separar os pontos bons dos errados
 
-Nome no sistema: `GmmSolver` · Classes: `GmmSolver`, `GmmEstimator`
+Classes no código: `GmmSolver`, `GmmEstimator`
 
-## Resumo
+## 1. O que este solver faz
 
-Ajusta, com o algoritmo **EM** (Expectation-Maximization), uma mistura de **uma gaussiana** (o local verdadeiro com
-ruído) e um **fundo uniforme** (geocódigos errados espalhados em qualquer lugar da caixa dos dados). A estimativa é a
-média da gaussiana. É a versão determinística e rápida da ideia bayesiana do `MarkovSolver`. Foi o solver mais
-preciso na avaliação do projeto.
+Este método olha para as coordenadas e tenta responder duas coisas ao mesmo tempo: **quais pontos são confiáveis** e
+**onde é o centro dos confiáveis**. A resposta é esse centro.
 
-## Analogia
+## 2. Antes de começar
 
-Um professor recebe respostas de uma turma. A maioria respondeu a sério e algumas são chutes. Ele não sabe quais são
-quais, então alterna: adivinha a chance de cada resposta ser séria e recalcula o gabarito dando mais peso às sérias.
+Estas ideias valem para todos os solvers:
 
-## A matemática, passo a passo
+- **Entrada:** as coordenadas anotadas para um mesmo lugar, cada uma com latitude e longitude. **Saída:** uma única
+  coordenada, a mais provável, e uma **confiança** de 0 a 1.
+- **n:** o número de coordenadas na entrada. Se há 40 coordenadas, `n = 40`.
+- **Metros em vez de graus:** antes das contas, cada coordenada vira uma posição `x` (metros para leste) e `y` (metros
+  para norte) a partir do meio dos pontos. A resposta é convertida de volta no fim.
+- **Distância:** entre duas posições é o teorema de Pitágoras: `√(diferença em x² + diferença em y²)`. O `²` quer dizer
+  "o número vezes ele mesmo" e `√` é a raiz quadrada.
+- **Média:** soma dividida pela quantidade. **Mediana:** o valor do meio depois de colocar em ordem. Em
+  `10, 11, 12, 13, 100`, a média é 29,2 e a mediana é 12.
+- **Ponto errado (outlier):** uma coordenada muito longe das outras.
 
-**O problema.** Temos pontos, e cada um é de um de dois tipos: **bom** (perto do lugar, com o erro normal do GPS) ou
-**erro** (qualquer lugar da região). Queremos o centro `μ` dos bons.
+Palavras próprias deste solver:
 
-**A hipótese.** Os bons seguem uma curva do sino em volta de `μ`. Os erros se espalham igualmente por um retângulo de
-área `A`, então a "chance" de um erro cair em qualquer metro quadrado é `1/A`.
+- **Curva do sino (gaussiana):** um desenho em forma de sino que diz "perto do centro é comum, longe é raro". O erro de
+  um GPS costuma se comportar assim.
+- **σ (letra grega "sigma"):** a largura do sino, ou seja, quantos metros o GPS costuma errar.
+- **Probabilidade:** um número de 0 a 1 que mede a chance de algo. 0 é impossível, 1 é certeza.
+- **EM:** nome do método de "chutar e corrigir" usado aqui (do inglês *Expectation-Maximization*).
 
-Se a fração de pontos bons é `π` (aqui começa em 0,8), a chance de ver um ponto a uma distância `d` do centro é:
+## 3. A ideia em uma analogia
+
+Um professor tem as respostas de uma turma. Algumas são sérias e outras são chutes, mas ele não sabe quais. Ele então faz
+duas coisas, várias vezes: calcula a chance de cada resposta ser séria e refaz o gabarito confiando mais nas sérias.
+
+## 4. A matemática, passo a passo
+
+### Passo 1: dois tipos de ponto
+
+Supomos que cada coordenada é de um tipo:
+
+- **boa:** está perto do lugar, com o erro normal do GPS (segue a curva do sino);
+- **errada:** pode estar em qualquer lugar de um retângulo que envolve todos os pontos. A área desse retângulo se chama
+  `A`, medida em metros quadrados. Como o ponto errado pode cair em qualquer parte, cada metro quadrado tem a mesma
+  chance: `1 / A`.
+
+### Passo 2: um número para "quantos são bons"
+
+Chamamos de `π` (letra grega "pi") a fração de pontos bons. Atenção: aqui **não** é o 3,14. Se `π = 0,8`, estamos
+supondo que 80% dos pontos são bons. O método começa com esse valor e depois corrige.
+
+### Passo 3: a nota de cada tipo para um ponto
+
+Seja `d` a distância, em metros, do ponto até o centro atual.
 
 ```text
-bom  = π × exp(−d² / 2σ²) / (2πσ²)
-erro = (1 − π) × 1/A
+nota de "bom"    = π × exp(−d² / (2 × σ²)) / (2 × 3,14159 × σ²)
+nota de "errado" = (1 − π) × 1 / A
 ```
 
-**A pergunta esperta.** Dado um ponto, qual a chance de ele ser bom? É a parte do "bom" no total:
+`exp(x)` é o número 2,718 elevado a `x`. Com expoente negativo, o resultado encolhe quando `d` cresce. A divisão por
+`2 × 3,14159 × σ²` serve para o sino "somar 1" no total: um sino largo precisa ser mais baixo.
+
+### Passo 4: a chance de o ponto ser bom
+
+É a parte da nota "bom" no total das duas notas. Chamamos essa chance de `r`:
 
 ```text
-r = bom / (bom + erro)          // entre 0 e 1
+r = nota de "bom" / (nota de "bom" + nota de "errado")
 ```
 
-Ponto perto do centro: `r` perto de 1. Ponto a quilômetros: `r` perto de 0.
+**Exemplo:** se "bom" deu 0,009 e "errado" deu 0,001, então `r = 0,009 / 0,010 = 0,9`, ou 90% de chance de ser bom.
 
-**O dilema do ovo e da galinha.** Para saber `r` preciso do centro, e para achar o centro preciso de `r`. A saída é
-chutar um centro e alternar até parar de mudar (algoritmo **EM**):
+### Passo 5: corrigir o centro
+
+Agora calculamos uma média em que cada ponto vale o seu `r`. O sinal `Σ` significa "some para todos os pontos".
 
 ```text
-novo centro = Σ(r × ponto) / Σ r              // média em que os suspeitos pesam pouco
-novo σ²     = Σ(r × d²) / (2 × Σ r)           // o "2" é porque há duas direções, x e y
-novo π      = Σ r / n
+novo centro x = Σ(r × x) / Σ r
+novo centro y = Σ(r × y) / Σ r
 ```
 
-## Implementação, passo a passo
+**Exemplo** com três pontos numa linha, nas posições 10, 12 e 100, com `r` iguais a 1, 1 e 0,01:
+`(1×10 + 1×12 + 0,01×100) / (1 + 1 + 0,01) = 23 / 2,01 ≈ 11,4`. A média comum daria 40,7.
+
+### Passo 6: corrigir a largura e a fração
 
 ```text
-ENTRADA: lista de n coordenadas (lat, lng)
-SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
+novo σ² = Σ(r × d²) / (2 × Σ r)      (dividimos por 2 porque há duas direções: leste-oeste e norte-sul)
+novo π  = Σ r / n                     (n é o número de pontos)
+```
+
+### Passo 7: repetir
+
+Com centro, `σ` e `π` novos, as chances `r` mudam. Repetimos os passos 3 a 6 até o centro parar de se mexer.
+
+## 5. O algoritmo
+
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: `mediana` é o valor do meio; `r` é a chance de cada ponto ser bom.
+```text
+ENTRADA: lista de n coordenadas (latitude, longitude)
+SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
          (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
-PARÂMETROS: máximo de 200 iterações; tolerância de 0,1 mm
 
-1. descarte pontos inválidos; com 0 ou 1 ponto, responda direto
+1. descarte coordenadas inválidas; com 0 ou 1 ponto, responda direto
 2. converta para metros
-3. centro = mediana de x e mediana de y; σ = mediana(distâncias) / 1,177; π = 0,8
+3. chute inicial: centro = (mediana dos x, mediana dos y)
+                  σ = mediana das distâncias até esse centro / 1,177
+                  π = 0,8
 4. repita até 200 vezes:
-     passo E: calcule r de cada ponto
-     passo M: recalcule centro, σ² e π
-     pare se o centro andou menos de 0,1 mm
-5. converta o centro para lat/lng; confiança = média dos r
+     para cada ponto: calcule d e depois r
+     calcule o novo centro, o novo σ e o novo π
+     se o centro andou menos de 0,0001 m, pare
+5. converta o centro para latitude e longitude
+6. confiança = média de todos os r
 ```
+O número `1,177` vem de uma propriedade do erro em duas dimensões: metade dos pontos fica a menos de `1,177 × σ` do
+centro. Então basta dividir a mediana das distâncias por 1,177 para estimar `σ`. O código também impede que `σ` fique
+menor que 0,5 m, mantém `π` entre 0,01 e 0,99 e usa pelo menos 1 km² para `A`.
 
-Cuidados que o código toma: `σ` nunca é menor que 0,5 m (senão vira divisão por quase zero), `π` fica entre 0,01 e
-0,99, e a área tem um mínimo de 1 km².
+## 6. Quanto custa rodar
 
-## Custo computacional
+Aqui "custo" é **quanto trabalho** o computador faz, e como esse trabalho aumenta quando há mais coordenadas. Não é o
+tempo em segundos, que depende do computador.
 
-- **Tempo:** `O(n log n + k·n), com k ≤ 200`
-- **Memória:** O(n)
-- Na prática **linear**: dobrar os pontos dobra o trabalho.
+Contamos **cálculos de ponto**: cada um é olhar uma coordenada e fazer algumas continhas com ela (como medir uma
+distância).
 
-| Etapa | Custo |
-|---|---|
-| converter para metros | O(n) |
-| medianas (ordenar) | O(n log n) |
-| cada iteração do EM (passos E e M) | O(n) |
-| k iterações | O(k·n) |
+### As letras desta seção
 
-O número de iterações `k` depende dos dados: grupos bem separados do ruído param cedo. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
+| Letra | O que significa | Valor aqui |
+|---|---|---|
+| `n` | número de coordenadas na entrada | depende dos dados |
+| `k` | número de repetições do passo 4 | no máximo 200 |
+| `log n` | "logaritmo de n": quantas vezes dá para dividir n ao meio até chegar em 1 | com n = 1 024, vale 10 |
 
-## Reaproveitando em outro problema
+### Montando a conta
 
-Serve sempre que os dados são "um padrão mais lixo": medir um valor com um sensor que às vezes falha, ou achar o preço
-típico de um produto com anúncios absurdos. Troque a distância pela diferença entre valores e a área `A` pela faixa
-possível. Para **vários** grupos, use uma curva do sino por grupo.
+1. Para cada ponto, calcular `d` e `r` é um cálculo de ponto. Uma repetição olha os `n` pontos: **n cálculos**.
+2. Há `k` repetições: **k × n cálculos**.
+3. No pior caso `k = 200`: **200 × n**.
+4. Antes de tudo, achar as medianas exige ordenar os pontos, o que custa cerca de `n × log n`.
 
-Novo em matemática? Comece pela [matemática básica](../README.pt-BR.md#matemática-básica-usada-em-todos-os-solvers).
+### Um exemplo com números
 
-## Referência técnica
+Com 40 pontos, no pior caso: `200 × 40 = 8 000` cálculos.
 
-### O modelo
+### A notação O
 
-Cada observação $z_i$ vem de:
+Programadores resumem o custo com a **notação O**: `O(…)` diz como o trabalho cresce, deixando de lado os números fixos.
+Dentro dele, o ponto `·` significa "vezes".
+`O(n)` quer dizer "dobrou os pontos, dobrou o trabalho"; `O(n²)` quer dizer "dobrou os pontos, o trabalho ficou 4 vezes
+maior"; `n·log n` é o custo de colocar `n` números em ordem, um pouco mais que `n`.
 
-$$
-p(z_i) = \pi\,\mathcal{N}(z_i;\mu,\sigma^2 I) \;+\; (1-\pi)\,\frac{1}{A}
-$$
+Neste solver: `O(k·n + n·log n)`. Como `k` nunca passa de 200, o custo cresce praticamente em linha reta com `n`.
 
-- $\mu,\sigma$: centro e ruído do componente "bom"; $\pi$: fração de pontos bons;
-- $A$: área da caixa delimitadora dos pontos (com piso de $10^6\,\text{m}^2$), então o fundo tem densidade $1/A$.
+### Memória
 
-### EM
+É quanto espaço o computador precisa para guardar dados enquanto calcula.
 
-Inicialização robusta: $\mu$ = mediana coordenada a coordenada; $\sigma$ a partir da mediana das distâncias, usando que
-a mediana de uma distância 2D (Rayleigh) vale $\sigma\sqrt{2\ln 2}$; $\pi = 0{,}8$.
+Guardamos `x`, `y` e `r` de cada ponto: três listas de tamanho `n`, ou seja, `O(n)`.
 
-**Passo E**: responsabilidade, a probabilidade de o ponto pertencer à gaussiana:
+## 7. Pontos fortes
 
-$$
-r_i = \frac{\pi\,\mathcal{N}(z_i;\mu,\sigma^2 I)}{\pi\,\mathcal{N}(z_i;\mu,\sigma^2 I) + (1-\pi)/A}
-$$
+- Descobre sozinho quais pontos são ruins, sem você definir um corte.
+- Sempre dá a mesma resposta para os mesmos dados.
+- Foi o mais preciso nos testes.
 
-**Passo M**: atualiza com média ponderada pelas responsabilidades:
+## 8. Pontos fracos e limitações
 
-$$
-\mu = \frac{\sum_i r_i z_i}{\sum_i r_i},\qquad
-\sigma^2 = \frac{\sum_i r_i\,\lVert z_i-\mu\rVert^2}{2\sum_i r_i},\qquad
-\pi = \frac{\sum_i r_i}{n}
-$$
+- Imagina uma nuvem redonda: em lugares compridos, como uma rua, erra mais.
+- Se houver um segundo lugar com muitos pontos, trata-o como erro.
+- O "chutar e corrigir" pode parar em uma resposta que só é a melhor nas redondezas.
+- Não informa um raio de incerteza.
 
-Repete até $\mu$ mudar menos que 0,1 mm (máx. 200 iterações). $\sigma$ tem piso de 0,5 m e $\pi\in[0{,}01;\,0{,}99]$.
+## 9. Usando em outro problema
 
-### Confiança
+Use quando os dados são "um padrão mais lixo": um sensor que às vezes falha, ou preços com anúncios absurdos. Troque a
+distância no mapa pela diferença entre valores, e a área `A` pela largura da faixa de valores possíveis.
 
-Média das responsabilidades $\bar r$: a parcela dos pontos explicada pelo cluster.
+## 10. Como foi nos testes do projeto
 
-### Vantagens
+Erro médio de cerca de 2,5 m, o melhor do projeto; pior caso cerca de 10 m.
 
-- Fundo uniforme **modela explicitamente** os erros grosseiros: pontos distantes recebem $r_i\approx0$ e saem da média.
-- Muito preciso em clusters limpos, com ruído alto e com outliers.
-- Determinístico (inicialização robusta, sem sorteio) e rápido.
-- Responsabilidades dão uma noção interpretável de "quem é ruído".
+## 11. Para saber mais
 
-### Desvantagens
-
-- Um único componente gaussiano isotrópico: **não representa duas entradas** nem formas alongadas tão bem
-  (~6 m em alongados, contra 3,5 m do Markov).
-- EM encontra um máximo **local**: a inicialização pela mediana ajuda, mas não garante o global.
-- Sem incerteza posterior (não há raio de 95%).
-
-### Limitações
-
-- O fundo uniforme supõe erros espalhados na caixa dos dados; erros concentrados em outro lugar (um segundo
-  endereço consistente) são tratados como ruído, e podem até dominar se forem maioria.
-- Precisa de alguns pontos para estimar $\sigma$ de forma estável.
-- Plano local, áreas de poucos km.
-
-### Na avaliação do projeto
-
-Melhor erro médio geral (~2,5 m; pior caso ~10 m) e primeiro lugar em clusters limpos, ruído alto e outliers.
-
-### Referências
-
-- Dempster, Laird, Rubin (1977), "Maximum likelihood from incomplete data via the EM algorithm".
-- Bishop, *Pattern Recognition and Machine Learning*, cap. 9 (misturas e EM).
-- Fraley & Raftery (2002), mistura com componente de ruído uniforme (*model-based clustering*).
+Dempster, Laird e Rubin (1977), artigo que apresentou o EM; Bishop, *Pattern Recognition and Machine Learning*, cap. 9.
 
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
 |---|---|
-| `n` | número de pontos |
-| `Σ` | somatório: some para todos os itens |
-| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
-| `σ (sigma)` | espalhamento típico (ruído) dos pontos em torno do centro |
-| `σ²` | variância: o desvio padrão ao quadrado |
-| `μ (mi)` | centro verdadeiro que se quer estimar |
-| `π` | aqui: fração de pontos bons (no denominador 2πσ² é o 3,14159…) |
-| `N(z; μ, σ²)` | curva do sino (distribuição normal) com centro μ e variância σ², avaliada em z |
-| `r, rᵢ` | responsabilidade: chance de o ponto i ser bom |
+| `n` | número de coordenadas na entrada |
+| `x, y` | posição em metros para leste e para norte |
+| `d, dᵢ` | distância até um ponto (o de número i) |
+| `Σ` | some para todos os pontos |
+| `²` | o número vezes ele mesmo |
+| `σ (sigma)` | quanto o GPS costuma errar, em metros |
+| `exp(x)` | o número 2,718 elevado a x |
+| `π` | neste método, a fração de pontos bons (não é 3,14) |
+| `r` | chance de um ponto ser bom |
 | `A` | área do retângulo que envolve os pontos |
-| `zᵢ` | o ponto observado de número i |
-| `d, dᵢ` | distância de um ponto (o de número i) até o centro |
-| `p` | posição candidata no mapa |
-| `exp(x), eˣ` | o número e (≈ 2,718) elevado a x |
-| `‖a − b‖` | distância entre a e b |
-| `∝` | proporcional a |
-| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |
-| `∈` | pertence a (está dentro do intervalo) |
-| `k` | número de iterações (repetições) |
-| `^ (chapéu, ex.: μ̂, σ̂, f̂)` | valor estimado a partir dos dados |
-| `I` (em σ²I) | matriz identidade: o mesmo espalhamento em todas as direções |
+| `k` | número de repetições |
+| `log n` | quantas vezes se divide n ao meio até chegar em 1 |
+| `O(…)` | como o trabalho cresce quando a entrada cresce |

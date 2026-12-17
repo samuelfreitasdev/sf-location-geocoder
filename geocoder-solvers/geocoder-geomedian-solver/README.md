@@ -1,147 +1,176 @@
 **English** | [Português](README.pt-BR.md)
 
-# GeoMedianSolver: geometric median (Weiszfeld)
+# GeoMedianSolver: the best meeting point
 
-System name: `GeoMedianSolver` · Classes: `GeoMedianSolver`, `GeometricMedian`
+Classes in the code: `GeoMedianSolver`, `GeometricMedian`
 
-## Summary
+## 1. What this solver does
 
-Returns the point that **minimizes the sum of distances** to all observations. It generalizes the median to two
-dimensions: robust, parameter-free and deterministic. It is the **baseline** to compare the others against.
+Finds the point where the sum of the distances to all coordinates is the smallest possible.
 
-## Analogy
+## 2. Before you start
 
-Ten friends want a meeting point that makes the group **walk as little as possible in total**.
+These ideas apply to every solver:
 
-## The maths, step by step
+- **Input:** the coordinates recorded for one place, each with latitude and longitude. **Output:** a single coordinate, the
+  most likely one, and a **confidence** from 0 to 1.
+- **n:** the number of coordinates in the input. With 40 coordinates, `n = 40`.
+- **Metres instead of degrees:** before any calculation each coordinate becomes a position `x` (metres east) and `y`
+  (metres north) from the middle of the points. The answer is converted back at the end.
+- **Distance:** between two positions it is Pythagoras' theorem: `√(difference in x² + difference in y²)`. `²` means "the
+  number times itself" and `√` is the square root.
+- **Mean:** sum divided by count. **Median:** the middle value after sorting. For `10, 11, 12, 13, 100` the mean is 29.2
+  and the median is 12.
+- **Wrong point (outlier):** a coordinate very far from the others.
 
-**Mean and squared sum.** The mean is the point minimizing the sum of **squared** distances. A point 100 m away adds
-10 000, so it pulls too hard. The geometric median minimizes the sum of **plain** distances:
+Words specific to this solver:
+
+- **Geometric median:** the name of that point.
+- **Weiszfeld:** the surname of the person who devised how to compute it.
+- **Weight:** how much each point influences a mean.
+- **Iteration:** one repetition of the same calculation.
+
+## 3. The idea as an analogy
+
+Ten friends choose a meeting point so that the whole group walks as little as possible, adding all the walks.
+
+## 4. The maths, step by step
+
+### Step 1: what we want to make small
+
+Call `d₁` the distance from the chosen place to friend 1, `d₂` to friend 2, and so on. We want the place where this sum is
+smallest:
 
 ```text
-cost(p) = d₁ + d₂ + ... + dₙ
+sum = d₁ + d₂ + ... + dₙ        (n is the number of points)
 ```
 
-**There is no ready formula**, so we get there step by step. The idea (Weiszfeld) is a mean where each point weighs
-`1 / distance`: near points weigh more, far points less.
+### Step 2: why not the mean
+
+The mean is the place that makes the sum of **squared** distances small (distance times itself). A point 100 m away counts
+`100 × 100 = 10,000`, while one at 10 m counts 100. The far point dominates and drags the answer. Without the square it
+counts just 100, ten times more than the other.
+
+### Step 3: getting there gradually
+
+No formula gives the point in one go. We start somewhere and improve. The rule is a mean where each point's **weight is 1
+divided by its distance**: near weighs a lot, far weighs little.
 
 ```text
-new p = Σ(point / d) / Σ(1 / d)
+new place = Σ(point × weight) / Σ weight          (Σ means "add over all points")
+weight = 1 / distance from the point to the current place
 ```
 
-**Example on a line**, with `10, 11, 12, 13, 100`. Starting at the mean, 29.2, the distances are
-`19.2  18.2  17.2  16.2  70.8` and the new position is `≈ 16.8`. Repeating, it approaches 12, the median.
+### Step 4: a full example
 
-## Implementation, step by step
+Points on a line: `10, 11, 12, 13, 100`. We start at the mean, `146 / 5 = 29.2`.
 
+| Point | Distance to 29.2 | Weight (1 / distance) | Point × weight |
+|--:|--:|--:|--:|
+| 10 | 19.2 | 0.052 | 0.52 |
+| 11 | 18.2 | 0.055 | 0.60 |
+| 12 | 17.2 | 0.058 | 0.70 |
+| 13 | 16.2 | 0.062 | 0.80 |
+| 100 | 70.8 | 0.014 | 1.41 |
+| sum | | 0.241 | 4.04 |
+
+New place: `4.04 / 0.241 ≈ 16.8`. Repeating from 16.8, it gets closer to 12.
+
+## 5. The algorithm
+
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: `p` is the current place; `max(a, b)` is the larger of `a` and `b`.
 ```text
-INPUT:  list of n coordinates (lat, lng)
-OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
+INPUT:  list of n coordinates (latitude, longitude)
+OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
         (empty list: confidence 0; a single point: that point, confidence 1)
-PARAMETERS: at most 200 iterations; 0.1 mm tolerance
 
 1. convert to metres
 2. p = mean of the points
 3. repeat up to 200 times:
      for each point: weight = 1 / max(distance to p, 0.000000001)
-     p = weighted mean of the points
-     stop if p moved less than 0.1 mm
-4. confidence = share of points within 2 × median of the distances
+     p = mean of the points using those weights
+     if p moved less than 0.0001 m, stop
+4. convert p to latitude and longitude
+5. confidence = share of points within 2 × (median of the distances), at least 1 m
 ```
+The `max` is there so we never divide by zero when `p` falls exactly on a point.
 
-The `max` avoids dividing by zero when `p` lands on a point.
+## 6. What it costs to run
 
-## Computational cost
+Here "cost" means **how much work** the computer does, and how that work grows with more coordinates. It is not the
+time in seconds, which depends on the computer.
 
-- **Time:** `O(k·n + n log n), with k ≤ 200`
-- **Memory:** O(n)
-- **Linear** in the number of points.
+We count **point computations**: each one is looking at one coordinate and doing a few small sums with it (such as
+measuring a distance).
 
-| Step | Cost |
-|---|---|
-| each Weiszfeld iteration | O(n) |
-| k iterations | O(k·n) |
-| confidence (sorting distances) | O(n log n) |
+### The letters in this section
 
-Near an observed point convergence slows down and `k` approaches 200. On the notation, see [how to read the cost](../README.md#computational-cost).
+| Letter | What it means | Value here |
+|---|---|---|
+| `n` | number of coordinates in the input | depends on the data |
+| `k` | number of repetitions of step 3 | at most 200 |
+| `log n` | "logarithm of n": how many times n can be halved until reaching 1 | with n = 1,024 it is 10 |
 
-## Reusing it for another problem
+### Building the count
 
-Use it to place a warehouse minimizing total travel to customers (weigh each customer by how often they buy), or as an
-"error-resistant mean" for data with several measurements: distance works in any number of dimensions.
+1. One repetition measures the distance to each of the `n` points: **n computations**.
+2. With `k` repetitions: **k × n computations**.
+3. In the worst case: **200 × n**.
+4. At the end the confidence sorts the distances, which costs about `n × log n`.
 
-New to the maths? Start with the [basics](../README.md#basic-maths-used-by-all-solvers).
+### An example with numbers
 
-## Technical reference
+With 40 points, worst case: `200 × 40 = 8,000` computations.
 
-### Idea
+### Big O notation
 
-The arithmetic mean minimizes the sum of **squared** distances, so a very distant point pulls it hard. The geometric
-median minimizes the sum of plain distances:
+Programmers summarise cost with **Big O notation**: `O(…)` says how work grows, leaving fixed numbers aside. Inside it, the dot `·` means "times". `O(n)` means
+"twice the points, twice the work"; `O(n²)` means "twice the points, four times the work"; `n·log n` is the cost of putting
+`n` numbers in order, a little more than `n`.
 
-$$
-\hat\mu = \arg\min_{p}\ \sum_{i=1}^{n}\lVert p - z_i\rVert
-$$
+In this solver: `O(k·n + n·log n)`. Since `k` is at most 200, the cost grows practically in a straight line with `n`.
 
-Its breakdown point (share of arbitrarily bad points it tolerates) is **50%**, against 0% for the mean.
+### Memory
 
-### Weiszfeld's algorithm
+That is how much space the computer needs to keep data while it works.
 
-There is no closed form; it is an iterative weighted mean starting at the centroid:
+We keep `x` and `y` of each point: `O(n)`.
 
-$$
-p_{k+1} = \frac{\sum_i z_i / \lVert p_k - z_i\rVert}{\sum_i 1 / \lVert p_k - z_i\rVert}
-$$
+## 7. Strengths
 
-Closer points weigh more (weight $1/d$). It stops when the displacement is < 0.1 mm (at most 200 iterations). If the
-estimate falls exactly on an observation, the distance is bounded below by $10^{-9}$ to avoid dividing by zero.
+- Nothing to configure.
+- Always gives the same answer.
+- Withstands up to half of the points being wrong.
 
-### Confidence
+## 8. Weaknesses and limitations
 
-Share of points within $\max(2\cdot\text{median of the distances},\ 1\text{ m})$ of the estimate.
+- Bad points weigh little, but still weigh.
+- With two entrances it is pulled towards the smaller one (about 7 m of error in the example).
+- Near an observed point it advances slowly.
+- Reports no uncertainty radius.
 
-### Advantages
+## 9. Using it for another problem
 
-- **No parameters** to tune; reproducible.
-- Robust: up to half of the points may be wrong without dragging the estimate far.
-- Easy to explain and audit; a great baseline.
+Use it to choose where to put a warehouse so you travel less to customers (give more weight to those who buy more), or as a
+"mean that cannot be fooled" for any set of measurements.
 
-### Disadvantages
+## 10. How it did in the project tests
 
-- Does not tell noise from signal: outliers weigh less than in the mean but still weigh (hence ~1.5 m where others reach
-  1.4 m).
-- With **two entrances** it is pulled towards the smaller group (~7 m of error, against ~0.6 m for density/consensus
-  solvers).
-- No uncertainty measure beyond the share of nearby points.
+Mean error about 3.9 m; worst case about 14 m.
 
-### Limitations
+## 11. To learn more
 
-- Assumes a single place (unimodal).
-- Weiszfeld converges linearly and may be slow near an observation; capped at 200 iterations here.
-- Local plane, areas of a few km.
-
-### In the project's evaluation
-
-Third best mean error (~3.9 m, worst case 14 m); the least surprising solver.
-
-### References
-
-- Weiszfeld (1937); Vardi & Zhang (2000), "The multivariate L1-median and associated data depth".
-- Lopuhaä & Rousseeuw (1991), breakdown points of location estimators.
+Weiszfeld (1937); Vardi and Zhang (2000).
 
 ## Symbols
 
 | Symbol | Meaning |
 |---|---|
-| `n` | number of points |
-| `Σ` | summation: add over all items |
-| `O(…)` | Big O: how cost grows as the input grows |
-| `d, dᵢ` | distance from a point (number i) to the centre |
-| `zᵢ` | observed point number i |
-| `p` | candidate position on the map |
-| `μ (mu)` | true centre to be estimated |
-| `argmin` | the value that makes the expression smallest |
-| `‖a − b‖` | distance between a and b |
-| `k` | number of iterations |
-| `≈, ≤, ≥` | approximately, at most, at least |
-| `^ (hat, e.g. μ̂, σ̂, f̂)` | value estimated from the data |
+| `n` | number of coordinates in the input |
+| `x, y` | position in metres east and north |
+| `d, dᵢ` | distance to a point (number i) |
+| `Σ` | add over all points |
+| `²` | the number times itself |
+| `k` | number of repetitions |
+| `log n` | how many times n is halved until reaching 1 |
+| `O(…)` | how work grows when the input grows |

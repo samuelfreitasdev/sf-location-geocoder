@@ -1,141 +1,176 @@
 **English** | [Português](README.pt-BR.md)
 
-# RansacSolver: random sample consensus (RANSAC)
+# RansacSolver: electing the centre
 
-System name: `RansacSolver` · Classes: `RansacSolver`, `RansacEstimator`
+Classes in the code: `RansacSolver`, `RansacEstimator`
 
-## Summary
+## 1. What this solver does
 
-Tries several **candidate centres** (picked among the observations) and keeps the one gathering the **largest
-consensus**, that is, the most points within a distance threshold. It then refines it by re-centring on the mean of the
-consensus points. Outliers never enter the final mean. The random seed is fixed, so results are reproducible.
+Makes several points "run" for centre and keeps the one with the most points nearby. The answer is the middle of those
+supporters.
 
-## Analogy
+## 2. Before you start
 
-An election: every point runs for "centre" and the points living nearby vote for it. The most voted wins, and the final
-answer is the middle of its voters.
+These ideas apply to every solver:
 
-## The maths, step by step
+- **Input:** the coordinates recorded for one place, each with latitude and longitude. **Output:** a single coordinate, the
+  most likely one, and a **confidence** from 0 to 1.
+- **n:** the number of coordinates in the input. With 40 coordinates, `n = 40`.
+- **Metres instead of degrees:** before any calculation each coordinate becomes a position `x` (metres east) and `y`
+  (metres north) from the middle of the points. The answer is converted back at the end.
+- **Distance:** between two positions it is Pythagoras' theorem: `√(difference in x² + difference in y²)`. `²` means "the
+  number times itself" and `√` is the square root.
+- **Mean:** sum divided by count. **Median:** the middle value after sorting. For `10, 11, 12, 13, 100` the mean is 29.2
+  and the median is 12.
+- **Wrong point (outlier):** a coordinate very far from the others.
 
-**What is "near"?** First measure the typical noise. Take each point's distance to the median point and take the median of
-those distances. For 2D GPS error that median equals `1.177 × σ`, so `σ = median / 1.177`. The threshold is `t = 3σ`
-(at least 1 m), which covers almost every good point.
+Words specific to this solver:
 
-**Why does random drawing work?** If half the points are good, the chance of drawing a bad one is 0.5. Drawing a bad one
-**10 times in a row** has chance `0.5¹⁰ ≈ 0.001`. With 200 tries, never hitting a good one is practically impossible.
+- **RANSAC:** short for *RANdom SAmple Consensus*.
+- **Candidate:** a randomly drawn point tested as a centre.
+- **Vote (inlier):** a point close enough to the candidate.
+- **Threshold `t`:** the maximum distance, in metres, for a point to count as a vote.
+- **σ ("sigma"):** how many metres the GPS usually misses by.
+- **Seed:** a number that fixes the sequence of random draws, so they repeat.
 
-**Example.** Points `10, 11, 12, 13, 100` with `t = 3`: candidate 100 gets 1 vote and candidate 12 gets 4. Mean of the
-voters: `11.5`. The 100 never enters.
+## 3. The idea as an analogy
 
-## Implementation, step by step
+An election: each candidate is a point and the voters are the points living near it. The most voted wins.
+
+## 4. The maths, step by step
+
+### Step 1: find out what "near" is
+
+First we find the **median point**: the median of the east-west positions and of the north-south positions. Then we measure
+each point's distance to it and take the median of those distances.
+
+For GPS error in two dimensions that median is about `1.177 × σ`. So:
 
 ```text
-INPUT:  list of n coordinates (lat, lng)
-OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
-        (empty list: confidence 0; a single point: that point, confidence 1)
-PARAMETERS: at most 200 draws; automatic threshold t; seed 42
-
-1. convert to metres; compute t
-2. repeat min(200, 2n) times:
-     draw a point c
-     count how many are within t of c
-     keep c if it is the record
-3. repeat 5 times: centre = mean of the points within t of the centre
-4. confidence = final voters / n
+σ = median of the distances / 1.177
+t = 3 × σ           (never less than 1 metre)
 ```
 
-The draw uses a **fixed seed** (42), so the answer repeats. Step 3 improves the candidate, which until then had to be one
-of the observed points.
+Three times the typical error covers almost every good point.
 
-## Computational cost
+### Step 2: count votes
 
-- **Time:** `O(n log n + m·n), with m = min(200, 2n)`
-- **Memory:** O(n)
-- **Quadratic** up to 100 points (m = 2n) and **linear** afterwards, because draws stop at 200.
+For a candidate we count how many points are within a distance of `t` or less.
 
-| Step | Cost |
-|---|---|
-| compute the threshold (medians) | O(n log n) |
-| count one candidate's votes | O(n) |
-| m candidates | O(m·n) |
-| 5 refinements | O(n) |
+**Example** on a line with points at `10, 11, 12, 13, 100` and `t = 3`:
 
-The cap of 200 draws is what keeps the cost from exploding. On the notation, see [how to read the cost](../README.md#computational-cost).
+| Candidate | Who votes | Votes |
+|---|---|--:|
+| 100 | 100 | 1 |
+| 12 | 10, 11, 12, 13 | 4 |
 
-## Reusing it for another problem
+### Step 3: why random drawing works
 
-RANSAC fits any model to dirty data. What changes is the "minimal sample": 1 point for a centre, 2 for a line, 3 for a
-circle. The recipe is always: draw the sample, build the model, count who agrees, keep the best.
+If half the points are good, the chance that one draw gives a bad point is `1/2`. The chance that **two** draws in a row are
+bad is `1/2 × 1/2 = 1/4`. For **ten** in a row it is `1/2` multiplied ten times, about `0.001`. With 200 draws it is almost
+impossible never to get a good one.
 
-New to the maths? Start with the [basics](../README.md#basic-maths-used-by-all-solvers).
+### Step 4: improve the winner
 
-## Technical reference
+The winner is one of the observed points, but the real centre may lie between them. So we take the **mean of the votes**: in
+the example, `(10 + 11 + 12 + 13) / 4 = 11.5`. The 100 never enters.
 
-### Idea (Fischler & Bolles, 1981)
+## 5. The algorithm
 
-RANSAC (*RAndom SAmple Consensus*) fits a model to data with many outliers: instead of using all the data it proposes
-models from minimal samples and picks the one with most **inliers**. Here the "model" is just a centre, so the minimal
-sample is 1 point.
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: `n` is the number of points; `c` is the candidate; `min(a, b)` is the smaller of `a` and `b`.
+```text
+INPUT:  list of n coordinates (latitude, longitude)
+OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
+        (empty list: confidence 0; a single point: that point, confidence 1)
 
-### Algorithm
+1. convert to metres; compute t
+2. repeat min(200, 2 × n) times:
+     draw a point c
+     count c's votes (points within distance t)
+     if c has more votes than the record, keep c as the best
+3. repeat 5 times:
+     centre = mean of the points within t of the current centre
+4. confidence = final number of votes / n
+```
+The seed is fixed (42), so running again gives the same answer.
 
-1. **Automatic threshold:** $t = \max\!\big(1\,\text{m},\ 3\hat\sigma\big)$, with
-   $\hat\sigma = \operatorname{median}(d_i)/1.177$, where $d_i$ is the distance to the median point and
-   $1.177=\sqrt{2\ln 2}$ relates the median of a 2D (Rayleigh) distance to $\sigma$.
-2. **Iterations:** $\min(200,\ 2n)$ times, draw an observation $c$ and count inliers
-   $\#\{i : \lVert z_i-c\rVert\le t\}$; keep the highest count.
-3. **Refinement (5 steps):** move the centre to the **mean of the inliers** and recompute them.
-4. Estimate = final centre.
+## 6. What it costs to run
 
-How many iterations are enough? With an inlier share $\omega$ and a 1-point sample, the probability of never drawing an
-inlier in $k$ attempts is $(1-\omega)^k$. With $\omega=0.5$ and $k=200$ it is practically zero.
+Here "cost" means **how much work** the computer does, and how that work grows with more coordinates. It is not the
+time in seconds, which depends on the computer.
 
-### Confidence
+We count **point computations**: each one is looking at one coordinate and doing a few small sums with it (such as
+measuring a distance).
 
-Final inliers divided by $n$.
+### The letters in this section
 
-### Advantages
+| Letter | What it means | Value here |
+|---|---|---|
+| `n` | number of coordinates in the input | depends on the data |
+| `m` | number of candidates drawn | the smaller of 200 and 2 × n |
 
-- Tolerates **heavy contamination** (the estimate depends only on the consensus).
-- Simple, fast and reproducible (seed 42).
-- The final inlier mean is accurate when the threshold is right.
-- With two entrances it picks the larger group instead of landing in between.
+### Building the count
 
-### Disadvantages
+1. Counting one candidate's votes means measuring the distance to the `n` points: **n computations**.
+2. There are `m` candidates: **m × n computations**.
+3. With few points (under 100), `m = 2 × n`, so the total is `2 × n × n`.
+4. With 100 points or more, `m = 200`, so the total is `200 × n`.
+5. The 5 refinements add only `5 × n`.
 
-- Depends on a **threshold** (automatic here, via $\hat\sigma$); a bad one includes or excludes too many points.
-- Probabilistic by nature: another seed may pick another candidate (usually a small difference).
-- On elongated data the isotropic 3σ threshold captures only part of the cloud (~13 m of error).
+### An example with numbers
 
-### Limitations
+With 40 points: `m = 80`, so `80 × 40 = 3,200` computations. With 10,000 points: `200 × 10,000 = 2 million`.
 
-- Candidates are observations, not points of the space; with few points there are few options.
-- One centre, one threshold: it models no shapes and no multiple places.
-- No uncertainty radius.
-- Local plane, areas of a few km.
+### Big O notation
 
-### In the project's evaluation
+Programmers summarise cost with **Big O notation**: `O(…)` says how work grows, leaving fixed numbers aside. Inside it, the dot `·` means "times". `O(n)` means
+"twice the points, twice the work"; `O(n²)` means "twice the points, four times the work"; `n·log n` is the cost of putting
+`n` numbers in order, a little more than `n`.
 
-Second best mean error (~3.4 m); ties with Gmm on high noise and clean clusters.
+In this solver: `O(m·n + n·log n)`. Grows like `n × n` up to 100 points and in a straight line after that, because draws stop at 200.
 
-### References
+### Memory
 
-- Fischler & Bolles (1981), "Random sample consensus: a paradigm for model fitting...", *CACM*.
-- Hartley & Zisserman, *Multiple View Geometry*, ch. 4 (number of iterations).
+That is how much space the computer needs to keep data while it works.
+
+We keep `x` and `y` of each point: `O(n)`.
+
+## 7. Strengths
+
+- Completely ignores very distant points.
+- Easy to explain and fast.
+- With two entrances it picks the busier one instead of landing in between.
+
+## 8. Weaknesses and limitations
+
+- Depends on the threshold `t`: too large accepts bad points, too small rejects good ones.
+- In long places the circle of radius `t` catches only part of the points.
+- Another seed could pick another candidate (usually a small difference).
+- Reports no uncertainty radius.
+
+## 9. Using it for another problem
+
+It fits any shape to dirty data. What changes is how many points you draw to build a candidate: 1 for a centre, 2 for a
+line, 3 for a circle. Then it is always counting votes and keeping the best.
+
+## 10. How it did in the project tests
+
+Mean error about 3.4 m, the second best.
+
+## 11. To learn more
+
+Fischler and Bolles (1981), the paper that introduced RANSAC.
 
 ## Symbols
 
 | Symbol | Meaning |
 |---|---|
-| `n` | number of points |
-| `Σ` | summation: add over all items |
-| `O(…)` | Big O: how cost grows as the input grows |
-| `σ (sigma)` | typical spread (noise) of the points around the centre |
-| `t` | threshold: maximum distance for a point to vote |
-| `d, dᵢ` | distance from a point (number i) to the centre |
-| `zᵢ` | observed point number i |
-| `ω (omega)` | share of good points |
-| `k` | number of iterations |
-| `‖a − b‖` | distance between a and b |
-| `≈, ≤, ≥` | approximately, at most, at least |
-| `^ (hat, e.g. μ̂, σ̂, f̂)` | value estimated from the data |
+| `n` | number of coordinates in the input |
+| `x, y` | position in metres east and north |
+| `d, dᵢ` | distance to a point (number i) |
+| `²` | the number times itself |
+| `σ (sigma)` | how far the GPS usually misses, in metres |
+| `t` | maximum distance for a point to vote |
+| `m` | number of candidates drawn |
+| `log n` | how many times n is halved until reaching 1 |
+| `O(…)` | how work grows when the input grows |

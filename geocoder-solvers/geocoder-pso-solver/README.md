@@ -1,123 +1,180 @@
 **English** | [Português](README.pt-BR.md)
 
-# PsoSolver: particle swarm optimization (PSO)
+# PsoSolver: the flock of birds
 
-System name: `PsoSolver` · Classes: `PsoSolver`, `ParticleSwarm`
+Classes in the code: `PsoSolver`, `ParticleSwarm`
 
-## Summary
+## 1. What this solver does
 
-A swarm of 30 particles moves for 120 iterations to minimize a robust (Cauchy) loss, which almost ignores distant
-points and therefore finds the densest region. It is stochastic.
+Releases 30 "explorers" on the map. They move, tell each other where the best places are and converge to the answer.
 
-## Analogy
+## 2. Before you start
 
-A flock of birds looking for food. Each remembers the best spot it found and knows the best spot of the flock.
+These ideas apply to every solver:
 
-## The maths, step by step
+- **Input:** the coordinates recorded for one place, each with latitude and longitude. **Output:** a single coordinate, the
+  most likely one, and a **confidence** from 0 to 1.
+- **n:** the number of coordinates in the input. With 40 coordinates, `n = 40`.
+- **Metres instead of degrees:** before any calculation each coordinate becomes a position `x` (metres east) and `y`
+  (metres north) from the middle of the points. The answer is converted back at the end.
+- **Distance:** between two positions it is Pythagoras' theorem: `√(difference in x² + difference in y²)`. `²` means "the
+  number times itself" and `√` is the square root.
+- **Mean:** sum divided by count. **Median:** the middle value after sorting. For `10, 11, 12, 13, 100` the mean is 29.2
+  and the median is 12.
+- **Wrong point (outlier):** a coordinate very far from the others.
 
-**What is a "good spot"?** Give each place an **error score** (lower is better):
+Words specific to this solver:
+
+- **PSO:** short for "particle swarm optimization".
+- **Optimize:** search for the best value.
+- **Particle:** one explorer, with a position and a velocity.
+- **Error score (loss):** a number saying how bad a place is. Lower is better.
+- **Logarithm (`ln`):** a function that grows more and more slowly.
+- **σ ("sigma"):** how many metres the GPS usually misses by.
+
+## 3. The idea as an analogy
+
+A flock looks for food. Each bird remembers the best spot it found and knows the best one of the whole flock.
+
+## 4. The maths, step by step
+
+### Step 1: scoring a place
 
 ```text
-L(p) = Σ ln(1 + (dᵢ / σ)²)
+score(place) = Σ ln(1 + (d / σ)²)
 ```
 
-The `ln` stops far points from ruling the score. At `d = σ` a point adds 0.7; at `d = 100σ` only 9.2 (plain squares would
-add 10 000).
+`Σ` means "add over all points" and `d` is the distance from the place to a point. Dividing `d` by `σ` measures distance in
+"how many normal errors". `ln` restrains very distant points:
 
-**The movement.** Each bird has a position `x` and a velocity `v`:
+| Distance | Adds to the score with `ln` | Would add without `ln` |
+|---|--:|--:|
+| `σ` | 0.7 | 1 |
+| `10 × σ` | 4.6 | 100 |
+| `100 × σ` | 9.2 | 10,000 |
+
+`σ` is estimated as the median of the distances to the median point, divided by 1.177.
+
+### Step 2: moving an explorer
+
+Each explorer has a position `x` and a velocity `v` (how much it moves per round). Every round:
 
 ```text
-v = 0.72 × v                              // keep going (inertia)
-  + 1.49 × r₁ × (my_best − x)             // return to my best spot
-  + 1.49 × r₂ × (flock_best − x)          // follow the flock
+v = 0.72 × v                                (keep going the same way)
+  + 1.49 × r₁ × (my best − x)               (pull towards its best place)
+  + 1.49 × r₂ × (flock best − x)            (pull towards the group's best place)
 x = x + v
 ```
 
 `r₁` and `r₂` are random numbers between 0 and 1.
 
-**Example on a line:** `x = 0`, `v = 1`, my best 2, flock best 5, `r₁ = r₂ = 0.5`: `v = 0.72 + 1.49 + 3.73 ≈ 5.9`.
+### Step 3: an example on a line
 
-## Implementation, step by step
+`x = 0`, `v = 1`, my best = 2, flock best = 5, `r₁ = r₂ = 0.5`:
 
 ```text
-INPUT:  list of n coordinates (lat, lng)
-OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
-        (empty list: confidence 0; a single point: that point, confidence 1)
-PARAMETERS: 30 particles; 120 iterations; optional seed
-
-1. convert to metres; σ = median(distances to the median point) / 1.177
-2. create 30 particles: the first at the median, the others near random points
-3. repeat 120 times, for each particle:
-     update velocity (capped at a maximum) and position
-     compute L; update own best and flock best
-4. answer = flock best
-5. confidence = share of points within 3σ
+v = 0.72×1 + 1.49×0.5×2 + 1.49×0.5×5 = 0.72 + 1.49 + 3.73 = 5.94
+x = 0 + 5.94 = 5.94
 ```
 
-Capping the velocity keeps particles from "flying off the map".
+## 5. The algorithm
 
-## Computational cost
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: "own best" is the lowest-score place that explorer has visited.
+```text
+INPUT:  list of n coordinates (latitude, longitude)
+OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
+        (empty list: confidence 0; a single point: that point, confidence 1)
 
-- **Time:** `O(P·I·n), with P = 30 particles and I = 120 iterations`
-- **Memory:** O(n + P)
-- **Linear** in n: about 3,600 × n point computations.
+1. convert to metres; estimate σ
+2. create 30 particles: one at the median point, the others near random points
+3. repeat 120 rounds; in each, for each particle:
+     compute the new velocity (with a maximum) and the new position
+     compute the score of that position
+     update own best and flock best
+4. answer = flock best
+5. confidence = share of points within 3 × σ
+```
+The velocity limit stops a particle from flying far off the map.
 
-| Step | Cost |
-|---|---|
-| σ (medians) | O(n log n) |
-| score of one position | O(n) |
-| P particles × I iterations | O(P·I·n) |
+## 6. What it costs to run
 
-More particles or iterations improve the search and cost proportionally. On the notation, see [how to read the cost](../README.md#computational-cost).
+Here "cost" means **how much work** the computer does, and how that work grows with more coordinates. It is not the
+time in seconds, which depends on the computer.
 
-## Reusing it for another problem
+We count **point computations**: each one is looking at one coordinate and doing a few small sums with it (such as
+measuring a distance).
 
-Any problem where you can **score** a solution made of numbers: fitting model parameters, placing antennas, calibrating a
-sensor. Replace `L` and the number of dimensions. No derivatives needed.
+### The letters in this section
 
-New to the maths? Start with the [basics](../README.md#basic-maths-used-by-all-solvers).
+| Letter | What it means | Value here |
+|---|---|---|
+| `n` | number of coordinates in the input | depends on the data |
+| `P` | number of particles | 30 |
+| `I` | number of rounds (capital I, for iterations) | 120 |
 
-## Technical reference
+### Building the count
 
-### Algorithm
+1. The score of **one** place looks at the `n` points: **n computations**.
+2. In one round each of the `P` particles computes its score: **P × n**.
+3. There are `I` rounds: **I × P × n**.
+4. With the project's values: `120 × 30 × n = 3,600 × n`.
 
-Loss: $\sum_i \ln(1 + (d_i/s)^2)$, with $s$ estimated from the median of the distances. Each particle combines inertia
-(0.72) with attraction to its own best position and to the best of the swarm (1.49).
+### An example with numbers
 
-It accepts a `seed` for reproducible results; without one each run differs slightly.
+With 40 points: `3,600 × 40 = 144,000` computations.
 
-### Confidence
+### Big O notation
 
-Share of points within $3s$ of the estimate.
+Programmers summarise cost with **Big O notation**: `O(…)` says how work grows, leaving fixed numbers aside. Inside it, the dot `·` means "times". `O(n)` means
+"twice the points, twice the work"; `O(n²)` means "twice the points, four times the work"; `n·log n` is the cost of putting
+`n` numbers in order, a little more than `n`.
 
-### Advantages
+In this solver: `O(P·I·n)`. Since `P` and `I` are fixed, the cost grows in a straight line with `n`.
 
-- Accepts any cost function, no derivatives.
-- Great with outliers (lowest error in the evaluation).
+### Memory
 
-### Disadvantages
+That is how much space the computer needs to keep data while it works.
 
-- No uncertainty measure of its own.
-- Worse on elongated places (~16 m).
+The `n` points and the `P` particles: `O(n + P)`.
 
-### Limitations
+## 7. Strengths
 
-- Assumes a single place.
-- Very spread areas may need more particles.
+- Works with any error score, with no advanced calculus.
+- Great with wrong points.
+
+## 8. Weaknesses and limitations
+
+- Reports no uncertainty.
+- Does poorly in long places (about 16 m).
+- Uses random draws: varies a little each run.
+- Very large areas may need more particles.
+
+## 9. Using it for another problem
+
+Use it for any problem where you can score a solution made of numbers: fitting a model, placing antennas, calibrating a
+sensor. Replace the scoring function and the size of the position.
+
+## 10. How it did in the project tests
+
+Mean error about 4.3 m; about 1.2 m with wrong points.
+
+## 11. To learn more
+
+Kennedy and Eberhart (1995), the paper that introduced PSO.
 
 ## Symbols
 
 | Symbol | Meaning |
 |---|---|
-| `n` | number of points |
-| `Σ` | summation: add over all items |
-| `O(…)` | Big O: how cost grows as the input grows |
-| `L(p)` | error score of position p |
-| `d, dᵢ` | distance from a point (number i) to the centre |
-| `σ (sigma)` | typical spread (noise) of the points around the centre |
+| `n` | number of coordinates in the input |
+| `x, y` | position in metres east and north |
+| `d, dᵢ` | distance to a point (number i) |
+| `Σ` | add over all points |
+| `²` | the number times itself |
+| `σ (sigma)` | how far the GPS usually misses, in metres |
+| `ln` | natural logarithm |
 | `v, x` | velocity and position of a particle |
 | `r₁, r₂` | random numbers between 0 and 1 |
-| `ln, log` | natural logarithm |
-| `P, I` | number of particles and of iterations |
-| `s` | noise scale used in the loss (same as σ) |
-| `≈, ≤, ≥` | approximately, at most, at least |
+| `P, I` | number of particles and of rounds |
+| `log n` | how many times n is halved until reaching 1 |
+| `O(…)` | how work grows when the input grows |

@@ -2,6 +2,23 @@
 
 # Desenvolvimento
 
+## Palavras usadas neste documento
+
+Leia antes dos comandos.
+
+| Palavra | O que significa |
+|---|---|
+| **JDK** | o kit para compilar e rodar programas Java e Kotlin |
+| **Docker** | roda programas em caixas isoladas (contêineres), como o banco de dados |
+| **Gradle** | a ferramenta que compila, testa e empacota o projeto (`./gradlew`) |
+| **Backend e frontend** | o servidor, e a parte que roda no navegador |
+| **Perfil** | um conjunto de configurações, como `dev` para desenvolvimento |
+| **Teste de integração** | teste que usa peças reais, como um banco de verdade |
+| **Cobertura** | a porcentagem das linhas de código executadas pelos testes |
+| **Lint e formatação** | verificar o estilo do código e arrumá-lo |
+| **CI** | um servidor que compila e testa cada mudança automaticamente |
+| **Release** | a publicação de uma versão numerada |
+
 ## Ferramentas
 
 JDK 21 (`mise.toml`; `mise install`) e Docker. O Node do frontend é baixado pelo plugin Gradle.

@@ -1,149 +1,177 @@
 [English](README.md) | **Português**
 
-# GeoMedianSolver: mediana geométrica (Weiszfeld)
+# GeoMedianSolver: o melhor ponto de encontro
 
-Nome no sistema: `GeoMedianSolver` · Classes: `GeoMedianSolver`, `GeometricMedian`
+Classes no código: `GeoMedianSolver`, `GeometricMedian`
 
-## Resumo
+## 1. O que este solver faz
 
-Devolve o ponto que **minimiza a soma das distâncias** a todas as observações. É a generalização da mediana para duas
-dimensões: robusta, sem parâmetros e determinística. Serve de **linha de base** para comparar os demais.
+Acha o ponto em que a soma das distâncias até todas as coordenadas é a menor possível.
 
-## Analogia
+## 2. Antes de começar
 
-Dez amigos querem escolher um ponto de encontro que faça a turma **andar o mínimo possível no total**.
+Estas ideias valem para todos os solvers:
 
-## A matemática, passo a passo
+- **Entrada:** as coordenadas anotadas para um mesmo lugar, cada uma com latitude e longitude. **Saída:** uma única
+  coordenada, a mais provável, e uma **confiança** de 0 a 1.
+- **n:** o número de coordenadas na entrada. Se há 40 coordenadas, `n = 40`.
+- **Metros em vez de graus:** antes das contas, cada coordenada vira uma posição `x` (metros para leste) e `y` (metros
+  para norte) a partir do meio dos pontos. A resposta é convertida de volta no fim.
+- **Distância:** entre duas posições é o teorema de Pitágoras: `√(diferença em x² + diferença em y²)`. O `²` quer dizer
+  "o número vezes ele mesmo" e `√` é a raiz quadrada.
+- **Média:** soma dividida pela quantidade. **Mediana:** o valor do meio depois de colocar em ordem. Em
+  `10, 11, 12, 13, 100`, a média é 29,2 e a mediana é 12.
+- **Ponto errado (outlier):** uma coordenada muito longe das outras.
 
-**Média e soma dos quadrados.** A média é o ponto que minimiza a soma das distâncias **ao quadrado**. Um ponto a 100 m
-contribui com 10 000, por isso puxa demais. A mediana geométrica minimiza a soma das distâncias **simples**:
+Palavras próprias deste solver:
+
+- **Mediana geométrica:** o nome desse ponto.
+- **Weiszfeld:** o sobrenome de quem criou o jeito de calculá-lo.
+- **Peso:** quanto cada ponto influencia uma média.
+- **Iteração:** uma repetição do mesmo cálculo.
+
+## 3. A ideia em uma analogia
+
+Dez amigos escolhem um ponto de encontro de modo que a turma toda ande o mínimo possível, somando as caminhadas.
+
+## 4. A matemática, passo a passo
+
+### Passo 1: o que queremos diminuir
+
+Chame de `d₁` a distância do lugar escolhido até o amigo 1, de `d₂` até o amigo 2, e assim por diante. Queremos o lugar
+em que esta soma é a menor:
 
 ```text
-custo(p) = d₁ + d₂ + ... + dₙ
+soma = d₁ + d₂ + ... + dₙ        (n é o número de pontos)
 ```
 
-**Não existe fórmula pronta**, então chegamos lá aos poucos. A ideia (Weiszfeld) é uma média em que cada ponto pesa
-`1 / distância`: quem está perto pesa mais, quem está longe pesa menos.
+### Passo 2: por que não a média
+
+A média é o lugar que diminui a soma das distâncias **ao quadrado** (distância vezes ela mesma). Um ponto a 100 m conta
+`100 × 100 = 10 000`, enquanto um a 10 m conta 100. O ponto distante domina e puxa a resposta. Sem o quadrado, ele
+conta apenas 100, dez vezes mais que o outro.
+
+### Passo 3: chegar lá aos poucos
+
+Não existe uma fórmula que entregue o ponto de uma vez. Começamos em algum lugar e melhoramos. A regra é uma média em
+que cada ponto tem **peso igual a 1 dividido pela distância**: perto pesa muito, longe pesa pouco.
 
 ```text
-novo p = Σ(ponto / d) / Σ(1 / d)
+novo lugar = Σ(ponto × peso) / Σ peso          (Σ significa "some para todos os pontos")
+peso = 1 / distância do ponto até o lugar atual
 ```
 
-**Exemplo numa reta**, com `10, 11, 12, 13, 100`. Começando na média, 29,2, as distâncias são
-`19,2  18,2  17,2  16,2  70,8` e a nova posição é `≈ 16,8`. Repetindo, ela vai chegando em 12, a mediana.
+### Passo 4: um exemplo completo
 
-## Implementação, passo a passo
+Pontos numa linha: `10, 11, 12, 13, 100`. Começamos na média, `146 / 5 = 29,2`.
 
+| Ponto | Distância até 29,2 | Peso (1 / distância) | Ponto × peso |
+|--:|--:|--:|--:|
+| 10 | 19,2 | 0,052 | 0,52 |
+| 11 | 18,2 | 0,055 | 0,60 |
+| 12 | 17,2 | 0,058 | 0,70 |
+| 13 | 16,2 | 0,062 | 0,80 |
+| 100 | 70,8 | 0,014 | 1,41 |
+| soma | | 0,241 | 4,04 |
+
+Novo lugar: `4,04 / 0,241 ≈ 16,8`. Repetindo a conta a partir de 16,8, ele vai chegando perto de 12.
+
+## 5. O algoritmo
+
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: `p` é o lugar atual; `máx(a, b)` é o maior entre `a` e `b`.
 ```text
-ENTRADA: lista de n coordenadas (lat, lng)
-SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
+ENTRADA: lista de n coordenadas (latitude, longitude)
+SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
          (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
-PARÂMETROS: máximo de 200 iterações; tolerância de 0,1 mm
 
 1. converta para metros
 2. p = média dos pontos
 3. repita até 200 vezes:
      para cada ponto: peso = 1 / máx(distância até p, 0,000000001)
-     p = média ponderada dos pontos
-     pare se p andou menos de 0,1 mm
-4. confiança = fração dos pontos a até 2 × mediana das distâncias
+     p = média dos pontos usando esses pesos
+     se p andou menos de 0,0001 m, pare
+4. converta p para latitude e longitude
+5. confiança = fração dos pontos a até 2 × (mediana das distâncias), no mínimo 1 m
 ```
+O `máx` existe para nunca dividir por zero quando `p` cai exatamente sobre um ponto.
 
-O `máx` evita dividir por zero quando `p` cai em cima de um ponto.
+## 6. Quanto custa rodar
 
-## Custo computacional
+Aqui "custo" é **quanto trabalho** o computador faz, e como esse trabalho aumenta quando há mais coordenadas. Não é o
+tempo em segundos, que depende do computador.
 
-- **Tempo:** `O(k·n + n log n), com k ≤ 200`
-- **Memória:** O(n)
-- **Linear** no número de pontos.
+Contamos **cálculos de ponto**: cada um é olhar uma coordenada e fazer algumas continhas com ela (como medir uma
+distância).
 
-| Etapa | Custo |
-|---|---|
-| cada iteração de Weiszfeld | O(n) |
-| k iterações | O(k·n) |
-| confiança (ordenar distâncias) | O(n log n) |
+### As letras desta seção
 
-Perto de um ponto observado a convergência fica lenta e `k` se aproxima de 200. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
+| Letra | O que significa | Valor aqui |
+|---|---|---|
+| `n` | número de coordenadas na entrada | depende dos dados |
+| `k` | número de repetições do passo 3 | no máximo 200 |
+| `log n` | "logaritmo de n": quantas vezes dá para dividir n ao meio até chegar em 1 | com n = 1 024, vale 10 |
 
-## Reaproveitando em outro problema
+### Montando a conta
 
-Serve para localizar um depósito que minimize o total percorrido até os clientes (dê a cada cliente um peso proporcional
-à frequência) ou como "média resistente a erros" de dados com várias medidas: a distância vale em qualquer número de
-dimensões.
+1. Em uma repetição medimos a distância até cada um dos `n` pontos: **n cálculos**.
+2. Com `k` repetições: **k × n cálculos**.
+3. No pior caso: **200 × n**.
+4. No fim, a confiança ordena as distâncias, o que custa cerca de `n × log n`.
 
-Novo em matemática? Comece pela [matemática básica](../README.pt-BR.md#matemática-básica-usada-em-todos-os-solvers).
+### Um exemplo com números
 
-## Referência técnica
+Com 40 pontos, no pior caso: `200 × 40 = 8 000` cálculos.
 
-### A ideia
+### A notação O
 
-A média aritmética minimiza a soma dos **quadrados** das distâncias, e por isso um ponto muito distante a puxa
-com força. A mediana geométrica minimiza a soma das distâncias simples:
+Programadores resumem o custo com a **notação O**: `O(…)` diz como o trabalho cresce, deixando de lado os números fixos.
+Dentro dele, o ponto `·` significa "vezes".
+`O(n)` quer dizer "dobrou os pontos, dobrou o trabalho"; `O(n²)` quer dizer "dobrou os pontos, o trabalho ficou 4 vezes
+maior"; `n·log n` é o custo de colocar `n` números em ordem, um pouco mais que `n`.
 
-$$
-\hat\mu = \arg\min_{p}\ \sum_{i=1}^{n}\lVert p - z_i\rVert
-$$
+Neste solver: `O(k·n + n·log n)`. Como `k` é no máximo 200, o custo cresce praticamente em linha reta com `n`.
 
-O ponto de ruptura (fração de pontos arbitrariamente ruins que ela tolera) é **50%**, contra 0% da média.
+### Memória
 
-### Algoritmo de Weiszfeld
+É quanto espaço o computador precisa para guardar dados enquanto calcula.
 
-Não há fórmula fechada; usa-se uma média ponderada iterativa, começando no centróide:
+Guardamos `x` e `y` de cada ponto: `O(n)`.
 
-$$
-p_{k+1} = \frac{\sum_i z_i / \lVert p_k - z_i\rVert}{\sum_i 1 / \lVert p_k - z_i\rVert}
-$$
+## 7. Pontos fortes
 
-Pontos mais próximos pesam mais (peso $1/d$). Para quando o deslocamento fica < 0,1 mm (máx. 200 iterações). Se a
-estimativa cair exatamente sobre uma observação, a distância é limitada inferiormente por $10^{-9}$ para evitar divisão
-por zero.
+- Não tem nenhum ajuste para configurar.
+- Sempre dá a mesma resposta.
+- Aguenta até metade dos pontos errados.
 
-### Confiança
+## 8. Pontos fracos e limitações
 
-Fração de pontos a no máximo $\max(2\cdot\text{mediana das distâncias},\ 1\text{ m})$ da estimativa.
+- Pontos ruins pesam pouco, mas ainda pesam.
+- Com duas entradas, é puxado para a menor (erro de cerca de 7 m no exemplo).
+- Perto de um ponto observado, avança devagar.
+- Não informa um raio de incerteza.
 
-### Vantagens
+## 9. Usando em outro problema
 
-- **Sem parâmetros** a ajustar; resultado reproduzível.
-- Robusto: até metade dos pontos pode estar errada sem arrastar a estimativa para longe.
-- Simples de explicar e de auditar; ótima baseline.
+Serve para escolher onde montar um depósito de modo a percorrer menos até os clientes (dê mais peso a quem compra mais),
+ou como uma "média que não se deixa enganar" para qualquer conjunto de medidas.
 
-### Desvantagens
+## 10. Como foi nos testes do projeto
 
-- Não distingue ruído de sinal: outliers pesam menos que na média, mas ainda pesam (por isso ~1,5 m onde outros
-  chegam a 1,4 m).
-- Em **duas entradas** fica puxada para o grupo menor (erro de ~7 m no exemplo, contra ~0,6 m dos solvers de
-  densidade/consenso).
-- Sem medida de incerteza própria além da fração de pontos próximos.
+Erro médio de cerca de 3,9 m; pior caso cerca de 14 m.
 
-### Limitações
+## 11. Para saber mais
 
-- Assume um único local (unimodal).
-- Convergência de Weiszfeld é linear e pode ser lenta perto de uma observação; aqui limitada a 200 iterações.
-- Plano local, áreas de poucos km.
-
-### Na avaliação do projeto
-
-Terceiro em erro médio (~3,9 m, pior caso 14 m); é o solver que menos surpreende.
-
-### Referências
-
-- Weiszfeld (1937); Vardi & Zhang (2000), "The multivariate L1-median and associated data depth".
-- Lopuhaä & Rousseeuw (1991), pontos de ruptura de estimadores de localização.
+Weiszfeld (1937); Vardi e Zhang (2000).
 
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
 |---|---|
-| `n` | número de pontos |
-| `Σ` | somatório: some para todos os itens |
-| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
-| `d, dᵢ` | distância de um ponto (o de número i) até o centro |
-| `zᵢ` | o ponto observado de número i |
-| `p` | posição candidata no mapa |
-| `μ (mi)` | centro verdadeiro que se quer estimar |
-| `argmin` | o valor que torna a expressão a menor possível |
-| `‖a − b‖` | distância entre a e b |
-| `k` | número de iterações (repetições) |
-| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |
-| `^ (chapéu, ex.: μ̂, σ̂, f̂)` | valor estimado a partir dos dados |
+| `n` | número de coordenadas na entrada |
+| `x, y` | posição em metros para leste e para norte |
+| `d, dᵢ` | distância até um ponto (o de número i) |
+| `Σ` | some para todos os pontos |
+| `²` | o número vezes ele mesmo |
+| `k` | número de repetições |
+| `log n` | quantas vezes se divide n ao meio até chegar em 1 |
+| `O(…)` | como o trabalho cresce quando a entrada cresce |

@@ -1,148 +1,175 @@
 [English](README.md) | **Português**
 
-# DbscanSolver: maior cluster por densidade (DBSCAN)
+# DbscanSolver: achar a multidão
 
-Nome no sistema: `DbscanSolver` · Classes: `DbscanSolver`, `DbscanEstimator`
+Classes no código: `DbscanSolver`, `DbscanEstimator`
 
-## Resumo
+## 1. O que este solver faz
 
-Agrupa os pontos por **densidade**: onde há vizinhos suficientes, forma-se um cluster; pontos isolados viram *ruído*.
-O **maior cluster** é tomado como o lugar verdadeiro e a estimativa é o seu centróide. Ruído (geocódigos errados
-isolados) é simplesmente ignorado. Determinístico.
+Junta os pontos que estão aglomerados, escolhe o maior aglomerado e devolve o meio dele. Pontos isolados são ignorados.
 
-## Analogia
+## 2. Antes de começar
 
-Numa foto aérea de uma praça, você enxerga onde há um grupo de pessoas juntas e quem está sozinho. O maior grupo marca o
-lugar, e quem está sozinho é ignorado.
+Estas ideias valem para todos os solvers:
 
-## A matemática, passo a passo
+- **Entrada:** as coordenadas anotadas para um mesmo lugar, cada uma com latitude e longitude. **Saída:** uma única
+  coordenada, a mais provável, e uma **confiança** de 0 a 1.
+- **n:** o número de coordenadas na entrada. Se há 40 coordenadas, `n = 40`.
+- **Metros em vez de graus:** antes das contas, cada coordenada vira uma posição `x` (metros para leste) e `y` (metros
+  para norte) a partir do meio dos pontos. A resposta é convertida de volta no fim.
+- **Distância:** entre duas posições é o teorema de Pitágoras: `√(diferença em x² + diferença em y²)`. O `²` quer dizer
+  "o número vezes ele mesmo" e `√` é a raiz quadrada.
+- **Média:** soma dividida pela quantidade. **Mediana:** o valor do meio depois de colocar em ordem. Em
+  `10, 11, 12, 13, 100`, a média é 29,2 e a mediana é 12.
+- **Ponto errado (outlier):** uma coordenada muito longe das outras.
 
-Só há duas regras, com um raio `ε` (épsilon) e um mínimo de 4 pontos:
+Palavras próprias deste solver:
 
-- um ponto é **central** se há pelo menos 4 pontos (contando ele) a até `ε`;
-- pontos ligados por uma corrente de pontos centrais formam um **grupo**. O que sobra é **ruído**.
+- **DBSCAN:** abreviação em inglês de "agrupamento espacial baseado em densidade, para dados com ruído".
+- **Densidade:** muitos pontos em pouco espaço.
+- **Grupo (cluster):** um conjunto de pontos aglomerados.
+- **Ruído:** ponto que não pertence a nenhum grupo.
+- **Vizinho:** ponto a uma distância de até `ε` (letra grega "épsilon") de outro.
+- **Fila:** lista em que se atende primeiro quem chegou primeiro.
 
-**Como escolher `ε`?** Para cada ponto, meça a distância até o 4º vizinho. Pegue a mediana dessas distâncias e
-multiplique por 1,5 (no mínimo 1 m). Assim o raio se adapta: denso, raio pequeno; espalhado, raio grande.
+## 3. A ideia em uma analogia
 
-**Exemplo.** Pontos `10, 11, 12, 13, 100` e `ε = 2`: o 11 alcança `10, 11, 12, 13` e é central. O grupo é
-`10 a 13`, o 100 é ruído e a resposta é `11,5`.
+Em uma foto aérea de uma praça, você enxerga onde há gente reunida e quem está sozinho.
 
-## Implementação, passo a passo
+## 4. A matemática, passo a passo
+
+### Passo 1: a regra do ponto central
+
+Um ponto é **central** se há pelo menos 4 pontos, contando ele, a uma distância de até `ε`.
+
+### Passo 2: como o grupo cresce
+
+Começamos em um ponto central e colocamos os vizinhos dele no grupo. Cada vizinho que também é central traz os vizinhos
+dele, e assim por diante, como uma corrente. Quem não for alcançado fica como ruído ou começa outro grupo.
+
+### Passo 3: escolher o raio `ε`
+
+Para cada ponto, listamos as distâncias até todos os outros, da menor para a maior, e olhamos a do **4º vizinho**. Depois
+pegamos a mediana (o valor do meio) dessas distâncias de todos os pontos:
 
 ```text
-ENTRADA: lista de n coordenadas (lat, lng)
-SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
+ε = 1,5 × mediana das distâncias ao 4º vizinho        (nunca menos que 1 metro)
+```
+
+Se os pontos estão apertados, `ε` sai pequeno; se estão espalhados, sai grande. O 1,5 dá uma folga.
+
+### Passo 4: um exemplo
+
+Pontos numa linha: `10, 11, 12, 13, 100`, com `ε = 2`.
+
+| Ponto | Quem está a até 2 | Quantos | É central? |
+|--:|---|--:|:-:|
+| 10 | 10, 11, 12 | 3 | não |
+| 11 | 10, 11, 12, 13 | 4 | sim |
+| 100 | 100 | 1 | não |
+
+O ponto 11 é central e forma o grupo `10, 11, 12, 13`. O 100 é ruído. A resposta é a média do grupo: `11,5`.
+
+## 5. O algoritmo
+
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: "visitado" é um ponto que já recebeu um rótulo.
+```text
+ENTRADA: lista de n coordenadas (latitude, longitude)
+SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
          (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
-PARÂMETROS: mínimo de 4 pontos; raio ε automático
 
 1. converta para metros; calcule ε
 2. para cada ponto ainda não visitado:
-     se tem menos de 4 vizinhos: marque como ruído (pode mudar depois)
-     senão: abra um grupo novo e coloque os vizinhos numa fila
-            para cada ponto da fila: coloque-o no grupo;
-            se ele também for central, adicione os vizinhos dele à fila
-3. escolha o maior grupo; a resposta é a média dele
-4. sem nenhum grupo: use a mediana, com confiança 0
+     conte os vizinhos dele
+     se são menos de 4: rotule como ruído (isso pode mudar depois)
+     senão:
+         crie um grupo novo e coloque os vizinhos numa fila
+         enquanto a fila não estiver vazia:
+             retire um ponto e coloque-o no grupo
+             se ele também é central, ponha os vizinhos dele na fila
+3. escolha o grupo com mais pontos; a resposta é a média dele
+4. se não houver grupo: responda o ponto mediano, com confiança 0
+5. confiança = tamanho do maior grupo / n
 ```
 
-É uma busca em largura (a mesma de percorrer um labirinto em ondas). Compara todos com todos, então o tempo cresce um pouco mais
-que `n²`.
+## 6. Quanto custa rodar
 
-## Custo computacional
+Aqui "custo" é **quanto trabalho** o computador faz, e como esse trabalho aumenta quando há mais coordenadas. Não é o
+tempo em segundos, que depende do computador.
 
-- **Tempo:** `O(n² log n)`
-- **Memória:** O(n) para calcular ε; a fila de vizinhos pode chegar a O(n²) no pior caso
-- **Mais que quadrático**: 10 vezes mais pontos dão mais de 100 vezes mais trabalho.
+Contamos **cálculos de ponto**: cada um é olhar uma coordenada e fazer algumas continhas com ela (como medir uma
+distância).
 
-| Etapa | Custo |
-|---|---|
-| para escolher ε: distâncias de cada ponto a todos, e ordenação | n × O(n log n) = O(n² log n) |
-| agrupar: uma consulta de vizinhos (linear) por ponto | O(n²) |
+### As letras desta seção
 
-Dá para melhorar: achar o 4º vizinho sem ordenar tudo reduz a O(n²), e um índice espacial (k-d tree) chega perto de O(n log n) em média. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
+| Letra | O que significa | Valor aqui |
+|---|---|---|
+| `n` | número de coordenadas na entrada | depende dos dados |
+| `log n` | "logaritmo de n": quantas vezes dá para dividir n ao meio até chegar em 1 | com n = 1 024, vale 10 |
 
-## Reaproveitando em outro problema
+### Montando a conta
 
-Serve para achar regiões de acidentes, detectar fraudes (o que não se parece com nada é ruído) ou agrupar visitas em
-"lugares frequentados". Basta definir o que é "distância" no seu problema. Não é preciso saber quantos grupos existem.
+1. **Escolher `ε`:** para **um** ponto, medimos a distância até os `n` pontos (`n` cálculos) e **ordenamos** essas
+   distâncias. Ordenar `n` números custa cerca de `n × log n`.
+2. Fazemos isso para os `n` pontos: `n × (n × log n) = n² × log n`. O `n²` é `n × n`.
+3. **Agrupar:** para cada ponto, procurar os vizinhos mede `n` distâncias: `n × n = n²`.
+4. O total é dominado pela parte maior, o passo 2.
 
-Novo em matemática? Comece pela [matemática básica](../README.pt-BR.md#matemática-básica-usada-em-todos-os-solvers).
+### Um exemplo com números
 
-## Referência técnica
+Com 40 pontos: cerca de `40 × 40 = 1 600` distâncias para escolher `ε` e outras 1 600 para agrupar, além das ordenações.
+Com 10 000 pontos, são mais de 200 milhões de distâncias.
 
-### A ideia (Ester et al., 1996)
+### A notação O
 
-Dois parâmetros: o raio $\varepsilon$ e o mínimo de vizinhos $m$ (aqui $m=4$).
+Programadores resumem o custo com a **notação O**: `O(…)` diz como o trabalho cresce, deixando de lado os números fixos.
+Dentro dele, o ponto `·` significa "vezes".
+`O(n)` quer dizer "dobrou os pontos, dobrou o trabalho"; `O(n²)` quer dizer "dobrou os pontos, o trabalho ficou 4 vezes
+maior"; `n·log n` é o custo de colocar `n` números em ordem, um pouco mais que `n`.
 
-- **Ponto central (core):** tem pelo menos $m$ pontos (ele incluído) a distância $\le\varepsilon$.
-- **Alcançável por densidade:** vizinho de um ponto central, direta ou encadeadamente.
-- **Cluster:** conjunto máximo de pontos conectados por densidade.
-- **Ruído:** não pertence a nenhum cluster.
+Neste solver: `O(n²·log n)`. Cresce um pouco mais que o quadrado: 10 vezes mais pontos dão mais de 100 vezes mais trabalho.
 
-O cluster cresce por expansão de fronteira: de um ponto central, incluem-se os vizinhos; cada vizinho que também é
-central expande a busca.
+### Memória
 
-### Escolha automática de $\varepsilon$ (heurística do k-distance)
+É quanto espaço o computador precisa para guardar dados enquanto calcula.
 
-Para cada ponto, calcula-se a distância ao $m$-ésimo vizinho mais próximo; então
+Para `ε`, uma lista de `n` distâncias de cada vez: `O(n)`. A fila de vizinhos pode repetir pontos e, no pior caso, chegar
+a `O(n²)`.
 
-$$
-\varepsilon = \max\!\big(1\,\text{m},\ 1{,}5\cdot\operatorname{mediana}_i\, d_k(i)\big),\quad k = \min(m,\ n-1)
-$$
+## 7. Pontos fortes
 
-O fator 1,5 dá folga sobre a distância típica entre vizinhos do cluster principal.
+- Descarta os pontos isolados.
+- Não precisa saber quantos grupos existem.
+- Sempre dá a mesma resposta.
 
-### Algoritmo
+## 8. Pontos fracos e limitações
 
-1. Projetar em metros; calcular $\varepsilon$.
-2. Rotular os pontos (cluster ou ruído) por DBSCAN.
-3. Escolher o cluster com mais pontos; estimativa = **média** dos pontos dele.
-4. Se não houver nenhum cluster (nenhuma região densa): usa a mediana coordenada a coordenada, com confiança 0.
+- Em lugares compridos, pode cortar o grupo em pedaços.
+- Um único `ε` não serve para grupos muito apertados e muito espalhados ao mesmo tempo.
+- Com menos de 4 pontos não há ponto central.
+- Só o maior grupo conta: com dois iguais, a escolha é arbitrária.
 
-### Confiança
+## 9. Usando em outro problema
 
-Tamanho do maior cluster dividido por $n$.
+Serve para achar trechos com muitos acidentes, separar compras estranhas (fraude) ou descobrir lugares que uma pessoa
+frequenta. Basta definir o que é "distância" no seu problema.
 
-### Vantagens
+## 10. Como foi nos testes do projeto
 
-- **Descarta outliers explicitamente** (ficam rotulados como ruído, não contam na média).
-- Não exige saber o número de clusters; encontra formas arbitrárias.
-- Determinístico e sem sementes.
-- Média do cluster é uma estimativa precisa quando o cluster é bem definido.
+Ótimo com pontos errados e com duas entradas (cerca de 0,6 m); pior em lugares compridos (cerca de 16 m).
 
-### Desvantagens
+## 11. Para saber mais
 
-- Sensível a $\varepsilon$ e $m$: a heurística automática funciona bem em clusters limpos, mas em **dados alongados**
-  corta o cluster (pior caso observado: ~16 m).
-- Com densidades muito diferentes entre grupos, um $\varepsilon$ único não serve para todos.
-- Com poucos pontos (< $m$) quase nada é "central".
-
-### Limitações
-
-- Só o **maior** cluster conta: em duas entradas 60/40 escolhe a maior (correto aqui), mas com 50/50 é arbitrário.
-- Pontos de fronteira podem ser atribuídos de forma dependente da ordem de entrada (propriedade conhecida do DBSCAN).
-- Distância euclidiana em plano local; áreas de poucos km.
-- Não fornece raio de incerteza.
-
-### Na avaliação do projeto
-
-Excelente com outliers e duas entradas (≈ 0,6 m); pior em alongados (~16 m) por causa do $\varepsilon$.
-
-### Referências
-
-- Ester, Kriegel, Sander, Xu (1996), "A density-based algorithm for discovering clusters in large spatial databases with noise" (KDD-96).
-- Schubert et al. (2017), "DBSCAN revisited, revisited".
+Ester, Kriegel, Sander e Xu (1996), artigo que apresentou o DBSCAN.
 
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
 |---|---|
-| `n` | número de pontos |
-| `Σ` | somatório: some para todos os itens |
-| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
-| `ε (épsilon)` | raio da vizinhança |
-| `m` | número mínimo de vizinhos para um ponto ser central |
-| `d_k(i)` | distância do ponto i ao seu k-ésimo vizinho |
-| `k` | número de iterações (repetições) |
-| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |
+| `n` | número de coordenadas na entrada |
+| `x, y` | posição em metros para leste e para norte |
+| `d, dᵢ` | distância até um ponto (o de número i) |
+| `²` | o número vezes ele mesmo |
+| `ε (épsilon)` | raio para dois pontos serem vizinhos |
+| `log n` | quantas vezes se divide n ao meio até chegar em 1 |
+| `O(…)` | como o trabalho cresce quando a entrada cresce |

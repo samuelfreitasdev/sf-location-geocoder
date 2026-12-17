@@ -1,148 +1,174 @@
 **English** | [Português](README.pt-BR.md)
 
-# DbscanSolver: largest density cluster (DBSCAN)
+# DbscanSolver: finding the crowd
 
-System name: `DbscanSolver` · Classes: `DbscanSolver`, `DbscanEstimator`
+Classes in the code: `DbscanSolver`, `DbscanEstimator`
 
-## Summary
+## 1. What this solver does
 
-Groups points by **density**: where there are enough neighbours a cluster forms; isolated points become *noise*. The
-**largest cluster** is taken as the true place and the estimate is its centroid. Noise (isolated wrong geocodings) is
-simply ignored. Deterministic.
+Gathers points that are bunched together, picks the biggest bunch and returns its middle. Isolated points are ignored.
 
-## Analogy
+## 2. Before you start
 
-In an aerial photo of a square you see where a group of people stands together and who is alone. The biggest group marks
-the place, and loners are ignored.
+These ideas apply to every solver:
 
-## The maths, step by step
+- **Input:** the coordinates recorded for one place, each with latitude and longitude. **Output:** a single coordinate, the
+  most likely one, and a **confidence** from 0 to 1.
+- **n:** the number of coordinates in the input. With 40 coordinates, `n = 40`.
+- **Metres instead of degrees:** before any calculation each coordinate becomes a position `x` (metres east) and `y`
+  (metres north) from the middle of the points. The answer is converted back at the end.
+- **Distance:** between two positions it is Pythagoras' theorem: `√(difference in x² + difference in y²)`. `²` means "the
+  number times itself" and `√` is the square root.
+- **Mean:** sum divided by count. **Median:** the middle value after sorting. For `10, 11, 12, 13, 100` the mean is 29.2
+  and the median is 12.
+- **Wrong point (outlier):** a coordinate very far from the others.
 
-There are only two rules, with a radius `ε` (epsilon) and a minimum of 4 points:
+Words specific to this solver:
 
-- a point is **core** if at least 4 points (itself included) are within `ε`;
-- points linked by a chain of core points form a **group**. What is left is **noise**.
+- **DBSCAN:** short for "density-based spatial clustering of applications with noise".
+- **Density:** many points in little space.
+- **Group (cluster):** a set of bunched points.
+- **Noise:** a point belonging to no group.
+- **Neighbour:** a point within distance `ε` (Greek letter "epsilon") of another.
+- **Queue:** a list where whoever arrived first is served first.
 
-**How to choose `ε`?** For each point measure the distance to its 4th neighbour. Take the median of those and multiply by
-1.5 (at least 1 m). The radius adapts: dense data, small radius; spread data, large radius.
+## 3. The idea as an analogy
 
-**Example.** Points `10, 11, 12, 13, 100` with `ε = 2`: 11 reaches `10, 11, 12, 13` and is core. The group is
-`10 to 13`, 100 is noise and the answer is `11.5`.
+In an aerial photo of a square you see where people are gathered and who is alone.
 
-## Implementation, step by step
+## 4. The maths, step by step
+
+### Step 1: the core point rule
+
+A point is **core** if at least 4 points, itself included, are within distance `ε`.
+
+### Step 2: how the group grows
+
+We start at a core point and put its neighbours in the group. Each neighbour that is also core brings its own neighbours,
+and so on, like a chain. Whoever is not reached stays as noise or starts another group.
+
+### Step 3: choosing the radius `ε`
+
+For each point we list the distances to all others from smallest to largest and look at the one to the **4th neighbour**.
+Then we take the median (middle value) of those distances over all points:
 
 ```text
-INPUT:  list of n coordinates (lat, lng)
-OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
-        (empty list: confidence 0; a single point: that point, confidence 1)
-PARAMETERS: minimum of 4 points; automatic radius ε
-
-1. convert to metres; compute ε
-2. for each unvisited point:
-     if it has fewer than 4 neighbours: mark as noise (may change later)
-     else: open a new group and put the neighbours in a queue
-           for each point in the queue: add it to the group;
-           if it is also core, add its neighbours to the queue
-3. pick the largest group; the answer is its mean
-4. with no group at all: use the median, with confidence 0
+ε = 1.5 × median of the distances to the 4th neighbour        (never less than 1 metre)
 ```
 
-It is a breadth-first search (like flooding a maze in waves). It compares every pair, so time grows a bit faster than `n²`.
+Tight points give a small `ε`; spread points give a large one. The 1.5 leaves some slack.
 
-## Computational cost
+### Step 4: an example
 
-- **Time:** `O(n² log n)`
-- **Memory:** O(n) to compute ε; the neighbour queue can reach O(n²) in the worst case
-- **More than quadratic**: 10 times the points means over 100 times the work.
+Points on a line: `10, 11, 12, 13, 100`, with `ε = 2`.
 
-| Step | Cost |
-|---|---|
-| to choose ε: distances from each point to all, then sorting | n × O(n log n) = O(n² log n) |
-| clustering: one (linear) neighbour query per point | O(n²) |
+| Point | Who is within 2 | How many | Core? |
+|--:|---|--:|:-:|
+| 10 | 10, 11, 12 | 3 | no |
+| 11 | 10, 11, 12, 13 | 4 | yes |
+| 100 | 100 | 1 | no |
 
-It can be improved: finding the 4th neighbour without sorting everything gives O(n²), and a spatial index (k-d tree) gets close to O(n log n) on average. On the notation, see [how to read the cost](../README.md#computational-cost).
+Point 11 is core and forms the group `10, 11, 12, 13`. 100 is noise. The answer is the group's mean: `11.5`.
 
-## Reusing it for another problem
+## 5. The algorithm
 
-Use it to find accident hotspots, detect fraud (what resembles nothing is noise) or group visits into "frequent places".
-Just define what "distance" means in your problem. You do not need to know how many groups there are.
+Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Words in the pseudocode: a "visited" point is one that already has a label.
+```text
+INPUT:  list of n coordinates (latitude, longitude)
+OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
+        (empty list: confidence 0; a single point: that point, confidence 1)
 
-New to the maths? Start with the [basics](../README.md#basic-maths-used-by-all-solvers).
+1. convert to metres; compute ε
+2. for each point not yet visited:
+     count its neighbours
+     if there are fewer than 4: label it noise (this may change later)
+     else:
+         create a new group and put the neighbours in a queue
+         while the queue is not empty:
+             take a point out and add it to the group
+             if it is also core, put its neighbours in the queue
+3. pick the group with most points; the answer is its mean
+4. if there is no group: answer the median point, with confidence 0
+5. confidence = size of the largest group / n
+```
 
-## Technical reference
+## 6. What it costs to run
 
-### Idea (Ester et al., 1996)
+Here "cost" means **how much work** the computer does, and how that work grows with more coordinates. It is not the
+time in seconds, which depends on the computer.
 
-Two parameters: the radius $\varepsilon$ and the minimum number of neighbours $m$ (here $m=4$).
+We count **point computations**: each one is looking at one coordinate and doing a few small sums with it (such as
+measuring a distance).
 
-- **Core point:** has at least $m$ points (itself included) within $\varepsilon$.
-- **Density reachable:** neighbour of a core point, directly or through a chain.
-- **Cluster:** maximal set of density-connected points.
-- **Noise:** belongs to no cluster.
+### The letters in this section
 
-The cluster grows by frontier expansion: from a core point its neighbours are added; each neighbour that is also a core
-point expands the search.
+| Letter | What it means | Value here |
+|---|---|---|
+| `n` | number of coordinates in the input | depends on the data |
+| `log n` | "logarithm of n": how many times n can be halved until reaching 1 | with n = 1,024 it is 10 |
 
-### Automatic $\varepsilon$ (k-distance heuristic)
+### Building the count
 
-For each point, take the distance to its $m$-th nearest neighbour; then
+1. **Choosing `ε`:** for **one** point we measure the distance to the `n` points (`n` computations) and **sort** those
+   distances. Sorting `n` numbers costs about `n × log n`.
+2. We do that for the `n` points: `n × (n × log n) = n² × log n`. `n²` is `n × n`.
+3. **Grouping:** for each point, looking for neighbours measures `n` distances: `n × n = n²`.
+4. The total is dominated by the larger part, step 2.
 
-$$
-\varepsilon = \max\!\big(1\,\text{m},\ 1.5\cdot\operatorname{median}_i\, d_k(i)\big),\quad k = \min(m,\ n-1)
-$$
+### An example with numbers
 
-The 1.5 factor leaves slack over the typical neighbour distance of the main cluster.
+With 40 points: about `40 × 40 = 1,600` distances to choose `ε` and another 1,600 to group, plus the sorting. With 10,000
+points it is over 200 million distances.
 
-### Algorithm
+### Big O notation
 
-1. Project to metres; compute $\varepsilon$.
-2. Label the points (cluster or noise) with DBSCAN.
-3. Take the cluster with most points; estimate = **mean** of its points.
-4. With no cluster at all (no dense region): use the coordinate-wise median, with confidence 0.
+Programmers summarise cost with **Big O notation**: `O(…)` says how work grows, leaving fixed numbers aside. Inside it, the dot `·` means "times". `O(n)` means
+"twice the points, twice the work"; `O(n²)` means "twice the points, four times the work"; `n·log n` is the cost of putting
+`n` numbers in order, a little more than `n`.
 
-### Confidence
+In this solver: `O(n²·log n)`. Grows a bit faster than the square: 10 times the points means over 100 times the work.
 
-Size of the largest cluster divided by $n$.
+### Memory
 
-### Advantages
+That is how much space the computer needs to keep data while it works.
 
-- **Explicitly discards outliers** (labelled as noise, left out of the mean).
-- No need to know the number of clusters; finds arbitrary shapes.
-- Deterministic, no seeds.
-- The cluster mean is accurate when the cluster is well defined.
+For `ε`, one list of `n` distances at a time: `O(n)`. The neighbour queue may repeat points and in the worst case reaches
+`O(n²)`.
 
-### Disadvantages
+## 7. Strengths
 
-- Sensitive to $\varepsilon$ and $m$: the heuristic works well on clean clusters but cuts the cluster on **elongated
-  data** (worst observed: ~16 m).
-- With very different densities between groups a single $\varepsilon$ does not fit them all.
-- With few points (< $m$) almost nothing is "core".
+- Discards isolated points.
+- You need not know how many groups there are.
+- Always gives the same answer.
 
-### Limitations
+## 8. Weaknesses and limitations
 
-- Only the **largest** cluster counts: with two entrances 60/40 it picks the larger (right here), with 50/50 it is
-  arbitrary.
-- Border points may be assigned depending on input order (a known property of DBSCAN).
-- Euclidean distance on a local plane; areas of a few km.
-- No uncertainty radius.
+- In long places it may cut the group into pieces.
+- A single `ε` does not suit very tight and very spread groups at once.
+- With fewer than 4 points there is no core point.
+- Only the largest group counts: with two equal ones the choice is arbitrary.
 
-### In the project's evaluation
+## 9. Using it for another problem
 
-Excellent with outliers and two entrances (≈ 0.6 m); worse on elongated places (~16 m) because of $\varepsilon$.
+Use it to find road stretches with many accidents, set apart unusual purchases (fraud) or discover the places a person
+frequents. Just define what "distance" means in your problem.
 
-### References
+## 10. How it did in the project tests
 
-- Ester, Kriegel, Sander, Xu (1996), "A density-based algorithm for discovering clusters in large spatial databases with noise" (KDD-96).
-- Schubert et al. (2017), "DBSCAN revisited, revisited".
+Great with wrong points and with two entrances (about 0.6 m); worse in long places (about 16 m).
+
+## 11. To learn more
+
+Ester, Kriegel, Sander and Xu (1996), the paper that introduced DBSCAN.
 
 ## Symbols
 
 | Symbol | Meaning |
 |---|---|
-| `n` | number of points |
-| `Σ` | summation: add over all items |
-| `O(…)` | Big O: how cost grows as the input grows |
-| `ε (epsilon)` | neighbourhood radius |
-| `m` | minimum neighbours for a core point |
-| `d_k(i)` | distance from point i to its k-th neighbour |
-| `k` | number of iterations |
-| `≈, ≤, ≥` | approximately, at most, at least |
+| `n` | number of coordinates in the input |
+| `x, y` | position in metres east and north |
+| `d, dᵢ` | distance to a point (number i) |
+| `²` | the number times itself |
+| `ε (epsilon)` | radius for two points to be neighbours |
+| `log n` | how many times n is halved until reaching 1 |
+| `O(…)` | how work grows when the input grows |

@@ -1,122 +1,192 @@
 [English](README.md) | **Português**
 
-# AnnealingSolver: recozimento simulado (simulated annealing)
+# AnnealingSolver: esfriar o metal
 
-Nome no sistema: `AnnealingSolver` · Classes: `AnnealingSolver`, `SimulatedAnnealing`
+Classes no código: `AnnealingSolver`, `SimulatedAnnealing`
 
-## Resumo
+## 1. O que este solver faz
 
-Passeio aleatório sobre a mesma perda robusta do PSO, que aceita pioras enquanto a "temperatura" é alta para escapar
-de mínimos locais. Faz 4 reinícios de 1500 passos. É estocástico.
+Um explorador caminha ao acaso em busca do lugar com a menor nota de erro. No começo aceita piorar para explorar; depois,
+quase só aceita melhorar.
 
-## Analogia
+## 2. Antes de começar
 
-Na metalurgia, o metal quente esfria devagar para chegar a uma estrutura boa. Ou: você quer o vale mais fundo de uma
-serra. No começo aceita subir morros para explorar; depois só desce.
+Estas ideias valem para todos os solvers:
 
-## A matemática, passo a passo
+- **Entrada:** as coordenadas anotadas para um mesmo lugar, cada uma com latitude e longitude. **Saída:** uma única
+  coordenada, a mais provável, e uma **confiança** de 0 a 1.
+- **n:** o número de coordenadas na entrada. Se há 40 coordenadas, `n = 40`.
+- **Metros em vez de graus:** antes das contas, cada coordenada vira uma posição `x` (metros para leste) e `y` (metros
+  para norte) a partir do meio dos pontos. A resposta é convertida de volta no fim.
+- **Distância:** entre duas posições é o teorema de Pitágoras: `√(diferença em x² + diferença em y²)`. O `²` quer dizer
+  "o número vezes ele mesmo" e `√` é a raiz quadrada.
+- **Média:** soma dividida pela quantidade. **Mediana:** o valor do meio depois de colocar em ordem. Em
+  `10, 11, 12, 13, 100`, a média é 29,2 e a mediana é 12.
+- **Ponto errado (outlier):** uma coordenada muito longe das outras.
 
-A nota de erro é a mesma do PSO: `L(p) = Σ ln(1 + (dᵢ/σ)²)`. Dê um passo aleatório e veja quanto a nota mudou,
-`ΔL = L(novo) − L(atual)`:
+Palavras próprias deste solver:
 
-- se `ΔL ≤ 0` (melhorou), aceite;
-- se piorou, aceite com probabilidade `exp(−ΔL / T)`.
+- **Recozimento (*annealing*):** esquentar um metal e esfriá-lo devagar para ele ficar bem organizado.
+- **Temperatura `T`:** aqui é só um número que diz o quanto aceitamos piorar.
+- **Nota de erro:** quão ruim é um lugar. Menor é melhor.
+- **Mínimo local:** um lugar melhor que os vizinhos, mas não o melhor de todos.
+- **Reinício:** começar de novo de outro lugar.
+- **σ ("sigma"):** quantos metros o GPS costuma errar.
 
-**A temperatura `T` decide a ousadia.** Para uma piora de 1: com `T = 2`, aceita 61% das vezes; com `T = 0,1`,
-0,005%.
+## 3. A ideia em uma analogia
 
-**Resfriamento geométrico:** `T` cai multiplicando sempre pelo mesmo fator, de 2 até 0,001. O tamanho do passo cai do
-mesmo jeito, de "um quarto do mapa" até `σ/50`.
+Você quer o vale mais fundo de uma serra, no nevoeiro. No começo aceita subir morros para não ficar preso num buraco
+raso. Depois só desce.
+
+## 4. A matemática, passo a passo
+
+### Passo 1: a nota de um lugar
 
 ```text
-T(k) = 2 × (0,001 / 2) ^ (k / 1500)
+nota(lugar) = Σ ln(1 + (d / σ)²)
 ```
 
-## Implementação, passo a passo
+`Σ` significa "some para todos os pontos", `d` é a distância do lugar até um ponto e `ln` é o logaritmo, que faz pontos
+muito distantes contarem pouco. `σ` é a mediana das distâncias até o ponto mediano, dividida por 1,177.
+
+### Passo 2: dar um passo
+
+Sorteamos um lugar próximo e calculamos a diferença `ΔL` (lê-se "delta L", e significa "quanto mudou"):
 
 ```text
-ENTRADA: lista de n coordenadas (lat, lng)
-SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
+ΔL = nota(novo) − nota(atual)
+```
+
+Se `ΔL` é zero ou negativo, melhorou (ou empatou): aceitamos.
+
+### Passo 3: e quando piora?
+
+Aceitamos com chance `exp(−ΔL / T)`, onde `exp(x)` é 2,718 elevado a `x`. Para uma piora de 1:
+
+| Temperatura `T` | Chance de aceitar |
+|--:|--:|
+| 2 | 61% |
+| 0,5 | 14% |
+| 0,1 | 0,005% |
+
+### Passo 4: esfriar
+
+A temperatura começa em 2 e termina em 0,001. Ela é multiplicada sempre pelo mesmo fator a cada passo. No passo número
+`j` (de 0 a 1 499):
+
+```text
+T = 2 × (0,001 / 2)^(j / 1500)
+```
+
+No começo, `j = 0` e `T = 2`. No fim, `T` fica perto de 0,001. O tamanho do passo diminui do mesmo jeito, começando em
+um quarto do tamanho da área dos pontos e terminando em `σ / 50`.
+
+## 5. O algoritmo
+
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: "melhor visto" é o lugar de menor nota encontrado até agora.
+```text
+ENTRADA: lista de n coordenadas (latitude, longitude)
+SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
          (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
-PARÂMETROS: 4 reinícios de 1500 passos; semente opcional
 
-1. converta para metros; calcule σ
+1. converta para metros; estime σ
 2. para cada um dos 4 reinícios:
-     comece na mediana (primeiro) ou num ponto sorteado
+     comece no ponto mediano (no primeiro) ou em um ponto sorteado
      repita 1500 vezes:
-        calcule T e o tamanho do passo
-        proponha posição = atual + sorteio gaussiano × passo
-        aceite pela regra acima
-        guarde a melhor posição já vista
-3. resposta = melhor posição vista
-4. confiança = fração dos pontos a até 3σ
+         calcule a temperatura e o tamanho do passo
+         proponha um lugar novo, sorteado perto do atual
+         aceite pela regra dos passos 2 e 3
+         se a nota é a menor já vista, guarde o lugar
+3. resposta = melhor visto
+4. confiança = fração dos pontos a até 3 × σ
 ```
+Guardar o melhor visto é importante, porque o explorador pode sair dele depois.
 
-Guardar a melhor posição é essencial, porque o caminhante pode sair dela depois.
+## 6. Quanto custa rodar
 
-## Custo computacional
+Aqui "custo" é **quanto trabalho** o computador faz, e como esse trabalho aumenta quando há mais coordenadas. Não é o
+tempo em segundos, que depende do computador.
 
-- **Tempo:** `O(R·I·n), com R = 4 reinícios e I = 1500 passos`
-- **Memória:** O(n)
-- **Linear** em n: cerca de 6 000 × n cálculos de ponto.
+Contamos **cálculos de ponto**: cada um é olhar uma coordenada e fazer algumas continhas com ela (como medir uma
+distância).
 
-| Etapa | Custo |
-|---|---|
-| σ (medianas) | O(n log n) |
-| nota de uma posição | O(n) |
-| R reinícios × I passos | O(R·I·n) |
+### As letras desta seção
 
-Memória mínima: só guarda a posição atual e a melhor. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
+| Letra | O que significa | Valor aqui |
+|---|---|---|
+| `n` | número de coordenadas na entrada | depende dos dados |
+| `R` | número de reinícios | 4 |
+| `I` | número de passos em cada reinício (I maiúsculo, de iterações) | 1 500 |
+| `log n` | "logaritmo de n": quantas vezes dá para dividir n ao meio até chegar em 1 | com n = 1 024, vale 10 |
 
-## Reaproveitando em outro problema
+### Montando a conta
 
-Muito usado em problemas de **ordem e combinação**: rota do caixeiro viajante, grade de horários, encaixe de peças. Troque
-"passo aleatório" por uma pequena mudança na solução (trocar duas cidades de lugar) e `L` pelo custo do seu problema.
+1. A nota de **um** lugar olha os `n` pontos: **n cálculos**.
+2. Cada passo calcula a nota de um lugar novo: **n cálculos por passo**.
+3. Um reinício tem `I` passos: **I × n = 1 500 × n**.
+4. São `R` reinícios: **R × I × n = 4 × 1 500 × n = 6 000 × n**.
+5. Antes, estimar `σ` exige ordenar (cerca de `n × log n`), bem menor que o resto.
 
-Novo em matemática? Comece pela [matemática básica](../README.pt-BR.md#matemática-básica-usada-em-todos-os-solvers).
+### Um exemplo com números
 
-## Referência técnica
+Com 40 pontos: `6 000 × 40 = 240 000` cálculos.
 
-### Algoritmo
+### A notação O
 
-Perda: $\sum_i \ln(1 + (d_i/s)^2)$. Um passo pior é aceito com probabilidade $e^{-\Delta/T}$. Temperatura e tamanho do
-passo decaem geometricamente.
+Programadores resumem o custo com a **notação O**: `O(…)` diz como o trabalho cresce, deixando de lado os números fixos.
+Dentro dele, o ponto `·` significa "vezes".
+`O(n)` quer dizer "dobrou os pontos, dobrou o trabalho"; `O(n²)` quer dizer "dobrou os pontos, o trabalho ficou 4 vezes
+maior"; `n·log n` é o custo de colocar `n` números em ordem, um pouco mais que `n`.
 
-Aceita uma semente (`seed`) para resultados reproduzíveis; sem ela, cada execução varia um pouco.
+Neste solver: `O(R·I·n)`. `R` e `I` são fixos, então dobrar os pontos dobra o trabalho.
 
-### Confiança
+### Memória
 
-Fração de pontos a no máximo $3s$ da estimativa.
+É quanto espaço o computador precisa para guardar dados enquanto calcula.
 
-### Vantagens
+Os `n` pontos, a posição atual e a melhor: `O(n)`.
 
-- Escapa de mínimos locais; bom com vários grupos.
-- Aceita qualquer função de custo.
+## 7. Pontos fortes
 
-### Desvantagens
+- Consegue sair de soluções que só parecem boas.
+- Funciona com qualquer nota de erro.
+- Usa pouca memória.
 
-- O mais lento entre os novos (~4 ms).
-- Pior em locais alongados (~16 m).
+## 8. Pontos fracos e limitações
 
-### Limitações
+- O mais lento dos três métodos de sorteio novos (Bootstrap, PSO e este).
+- Vai mal em lugares compridos (cerca de 16 m).
+- A velocidade de esfriamento é fixa.
+- Usa sorteio: varia um pouco a cada execução.
 
-- Assume um único local.
-- Os parâmetros de resfriamento são fixos.
+## 9. Usando em outro problema
+
+Muito usado em problemas de ordem e combinação: rota de entregas, horário de aulas. Troque o "passo" por uma pequena
+mudança na solução (trocar duas cidades de posição) e a nota pelo custo do seu problema.
+
+## 10. Como foi nos testes do projeto
+
+Erro médio de cerca de 4,3 m; cerca de 1,2 m com pontos errados.
+
+## 11. Para saber mais
+
+Kirkpatrick, Gelatt e Vecchi (1983), artigo que apresentou o método.
 
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
 |---|---|
-| `n` | número de pontos |
-| `Σ` | somatório: some para todos os itens |
-| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
-| `L(p)` | nota de erro da posição p |
-| `d, dᵢ` | distância de um ponto (o de número i) até o centro |
-| `σ (sigma)` | espalhamento típico (ruído) dos pontos em torno do centro |
+| `n` | número de coordenadas na entrada |
+| `x, y` | posição em metros para leste e para norte |
+| `d, dᵢ` | distância até um ponto (o de número i) |
+| `Σ` | some para todos os pontos |
+| `²` | o número vezes ele mesmo |
+| `σ (sigma)` | quanto o GPS costuma errar, em metros |
+| `ln` | logaritmo natural |
+| `exp(x)` | o número 2,718 elevado a x |
+| `ΔL` | quanto a nota de erro mudou |
 | `T` | temperatura: o quanto se aceita piorar |
-| `ΔL (delta L)` | variação da nota de erro |
-| `exp(x), eˣ` | o número e (≈ 2,718) elevado a x |
-| `ln, log` | logaritmo natural |
+| `j` | número do passo atual |
 | `R, I` | número de reinícios e de passos |
-| `s` | escala de ruído usada na perda (o mesmo σ) |
-| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |
+| `log n` | quantas vezes se divide n ao meio até chegar em 1 |
+| `O(…)` | como o trabalho cresce quando a entrada cresce |

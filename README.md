@@ -7,6 +7,20 @@ jOOQ, with a Vue 3 web client.
 
 ![Solving a problem and comparing the solvers](docs/images/solve-all.gif)
 
+## Words used in this document
+
+You do not need to know the field to read what follows.
+
+| Word | What it means |
+|---|---|
+| **Coordinate** | a point on the map, given by latitude (north-south) and longitude (east-west) |
+| **Geocoding** | turning a written address into a coordinate |
+| **Solver** | a method that receives several coordinates of a place and returns the most likely one |
+| **Noise** | the ordinary GPS error, which spreads points around the place |
+| **Outlier** | a very wrong point, far from the others |
+| **API** | the door through which other programs talk to the service |
+| **WebSocket** | a connection kept open so the server can report news at once |
+
 ## What is it?
 
 Given a set of historical coordinates for the same place, a *solver* estimates the most accurate coordinate, usually
@@ -35,15 +49,15 @@ Each solver has its own documentation with the idea, the formulas, advantages, d
 
 | Solver | How it works | Docs |
 |---|---|---|
-| `GmmSolver` | Gaussian (the place) + uniform background (wrong geocodings), fitted with EM | [read more](geocoder-solvers/geocoder-gmm-solver/README.md) |
-| `RansacSolver` | Center with the largest consensus of points, refined by the inlier mean | [read more](geocoder-solvers/geocoder-ransac-solver/README.md) |
-| `GeoMedianSolver` | Point that minimizes the sum of distances (Weiszfeld), a robust baseline | [read more](geocoder-solvers/geocoder-geomedian-solver/README.md) |
-| `BootstrapSolver` | Geometric median of many resamples, with a 95% radius (stochastic) | [read more](geocoder-solvers/geocoder-bootstrap-solver/README.md) |
-| `PsoSolver` | Particle swarm minimizing a robust loss (stochastic) | [read more](geocoder-solvers/geocoder-pso-solver/README.md) |
-| `AnnealingSolver` | Simulated annealing over the same loss (stochastic) | [read more](geocoder-solvers/geocoder-annealing-solver/README.md) |
-| `DbscanSolver` | Centroid of the largest density cluster, noise ignored | [read more](geocoder-solvers/geocoder-dbscan-solver/README.md) |
-| `MarkovSolver` | Bayesian posterior sampled with Metropolis-Hastings, with a 95% credible radius | [read more](geocoder-solvers/geocoder-markov-solver/README.md) |
-| `KdeSolver` | Peak of a Gaussian kernel density estimate (mean-shift) | [read more](geocoder-solvers/geocoder-kde-solver/README.md) |
+| `GmmSolver` | Finds which points are good and averages them | [read more](geocoder-solvers/geocoder-gmm-solver/README.md) |
+| `RansacSolver` | Elects the point with most neighbours and averages them | [read more](geocoder-solvers/geocoder-ransac-solver/README.md) |
+| `GeoMedianSolver` | Point with the smallest sum of distances to all | [read more](geocoder-solvers/geocoder-geomedian-solver/README.md) |
+| `BootstrapSolver` | Redoes the calculation on 200 draws of the points; reports an uncertainty radius (uses random draws) | [read more](geocoder-solvers/geocoder-bootstrap-solver/README.md) |
+| `PsoSolver` | 30 "explorers" sharing information (uses random draws) | [read more](geocoder-solvers/geocoder-pso-solver/README.md) |
+| `AnnealingSolver` | One explorer that accepts getting worse less and less (uses random draws) | [read more](geocoder-solvers/geocoder-annealing-solver/README.md) |
+| `DbscanSolver` | Middle of the largest bunch of points | [read more](geocoder-solvers/geocoder-dbscan-solver/README.md) |
+| `MarkovSolver` | Random walk that visits likely places more often; reports a 95% radius | [read more](geocoder-solvers/geocoder-markov-solver/README.md) |
+| `KdeSolver` | Highest top of a "mountain" made by the points | [read more](geocoder-solvers/geocoder-kde-solver/README.md) |
 
 How to choose between them, and how to add a new one: [geocoder-solvers/README.md](geocoder-solvers/README.md).
 

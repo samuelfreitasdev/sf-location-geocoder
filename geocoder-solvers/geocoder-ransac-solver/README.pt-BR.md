@@ -1,142 +1,177 @@
 [English](README.md) | **Português**
 
-# RansacSolver: consenso por amostragem aleatória (RANSAC)
+# RansacSolver: a eleição do centro
 
-Nome no sistema: `RansacSolver` · Classes: `RansacSolver`, `RansacEstimator`
+Classes no código: `RansacSolver`, `RansacEstimator`
 
-## Resumo
+## 1. O que este solver faz
 
-Testa vários **candidatos a centro** (escolhidos entre as próprias observações) e fica com o que reúne o **maior
-consenso**, isto é, o maior número de pontos a menos de um limiar de distância. Em seguida refina recentralizando na
-média dos pontos de consenso. Os outliers nunca entram na média final. A semente aleatória é fixa, então o resultado
-é reproduzível.
+Faz vários pontos "se candidatarem" a centro e fica com aquele que tem mais pontos por perto. A resposta é o meio desses
+apoiadores.
 
-## Analogia
+## 2. Antes de começar
 
-Uma eleição: cada ponto se candidata a "centro", e votam nele os pontos que moram perto. Vence o mais votado, e a
-resposta final é o meio dos seus eleitores.
+Estas ideias valem para todos os solvers:
 
-## A matemática, passo a passo
+- **Entrada:** as coordenadas anotadas para um mesmo lugar, cada uma com latitude e longitude. **Saída:** uma única
+  coordenada, a mais provável, e uma **confiança** de 0 a 1.
+- **n:** o número de coordenadas na entrada. Se há 40 coordenadas, `n = 40`.
+- **Metros em vez de graus:** antes das contas, cada coordenada vira uma posição `x` (metros para leste) e `y` (metros
+  para norte) a partir do meio dos pontos. A resposta é convertida de volta no fim.
+- **Distância:** entre duas posições é o teorema de Pitágoras: `√(diferença em x² + diferença em y²)`. O `²` quer dizer
+  "o número vezes ele mesmo" e `√` é a raiz quadrada.
+- **Média:** soma dividida pela quantidade. **Mediana:** o valor do meio depois de colocar em ordem. Em
+  `10, 11, 12, 13, 100`, a média é 29,2 e a mediana é 12.
+- **Ponto errado (outlier):** uma coordenada muito longe das outras.
 
-**O que é "perto"?** Primeiro medimos o ruído típico. Calcule a distância de cada ponto ao ponto mediano e pegue a
-mediana dessas distâncias. Para um erro de GPS em duas dimensões, essa mediana vale `1,177 × σ`, então
-`σ = mediana / 1,177`. O limiar é `t = 3σ` (no mínimo 1 m), que cobre quase todos os pontos bons.
+Palavras próprias deste solver:
 
-**Por que sortear funciona?** Se metade dos pontos é boa, a chance de sortear um ruim é 0,5. A chance de sortear ruim
-**10 vezes seguidas** é `0,5¹⁰ ≈ 0,001`. Com 200 tentativas, é praticamente impossível nunca acertar um bom.
+- **RANSAC:** abreviação em inglês de *RANdom SAmple Consensus*, "consenso de amostras sorteadas".
+- **Candidato:** um ponto sorteado para testar se é um bom centro.
+- **Voto (inlier):** um ponto que está perto o bastante do candidato.
+- **Limiar `t`:** a distância máxima, em metros, para um ponto contar como voto.
+- **σ ("sigma"):** quantos metros o GPS costuma errar.
+- **Semente:** um número que fixa a sequência de sorteios, para eles se repetirem.
 
-**Exemplo.** Pontos `10, 11, 12, 13, 100` e `t = 3`: o candidato 100 tem 1 voto e o candidato 12 tem 4. Média dos
-eleitores: `11,5`. O 100 nem entra na conta.
+## 3. A ideia em uma analogia
 
-## Implementação, passo a passo
+Uma eleição: cada candidato é um ponto, e os eleitores são os pontos que moram perto dele. Vence o mais votado.
+
+## 4. A matemática, passo a passo
+
+### Passo 1: descobrir o que é "perto"
+
+Primeiro achamos o **ponto mediano**: a mediana das posições leste-oeste e a mediana das posições norte-sul. Depois
+medimos a distância de cada ponto até ele e pegamos a mediana dessas distâncias.
+
+Para erros de GPS em duas dimensões, essa mediana vale cerca de `1,177 × σ`. Portanto:
 
 ```text
-ENTRADA: lista de n coordenadas (lat, lng)
-SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
-         (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
-PARÂMETROS: 200 sorteios no máximo; limiar t automático; semente 42
-
-1. converta para metros; calcule t
-2. repita mín(200, 2n) vezes:
-     sorteie um ponto c
-     conte quantos estão a até t de c
-     se for o recorde, guarde c
-3. repita 5 vezes: centro = média dos pontos a até t do centro
-4. confiança = eleitores finais / n
+σ = mediana das distâncias / 1,177
+t = 3 × σ           (nunca menos que 1 metro)
 ```
 
-O sorteio usa uma **semente fixa** (42), então a resposta se repete. O passo 3 melhora o candidato, que antes precisava
-ser um dos pontos observados.
+Três vezes o erro típico abrange quase todos os pontos bons.
 
-## Custo computacional
+### Passo 2: contar votos
 
-- **Tempo:** `O(n log n + m·n), com m = mín(200, 2n)`
-- **Memória:** O(n)
-- **Quadrático** até 100 pontos (m = 2n) e **linear** depois disso, porque os sorteios param em 200.
+Para um candidato, contamos quantos pontos estão a uma distância menor ou igual a `t`.
 
-| Etapa | Custo |
-|---|---|
-| calcular o limiar (medianas) | O(n log n) |
-| contar os votos de um candidato | O(n) |
-| m candidatos | O(m·n) |
-| 5 refinamentos | O(n) |
+**Exemplo** numa linha, com pontos em `10, 11, 12, 13, 100` e `t = 3`:
 
-O teto de 200 sorteios é o que impede o custo de explodir. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
+| Candidato | Quem vota | Votos |
+|---|---|--:|
+| 100 | 100 | 1 |
+| 12 | 10, 11, 12, 13 | 4 |
 
-## Reaproveitando em outro problema
+### Passo 3: por que sortear funciona
 
-O RANSAC ajusta qualquer modelo a dados sujos. O que muda é a "amostra mínima": 1 ponto para um centro, 2 para uma reta,
-3 para um círculo. A receita é sempre: sortear a amostra, montar o modelo, contar quem concorda, guardar o melhor.
+Se metade dos pontos é boa, a chance de um sorteio dar um ponto ruim é `1/2`. A chance de **dois** sorteios seguidos
+darem ruim é `1/2 × 1/2 = 1/4`. Para **dez** sorteios seguidos é `1/2` multiplicado dez vezes, cerca de `0,001`. Com 200
+sorteios, é quase impossível nunca pegar um bom.
 
-Novo em matemática? Comece pela [matemática básica](../README.pt-BR.md#matemática-básica-usada-em-todos-os-solvers).
+### Passo 4: melhorar o vencedor
 
-## Referência técnica
+O vencedor é um dos pontos observados, mas o centro real pode estar entre eles. Então calculamos a **média dos votos**:
+no exemplo, `(10 + 11 + 12 + 13) / 4 = 11,5`. O 100 nem entra na conta.
 
-### A ideia (Fischler & Bolles, 1981)
+## 5. O algoritmo
 
-RANSAC (*RAndom SAmple Consensus*) ajusta um modelo a dados com muitos outliers: em vez de usar todos os dados, propõe
-modelos a partir de amostras mínimas e escolhe o que tem mais **inliers**. Aqui o "modelo" é só um centro, então a
-amostra mínima é 1 ponto.
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: `n` é o número de pontos; `c` é o candidato; `mín(a, b)` é o menor entre `a` e `b`.
+```text
+ENTRADA: lista de n coordenadas (latitude, longitude)
+SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
+         (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
 
-### Algoritmo
+1. converta para metros; calcule t
+2. repita mín(200, 2 × n) vezes:
+     sorteie um ponto c
+     conte os votos de c (pontos a até t de distância)
+     se c tem mais votos que o recorde, guarde c como o melhor
+3. repita 5 vezes:
+     centro = média dos pontos a até t do centro atual
+4. confiança = número final de votos / n
+```
+A semente usada é fixa (42), então rodar de novo dá a mesma resposta.
 
-1. **Limiar automático:** $t = \max\!\big(1\,\text{m},\ 3\hat\sigma\big)$, com
-   $\hat\sigma = \operatorname{mediana}(d_i)/1{,}177$, onde $d_i$ é a distância ao ponto mediano e
-   $1{,}177=\sqrt{2\ln 2}$ relaciona a mediana de uma distância 2D (Rayleigh) a $\sigma$.
-2. **Iterações:** $\min(200,\ 2n)$ vezes, sorteia uma observação $c$ e conta os inliers
-   $\#\{i : \lVert z_i-c\rVert\le t\}$; guarda a de maior contagem.
-3. **Refinamento (5 passos):** move o centro para a **média dos inliers** e recalcula os inliers.
-4. Estimativa = centro final.
+## 6. Quanto custa rodar
 
-Quantas iterações bastam? Se a fração de inliers é $\omega$ e a amostra é de 1 ponto, a probabilidade de nunca sortear
-um inlier em $k$ tentativas é $(1-\omega)^k$. Com $\omega=0{,}5$ e $k=200$ isso é praticamente zero.
+Aqui "custo" é **quanto trabalho** o computador faz, e como esse trabalho aumenta quando há mais coordenadas. Não é o
+tempo em segundos, que depende do computador.
 
-### Confiança
+Contamos **cálculos de ponto**: cada um é olhar uma coordenada e fazer algumas continhas com ela (como medir uma
+distância).
 
-Inliers finais divididos por $n$.
+### As letras desta seção
 
-### Vantagens
+| Letra | O que significa | Valor aqui |
+|---|---|---|
+| `n` | número de coordenadas na entrada | depende dos dados |
+| `m` | número de candidatos sorteados | o menor entre 200 e 2 × n |
 
-- Tolera **muita contaminação** (a estimativa só depende do consenso).
-- Simples, rápido e reproduzível (semente 42).
-- A média final de inliers é precisa quando o limiar está certo.
-- Em duas entradas escolhe o grupo maior sem ficar no meio.
+### Montando a conta
 
-### Desvantagens
+1. Contar os votos de um candidato exige medir a distância até os `n` pontos: **n cálculos**.
+2. São `m` candidatos: **m × n cálculos**.
+3. Com poucos pontos (menos de 100), `m = 2 × n`, então o total é `2 × n × n`.
+4. Com 100 pontos ou mais, `m = 200`, então o total é `200 × n`.
+5. Os 5 refinamentos somam só `5 × n`.
 
-- Resultado depende de um **limiar** (aqui automático, via $\hat\sigma$); um limiar ruim inclui ou exclui pontos demais.
-- Probabilístico por natureza: outra semente pode escolher outro candidato (a diferença costuma ser pequena).
-- Em dados alongados o limiar de 3σ (isotrópico) captura só parte da nuvem (~13 m de erro).
+### Um exemplo com números
 
-### Limitações
+Com 40 pontos: `m = 80`, logo `80 × 40 = 3 200` cálculos. Com 10 000 pontos: `200 × 10 000 = 2 milhões`.
 
-- Candidatos são observações, não pontos do espaço; com poucos pontos há poucas opções.
-- Um centro, um limiar: não modela formas, nem vários locais.
-- Sem raio de incerteza.
-- Plano local, áreas de poucos km.
+### A notação O
 
-### Na avaliação do projeto
+Programadores resumem o custo com a **notação O**: `O(…)` diz como o trabalho cresce, deixando de lado os números fixos.
+Dentro dele, o ponto `·` significa "vezes".
+`O(n)` quer dizer "dobrou os pontos, dobrou o trabalho"; `O(n²)` quer dizer "dobrou os pontos, o trabalho ficou 4 vezes
+maior"; `n·log n` é o custo de colocar `n` números em ordem, um pouco mais que `n`.
 
-Segundo melhor erro médio (~3,4 m); empata com o Gmm em ruído alto e clusters limpos.
+Neste solver: `O(m·n + n·log n)`. Cresce como `n × n` até 100 pontos e, dali em diante, em linha reta, porque os sorteios param em 200.
 
-### Referências
+### Memória
 
-- Fischler & Bolles (1981), "Random sample consensus: a paradigm for model fitting...", *CACM*.
-- Hartley & Zisserman, *Multiple View Geometry*, cap. 4 (número de iterações).
+É quanto espaço o computador precisa para guardar dados enquanto calcula.
+
+Guardamos `x` e `y` de cada ponto: `O(n)`.
+
+## 7. Pontos fortes
+
+- Ignora completamente os pontos muito distantes.
+- Simples de explicar e rápido.
+- Com duas entradas, escolhe a mais usada em vez de ficar no meio.
+
+## 8. Pontos fracos e limitações
+
+- Depende do limiar `t`: grande demais aceita pontos ruins, pequeno demais rejeita bons.
+- Em lugares compridos, o círculo de raio `t` pega só parte dos pontos.
+- Outra semente poderia escolher outro candidato (a diferença costuma ser pequena).
+- Não informa um raio de incerteza.
+
+## 9. Usando em outro problema
+
+Serve para ajustar qualquer formato a dados sujos. O que muda é quantos pontos se sorteiam para montar um candidato: 1
+para um centro, 2 para uma reta, 3 para um círculo. Depois é sempre contar votos e guardar o melhor.
+
+## 10. Como foi nos testes do projeto
+
+Erro médio de cerca de 3,4 m, o segundo melhor.
+
+## 11. Para saber mais
+
+Fischler e Bolles (1981), artigo que apresentou o RANSAC.
 
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
 |---|---|
-| `n` | número de pontos |
-| `Σ` | somatório: some para todos os itens |
-| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
-| `σ (sigma)` | espalhamento típico (ruído) dos pontos em torno do centro |
-| `t` | limiar: distância máxima para um ponto votar |
-| `d, dᵢ` | distância de um ponto (o de número i) até o centro |
-| `zᵢ` | o ponto observado de número i |
-| `ω (ômega)` | fração de pontos bons |
-| `k` | número de iterações (repetições) |
-| `‖a − b‖` | distância entre a e b |
-| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |
-| `^ (chapéu, ex.: μ̂, σ̂, f̂)` | valor estimado a partir dos dados |
+| `n` | número de coordenadas na entrada |
+| `x, y` | posição em metros para leste e para norte |
+| `d, dᵢ` | distância até um ponto (o de número i) |
+| `²` | o número vezes ele mesmo |
+| `σ (sigma)` | quanto o GPS costuma errar, em metros |
+| `t` | distância máxima para um ponto votar |
+| `m` | número de candidatos sorteados |
+| `log n` | quantas vezes se divide n ao meio até chegar em 1 |
+| `O(…)` | como o trabalho cresce quando a entrada cresce |

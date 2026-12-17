@@ -1,164 +1,182 @@
 [English](README.md) | **Português**
 
-# KdeSolver: moda da densidade por kernel (mean-shift)
+# KdeSolver: o pico da montanha
 
-Nome no sistema: `KdeSolver` · Classes: `KdeSolver`, `KernelDensityEstimator`
+Classes no código: `KdeSolver`, `KernelDensityEstimator`
 
-## Resumo
+## 1. O que este solver faz
 
-Constrói uma **superfície de densidade** a partir dos pontos (uma "montanha" suave onde há muitos pontos) e devolve o
-**pico mais alto**. Não assume forma para a distribuição: só que o lugar verdadeiro é onde os pontos mais se
-concentram. Determinístico.
+Imagina um montinho sobre cada coordenada, soma todos e devolve o topo mais alto.
 
-## Analogia
+## 2. Antes de começar
 
-Cada ponto despeja um montinho de areia no mapa. Onde há muitos pontos, os montinhos se somam e viram uma montanha. A
-resposta é o topo mais alto.
+Estas ideias valem para todos os solvers:
 
-## A matemática, passo a passo
+- **Entrada:** as coordenadas anotadas para um mesmo lugar, cada uma com latitude e longitude. **Saída:** uma única
+  coordenada, a mais provável, e uma **confiança** de 0 a 1.
+- **n:** o número de coordenadas na entrada. Se há 40 coordenadas, `n = 40`.
+- **Metros em vez de graus:** antes das contas, cada coordenada vira uma posição `x` (metros para leste) e `y` (metros
+  para norte) a partir do meio dos pontos. A resposta é convertida de volta no fim.
+- **Distância:** entre duas posições é o teorema de Pitágoras: `√(diferença em x² + diferença em y²)`. O `²` quer dizer
+  "o número vezes ele mesmo" e `√` é a raiz quadrada.
+- **Média:** soma dividida pela quantidade. **Mediana:** o valor do meio depois de colocar em ordem. Em
+  `10, 11, 12, 13, 100`, a média é 29,2 e a mediana é 12.
+- **Ponto errado (outlier):** uma coordenada muito longe das outras.
 
-**O montinho** é uma curva do sino: vale 1 no próprio ponto e cai com a distância. A altura da montanha num lugar `p` é
-a soma de todos os montinhos:
+Palavras próprias deste solver:
+
+- **KDE:** abreviação em inglês de "estimativa de densidade por núcleo". O **núcleo** (*kernel*) é o formato do montinho.
+- **Densidade:** quão aglomerados estão os pontos em um lugar.
+- **h (largura de banda):** o tamanho de cada montinho, em metros.
+- **Mean-shift:** o jeito de subir a montanha, "deslocar para a média".
+- **σ ("sigma"):** o quanto os pontos costumam ficar afastados do centro.
+
+## 3. A ideia em uma analogia
+
+Cada ponto despeja um pouco de areia no mapa. Onde há muitos pontos, a areia se acumula. O topo mais alto é a resposta.
+
+## 4. A matemática, passo a passo
+
+### Passo 1: o formato de um montinho
+
+A altura que um ponto coloca em um lugar depende da distância `d` entre os dois:
 
 ```text
-altura(p) = Σ exp( −dᵢ² / 2h² )
+altura = exp(−d² / (2 × h²))
 ```
 
-**`h` é a largura do montinho.** Pequeno demais, cada ponto vira um pico; grande demais, tudo vira um morro só. A regra
-de Silverman escolhe `h = σ × n^(−1/6)`: quanto mais pontos, montinhos mais finos. Para os erros grosseiros não
-alargarem `h`, `σ` é o menor entre o desvio padrão e a faixa central dos dados (do 25% ao 75%) dividida por 1,34.
+`exp(x)` é o número 2,718 elevado a `x`. No próprio ponto (`d = 0`) a altura é 1. A uma distância `h`, é 0,61. A `2 × h`,
+é 0,14. A `3 × h`, é quase 0.
 
-**Como subir a montanha?** Com o **mean-shift**: fique num lugar, olhe os vizinhos dando mais peso aos próximos e mude
-para a média ponderada deles. Repita.
+### Passo 2: somar os montinhos
+
+A altura da montanha em um lugar é a soma das alturas de todos os pontos (o sinal `Σ` significa "some para todos").
 
 ```text
-peso = exp(−d² / 2h²)
-novo p = Σ(peso × ponto) / Σ peso
+montanha(lugar) = Σ exp(−dᵢ² / (2 × h²))          (dᵢ é a distância até o ponto número i)
 ```
 
-## Implementação, passo a passo
+### Passo 3: escolher a largura `h`
+
+`h` pequeno demais faz cada ponto virar um pico. Grande demais funde tudo em um morro só. Usamos uma regra conhecida
+(de Silverman):
 
 ```text
-ENTRADA: lista de n coordenadas (lat, lng)
-SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
+h = σ × n^(−1/6)
+```
+
+`n^(−1/6)` significa "1 dividido pela raiz sexta de `n`". Com 64 pontos, a raiz sexta é 2 (porque `2×2×2×2×2×2 = 64`),
+então `h = σ / 2`. Quanto mais pontos, mais finos os montinhos.
+
+Para que pontos absurdos não aumentem `h`, `σ` é o menor entre dois valores: o **desvio padrão** (o afastamento típico
+em relação à média) e a **largura da metade central** dos dados (do ponto que está em 25% até o que está em 75% da lista
+ordenada) dividida por 1,34.
+
+### Passo 4: subir a montanha
+
+Parados em um lugar, olhamos os pontos ao redor. Fazemos uma média em que cada ponto pesa a altura que ele põe ali, e
+andamos até essa média. Repetindo, chegamos a um topo.
+
+```text
+peso = exp(−d² / (2 × h²))
+novo lugar = Σ(peso × ponto) / Σ peso
+```
+
+## 5. O algoritmo
+
+Abaixo está o algoritmo em **pseudocódigo**: uma receita em português, que não é uma linguagem de programação. Palavras do pseudocódigo: "subir" é repetir o passo 4.
+```text
+ENTRADA: lista de n coordenadas (latitude, longitude)
+SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
          (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
-PARÂMETROS: largura h automática; até 100 passos por subida
 
-1. converta para metros; calcule h (no mínimo 0,5 m)
-2. para cada ponto de partida:
-     suba com mean-shift (até 100 passos, ou andar menos de 1 cm)
-     meça a altura no topo alcançado
+1. converta para metros; calcule h (nunca menos que 0,5 m)
+2. para cada um dos n pontos, usado como ponto de partida:
+     suba até andar menos de 0,01 m (no máximo 100 passos)
+     calcule a altura da montanha no topo encontrado
 3. a resposta é o topo mais alto
-4. confiança = fração dos pontos a até 4h do topo
+4. confiança = fração dos pontos a até 4 × h desse topo
 ```
+Partir de todos os pontos garante que nenhum morro seja esquecido.
 
-Começar de todos os pontos garante que nenhum morro seja esquecido.
+## 6. Quanto custa rodar
 
-## Custo computacional
+Aqui "custo" é **quanto trabalho** o computador faz, e como esse trabalho aumenta quando há mais coordenadas. Não é o
+tempo em segundos, que depende do computador.
 
-- **Tempo:** `O(k·n²), com k ≤ 100`
-- **Memória:** O(n)
-- **Quadrático**: 10 vezes mais pontos, 100 vezes mais trabalho. É o que pior escala aqui.
+Contamos **cálculos de ponto**: cada um é olhar uma coordenada e fazer algumas continhas com ela (como medir uma
+distância).
 
-| Etapa | Custo |
-|---|---|
-| calcular h (ordenar) | O(n log n) |
-| um passo de mean-shift | O(n) |
-| uma subida de até k passos | O(k·n) |
-| uma subida por ponto | O(k·n²) |
+### As letras desta seção
 
-Para muitos pontos: subir de apenas uma amostra deles, ou usar uma grade. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
+| Letra | O que significa | Valor aqui |
+|---|---|---|
+| `n` | número de coordenadas na entrada | depende dos dados |
+| `k` | número de passos de uma subida | no máximo 100 |
 
-## Reaproveitando em outro problema
+### Montando a conta
 
-Serve para mapas de calor, horários de pico (os dados são horas em vez de coordenadas) ou o preço mais comum de um
-produto. Ajuste `h`, que é o parâmetro que mais muda o resultado.
+1. Um passo da subida pesa todos os `n` pontos: **n cálculos**.
+2. Uma subida tem até `k` passos: **k × n**.
+3. Há uma subida para cada um dos `n` pontos: **n × k × n = k × n²**, onde `n²` é `n × n`.
+4. No pior caso: **100 × n²**.
 
-Novo em matemática? Comece pela [matemática básica](../README.pt-BR.md#matemática-básica-usada-em-todos-os-solvers).
+### Um exemplo com números
 
-## Referência técnica
+Com 40 pontos: `100 × 40 × 40 = 160 000` cálculos. Com 400 pontos (10 vezes mais): `16 milhões` (100 vezes mais).
 
-### A ideia
+### A notação O
 
-Estimativa de densidade por kernel (KDE) coloca uma gaussiana pequena sobre cada observação e soma:
+Programadores resumem o custo com a **notação O**: `O(…)` diz como o trabalho cresce, deixando de lado os números fixos.
+Dentro dele, o ponto `·` significa "vezes".
+`O(n)` quer dizer "dobrou os pontos, dobrou o trabalho"; `O(n²)` quer dizer "dobrou os pontos, o trabalho ficou 4 vezes
+maior"; `n·log n` é o custo de colocar `n` números em ordem, um pouco mais que `n`.
 
-$$
-\hat f(p) = \frac{1}{n\,h^2\,2\pi}\sum_{i=1}^{n}\exp\!\Big(-\tfrac{1}{2}\big\lVert (p-z_i)/h\big\rVert^2\Big)
-$$
+Neste solver: `O(k·n²)`. É o que pior cresce no projeto: 10 vezes mais pontos, 100 vezes mais trabalho.
 
-onde $h$ é a **largura de banda** (bandwidth). A moda global de $\hat f$ é a estimativa.
+### Memória
 
-### Algoritmo
+É quanto espaço o computador precisa para guardar dados enquanto calcula.
 
-1. **Projeção** para um plano em metros em torno do centróide.
-2. **Largura de banda** pela regra de Silverman em 2D, com dispersão robusta:
+Guardamos `x` e `y` de cada ponto: `O(n)`.
 
-$$
-h = \max\!\big(0{,}5,\ \bar\sigma\, n^{-1/6}\big),\qquad
-\bar\sigma = \tfrac12\big(\sigma_x + \sigma_y\big),\quad
-\sigma_k = \min\!\Big(\mathrm{std}_k,\ \tfrac{\mathrm{IQR}_k}{1{,}34}\Big)
-$$
+## 7. Pontos fortes
 
-   O mínimo entre desvio-padrão e IQR/1,34 impede que outliers inflem $h$ (o IQR ignora os extremos).
-3. **Mean-shift** a partir de cada ponto: repete $p \leftarrow \dfrac{\sum_i w_i z_i}{\sum_i w_i}$ com
-   $w_i=\exp\!\big(-\tfrac12\lVert (p-z_i)/h\rVert^2\big)$ até o deslocamento ser < 1 cm (máx. 100 iterações).
-   Cada subida converge para uma moda local.
-4. Entre as modas encontradas, escolhe a de **maior densidade** $\hat f$.
+- Não supõe nenhum formato para os dados.
+- Com duas entradas, escolhe a mais movimentada.
+- Sempre dá a mesma resposta.
 
-### Confiança
+## 8. Pontos fracos e limitações
 
-Fração dos pontos a no máximo $4h$ da moda (cerca de 2 sigmas, já que $h \approx \sigma/2$).
+- O resultado muda bastante conforme `h`.
+- Vai mal em lugares compridos e com pouquíssimos pontos.
+- Fica lento com muitos pontos.
+- A confiança é só a fração de pontos próximos, não uma chance.
 
-### Vantagens
+## 9. Usando em outro problema
 
-- **Não paramétrico:** não supõe um único cluster nem gaussianidade.
-- Naturalmente **multimodal**: com duas entradas devolve a mais densa, sem ficar no meio.
-- Determinístico, sem sorteio nem semente.
-- Robusto a outliers isolados (não criam pico relevante).
+Serve para mapas de calor, para achar o horário de pico (os dados são horas) ou o preço mais comum de um produto. O
+ajuste que mais importa é `h`.
 
-### Desvantagens
+## 10. Como foi nos testes do projeto
 
-- Sensível à largura de banda: pequena demais cria picos espúrios, grande demais funde grupos.
-- Em dados alongados a regra de Silverman (isotrópica) escolhe um $h$ que não serve às duas direções; é o pior solver
-  nesse caso na avaliação (~49 m de erro).
-- Com poucos pontos (< 5) a densidade é irregular e o pico, instável (~17 m no caso de 4 pontos).
+Cerca de 0,6 m em duas entradas; cerca de 49 m em lugares compridos.
 
-### Limitações
+## 11. Para saber mais
 
-- Um único $h$ para todo o conjunto (sem largura adaptativa).
-- A subida a partir de cada ponto é quadrática: inadequado para dezenas de milhares de pontos sem amostragem.
-- A confiança é só uma fração de pontos próximos; não é uma probabilidade.
-- Plano local: pensado para áreas de poucos km.
-
-### Na avaliação do projeto
-
-Acerta bem em duas entradas (0,6 m) e clusters limpos; vai mal em alongados e com poucos pontos.
-
-### Referências
-
-- Silverman (1986), *Density Estimation for Statistics and Data Analysis*.
-- Fukunaga & Hostetler (1975); Comaniciu & Meer (2002), "Mean shift: a robust approach toward feature space analysis".
+Silverman (1986), *Density Estimation*; Comaniciu e Meer (2002), sobre mean-shift.
 
 ## Legenda dos símbolos
 
 | Símbolo | Significado |
 |---|---|
-| `n` | número de pontos |
-| `Σ` | somatório: some para todos os itens |
-| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
-| `σ (sigma)` | espalhamento típico (ruído) dos pontos em torno do centro |
-| `h` | largura da banda: tamanho de cada montinho |
-| `f(p)` | densidade (altura da montanha) na posição p |
-| `p` | posição candidata no mapa |
-| `d, dᵢ` | distância de um ponto (o de número i) até o centro |
-| `zᵢ` | o ponto observado de número i |
-| `ω (ômega)` | fração de pontos bons |
-| `exp(x), eˣ` | o número e (≈ 2,718) elevado a x |
-| `π` | 3,14159… |
-| `‖a − b‖` | distância entre a e b |
-| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |
-| `^ (chapéu, ex.: μ̂, σ̂, f̂)` | valor estimado a partir dos dados |
-| `k` | número de iterações (repetições) |
-| `IQR` | faixa interquartil: largura dos 50% centrais dos dados |
-| `std` | desvio padrão |
-| `wᵢ` | peso do ponto i |
+| `n` | número de coordenadas na entrada |
+| `x, y` | posição em metros para leste e para norte |
+| `d, dᵢ` | distância até um ponto (o de número i) |
+| `Σ` | some para todos os pontos |
+| `²` | o número vezes ele mesmo |
+| `σ (sigma)` | quanto o GPS costuma errar, em metros |
+| `exp(x)` | o número 2,718 elevado a x |
+| `h` | tamanho de cada montinho, em metros |
+| `k` | número de repetições |
+| `O(…)` | como o trabalho cresce quando a entrada cresce |
