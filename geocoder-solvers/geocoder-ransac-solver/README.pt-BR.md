@@ -83,6 +83,13 @@ no exemplo, `(10 + 11 + 12 + 13) / 4 = 11,5`. O 100 nem entra na conta.
 
 Fontes: [2].
 
+### O desenho
+
+![Desenho de como o RansacSolver trata os pontos de exemplo](figure.pt-BR.svg)
+
+O desenho usa o [exemplo comum](../FUNDAMENTALS.pt-BR.md#o-exemplo-comum): cinco medições boas (A a E, em azul) e uma errada
+(F, em vermelho, tão longe que não cabe). Para esses pontos, o `RansacSolver` responde `x = 3,8` m e `y = 4,2` m.
+
 ## 5. O algoritmo
 
 Abaixo está o algoritmo em **pseudocódigo**: uma receita em palavras, que não é uma linguagem de programação. Cada linha
@@ -106,23 +113,12 @@ SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
 
 ### Linha 1: converter para metros
 
-Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
-metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
-(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+Cada ponto vira um par de números em metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O centro é a
+média das latitudes (`lat0`) e das longitudes (`lng0`). Coordenadas inválidas (que não são números) são descartadas antes.
+A conta, com exemplo: [Fundamentos, metros](../FUNDAMENTALS.pt-BR.md#metros).
 
-```text
-x = (longitude − lng0) × 111 320 × cos(lat0)
-y = (latitude − lat0) × 111 132
-```
-
-`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
-nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
-
-**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
-`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
-
-A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
-distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+A **distância** entre dois lugares é o comprimento da linha reta entre eles: de 3 m a leste e 4 m ao norte resultam 5 m
+([como se calcula](../FUNDAMENTALS.pt-BR.md#distância)).
 
 ### Linha 2: a distância de voto
 
@@ -165,7 +161,7 @@ Isso é feito 5 vezes, porque ao mudar o centro, o grupo de pontos ao alcance po
 
 ### Linha 5: voltar para latitude e longitude
 
-Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
+Faz-se a conta da linha 1 ao contrário, de metros para graus ([fórmula](../FUNDAMENTALS.pt-BR.md#voltar-para-latitude-e-longitude)).
 
 ### Linha 6: a confiança
 
@@ -194,7 +190,7 @@ distância).
 2. São `m` candidatos: **m × n cálculos**.
 3. Com poucos pontos (menos de 100), `m = 2 × n`, então o total é `2 × n × n`.
 4. Com 100 pontos ou mais, `m = 200`, então o total é `200 × n`.
-5. Os 5 refinamentos somam só `5 × n`.
+5. Os 5 ajustes do centro (linha 4 da seção 5) somam só `5 × n`.
 
 ### Um exemplo com números
 

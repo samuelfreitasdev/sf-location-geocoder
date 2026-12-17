@@ -48,6 +48,8 @@ nota(lugar) = Σ ln(1 + (d / σ)²)
 
 `Σ` significa "some para todos os pontos", `d` é a distância do lugar até um ponto e `ln` é o logaritmo, que faz pontos
 muito distantes contarem pouco. `σ` é a mediana das distâncias até o ponto mediano, dividida por 1,177.
+O **ponto mediano** tem como `x` a mediana (valor do meio) dos `x` e como `y` a mediana dos `y`; o `1,177` é explicado na
+linha 2 da seção 5.
 
 Fontes: [1], [2].
 
@@ -89,6 +91,13 @@ um quarto do tamanho da área dos pontos e terminando em `σ / 50`.
 
 Fontes: [4].
 
+### O desenho
+
+![Desenho de como o AnnealingSolver trata os pontos de exemplo](figure.pt-BR.svg)
+
+O desenho usa o [exemplo comum](../FUNDAMENTALS.pt-BR.md#o-exemplo-comum): cinco medições boas (A a E, em azul) e uma errada
+(F, em vermelho, tão longe que não cabe). Para esses pontos, o `AnnealingSolver` responde `x = 4,1` m e `y = 4,3` m.
+
 ## 5. O algoritmo
 
 Abaixo está o algoritmo em **pseudocódigo**: uma receita em palavras, que não é uma linguagem de programação. Cada linha
@@ -116,23 +125,12 @@ SAÍDA:   uma coordenada (latitude, longitude) e uma confiança de 0 a 1
 
 ### Linha 1: converter para metros
 
-Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
-metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
-(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+Cada ponto vira um par de números em metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O centro é a
+média das latitudes (`lat0`) e das longitudes (`lng0`). Coordenadas inválidas (que não são números) são descartadas antes.
+A conta, com exemplo: [Fundamentos, metros](../FUNDAMENTALS.pt-BR.md#metros).
 
-```text
-x = (longitude − lng0) × 111 320 × cos(lat0)
-y = (latitude − lat0) × 111 132
-```
-
-`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
-nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
-
-**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
-`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
-
-A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
-distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+A **distância** entre dois lugares é o comprimento da linha reta entre eles: de 3 m a leste e 4 m ao norte resultam 5 m
+([como se calcula](../FUNDAMENTALS.pt-BR.md#distância)).
 
 ### Linha 2: calcular σ
 
@@ -201,9 +199,8 @@ passo: cai depressa no começo e devagar no fim.
 
 ### Linha 5.2 b: sortear um lugar novo perto do atual
 
-Um **número sorteado em sino**, que aqui chamamos de `g`, é um número aleatório que costuma ser pequeno: em cerca de 68%
-das vezes fica entre `−1` e `1`, em 95% entre `−2` e `2`, e quase nunca passa de `3` para um lado ou outro. Metade das
-vezes é negativo. O computador tem uma função pronta para sorteá-lo.
+Um **número sorteado em sino**, aqui chamado `g`, é um número aleatório quase sempre entre −2 e 2, pequeno na maioria das
+vezes, e negativo na metade delas ([mais detalhes](../FUNDAMENTALS.pt-BR.md#sorteios)).
 
 Sorteamos um `g` para a direção leste-oeste e **outro** para a norte-sul, e multiplicamos cada um pelo passo:
 
@@ -228,8 +225,7 @@ chance = exp((nota atual − nota nova) / T)
 ```
 
 `exp(a)` é o número 2,718 elevado a `a`. Como a nota piorou, `nota atual − nota nova` é negativo e a chance fica entre
-0 e 1. Um **número sorteado por igual**, que aqui chamamos de `u`, é um número aleatório entre 0 e 1 em que todos os valores têm
-a mesma chance. Serve para decidir coisas "com certa probabilidade": `u < 0,8` acontece em 80% das vezes. Vamos se `u < chance`.
+0 e 1. Um **número sorteado por igual**, aqui chamado `u`, fica entre 0 e 1, com a mesma chance para todos os valores. Vamos se `u < chance`.
 
 **Exemplo:** nota atual 12,0 e nova 12,5. Com `T = 2`: `exp(−0,25) = 0,78`, vamos em 78% das vezes. Com `T = 0,045`:
 `exp(−11) ≈ 0,00002`, praticamente nunca.
@@ -241,7 +237,7 @@ porque o explorador pode sair de um lugar bom depois.
 
 ### Linha 6: a resposta
 
-Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
+Faz-se a conta da linha 1 ao contrário, de metros para graus ([fórmula](../FUNDAMENTALS.pt-BR.md#voltar-para-latitude-e-longitude)).
 
 ### Linha 7: a confiança
 
@@ -302,7 +298,7 @@ Os `n` pontos, a posição atual e a melhor: `O(n)`.
 
 ## 8. Pontos fracos e limitações
 
-- O mais lento dos três métodos de sorteio novos (Bootstrap, PSO e este).
+- É o mais lento entre Bootstrap, PSO e ele, três métodos que usam sorteio.
 - Vai mal em lugares compridos (cerca de 16 m).
 - A velocidade de esfriamento é fixa.
 - Usa sorteio: varia um pouco a cada execução.

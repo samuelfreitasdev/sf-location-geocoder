@@ -48,6 +48,8 @@ score(place) = Σ ln(1 + (d / σ)²)
 
 `Σ` means "add over all points", `d` is the distance from the place to a point and `ln` is the logarithm, which makes very
 distant points count little. `σ` is the median of the distances to the median point, divided by 1.177.
+The **median point** has as `x` the median (middle value) of the `x` and as `y` the median of the `y`; the `1.177` is
+explained in line 2 of section 5.
 
 Sources: [1], [2].
 
@@ -89,6 +91,13 @@ size of the points' area down to `σ / 50`.
 
 Sources: [4].
 
+### The picture
+
+![How AnnealingSolver treats the example points](figure.svg)
+
+The picture uses the [shared example](../FUNDAMENTALS.md#the-shared-example): five good measurements (A to E, in blue) and a wrong
+one (F, in red, too far to fit). For these points `AnnealingSolver` answers `x = 4.1` m and `y = 4.3` m.
+
 ## 5. The algorithm
 
 Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Each numbered line is
@@ -116,23 +125,12 @@ OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
 
 ### Line 1: convert to metres
 
-Latitude and longitude are angles (degrees), not metres. To compute distances, each point becomes a pair of numbers in
-metres: `x` (how far east of the centre) and `y` (how far north). The "centre" here is the mean of the latitudes (`lat0`)
-and the mean of the longitudes (`lng0`) of all points.
+Each point becomes a pair of numbers in metres: `x` (how far east of the centre) and `y` (how far north). The centre is the
+mean of the latitudes (`lat0`) and of the longitudes (`lng0`). Invalid coordinates (not numbers) are dropped first. The
+calculation, with an example: [Fundamentals, metres](../FUNDAMENTALS.md#metres).
 
-```text
-x = (longitude − lng0) × 111,320 × cos(lat0)
-y = (latitude − lat0) × 111,132
-```
-
-`111,132` is how many metres a degree of latitude has. A degree of longitude is `111,320` m at the equator and shrinks as we
-move away from it; the `cos` (cosine, a calculator key) of `lat0` applies that discount.
-
-**Example:** with `lat0 = −8`, `cos(−8°) ≈ 0.990`. A point 0.001 degrees east of the centre is at
-`x = 0.001 × 111,320 × 0.990 ≈ 110 m`. Invalid coordinates (not numbers) are dropped first.
-
-The **distance** between two places comes from Pythagoras' theorem. If one is 3 m east and 4 m north of the other, the
-distance is `√(3² + 4²) = √25 = 5 m` (`√` is the square root; `3²` is 3 × 3).
+The **distance** between two places is the length of the straight line between them: 3 m east and 4 m north give 5 m
+([how it is computed](../FUNDAMENTALS.md#distance)).
 
 ### Line 2: compute σ
 
@@ -202,9 +200,8 @@ factor at every step: it drops quickly at first and slowly at the end.
 
 ### Line 5.2 b: draw a new place near the current one
 
-A **bell-shaped random number**, called `g` here, is a random number that is usually small: about 68% of the time it is
-between `−1` and `1`, 95% of the time between `−2` and `2`, and it almost never goes beyond `3` either way. Half the time it
-is negative. Computers have a ready function to draw it.
+A **bell-shaped random number**, called `g` here, is a random number almost always between −2 and 2, usually small, and
+negative half of the time ([more](../FUNDAMENTALS.md#random-numbers)).
 
 We draw one `g` for the east-west direction and **another** for north-south, and multiply each by the step size:
 
@@ -229,8 +226,7 @@ chance = exp((current score − new score) / T)
 ```
 
 `exp(a)` is the number 2.718 to the power `a`. As the score got worse, `current score − new score` is negative and the chance
-is between 0 and 1. An **evenly drawn random number**, called `u` here, is a random number between 0 and 1 where every value has the same
-chance. It is used to decide things "with a given probability": `u < 0.8` happens 80% of the time. We move if `u < chance`.
+is between 0 and 1. An **evenly drawn random number**, called `u` here, is between 0 and 1, with every value equally likely. We move if `u < chance`.
 
 **Example:** current score 12.0, new 12.5. With `T = 2`: `exp(−0.25) = 0.78`, we move 78% of the time. With `T = 0.045`:
 `exp(−11) ≈ 0.00002`, practically never.
@@ -242,7 +238,7 @@ because the explorer may later leave a good place.
 
 ### Line 6: the answer
 
-We do the calculation backwards: `longitude = lng0 + x / (111,320 × cos(lat0))` and `latitude = lat0 + y / 111,132`.
+The calculation of line 1 is done backwards, from metres to degrees ([formula](../FUNDAMENTALS.md#back-to-latitude-and-longitude)).
 
 ### Line 7: the confidence
 
@@ -302,7 +298,7 @@ The `n` points, the current position and the best one: `O(n)`.
 
 ## 8. Weaknesses and limitations
 
-- The slowest of the three newer random methods (Bootstrap, PSO and this one).
+- It is the slowest among Bootstrap, PSO and itself, three methods that use random draws.
 - Does poorly in long places (about 16 m).
 - The cooling speed is fixed.
 - Uses random draws: varies a little each run.

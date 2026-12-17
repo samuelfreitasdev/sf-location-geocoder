@@ -91,6 +91,9 @@ Como temos logaritmos, a conta no código é:
 aceita se ln(número sorteado entre 0 e 1) < nota(novo) − nota(atual)
 ```
 
+Por que `ln`? A nota já é uma soma de logaritmos, e `nota(novo) − nota(atual)` é igual a `ln(razão)`. Comparar os logaritmos
+dá o mesmo resultado que comparar os números.
+
 O mesmo é feito para a largura `σ`: propomos um valor novo e aceitamos ou não.
 
 Fontes: [3], [4].
@@ -111,6 +114,13 @@ diferem entre si com o quanto cada um se espalha. Perto de 1, concordam. A parti
 vira 0.
 
 Fontes: [1], [5].
+
+### O desenho
+
+![Desenho de como o MarkovSolver trata os pontos de exemplo](figure.pt-BR.svg)
+
+O desenho usa o [exemplo comum](../FUNDAMENTALS.pt-BR.md#o-exemplo-comum): cinco medições boas (A a E, em azul) e uma errada
+(F, em vermelho, tão longe que não cabe). Para esses pontos, o `MarkovSolver` responde `x = 4,3` m e `y = 4,5` m.
 
 ## 5. O algoritmo
 
@@ -140,23 +150,12 @@ SAÍDA:   uma coordenada (latitude, longitude), uma confiança de 0 a 1
 
 ### Linha 1: converter para metros
 
-Latitude e longitude são ângulos (graus), não metros. Para fazer contas de distância, cada ponto vira um par de números em
-metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O "centro" aqui é a média das latitudes
-(`lat0`) e a média das longitudes (`lng0`) de todos os pontos.
+Cada ponto vira um par de números em metros: `x` (quanto está a leste do centro) e `y` (quanto está ao norte). O centro é a
+média das latitudes (`lat0`) e das longitudes (`lng0`). Coordenadas inválidas (que não são números) são descartadas antes.
+A conta, com exemplo: [Fundamentos, metros](../FUNDAMENTALS.pt-BR.md#metros).
 
-```text
-x = (longitude − lng0) × 111 320 × cos(lat0)
-y = (latitude − lat0) × 111 132
-```
-
-`111 132` é quantos metros tem um grau de latitude. Um grau de longitude mede `111 320` m no equador e encolhe conforme
-nos afastamos dele; o `cos` (cosseno, uma tecla da calculadora) de `lat0` faz esse desconto.
-
-**Exemplo:** com `lat0 = −8`, `cos(−8°) ≈ 0,990`. Um ponto 0,001 grau a leste do centro fica em
-`x = 0,001 × 111 320 × 0,990 ≈ 110 m`. Coordenadas inválidas (que não são números) são descartadas antes.
-
-A **distância** entre dois lugares é a do teorema de Pitágoras. Se um está 3 m a leste e 4 m ao norte do outro, a
-distância é `√(3² + 4²) = √25 = 5 m` (`√` é a raiz quadrada; `3²` é 3 × 3).
+A **distância** entre dois lugares é o comprimento da linha reta entre eles: de 3 m a leste e 4 m ao norte resultam 5 m
+([como se calcula](../FUNDAMENTALS.pt-BR.md#distância)).
 
 ### Linha 2: as duas larguras
 
@@ -178,9 +177,8 @@ dois do meio: em `2, 3, 9, 50` é `(3 + 9) / 2 = 6`.
   50 000 m;
 - **passos:** o do lugar começa igual à largura inicial; o do `ln σ`, em 0,5.
 
-Um **número sorteado em sino**, que aqui chamamos de `g`, é um número aleatório que costuma ser pequeno: em cerca de 68%
-das vezes fica entre `−1` e `1`, em 95% entre `−2` e `2`, e quase nunca passa de `3` para um lado ou outro. Metade das
-vezes é negativo. O computador tem uma função pronta para sorteá-lo.
+Um **número sorteado em sino**, aqui chamado `g`, é um número aleatório quase sempre entre −2 e 2, pequeno na maioria das
+vezes, e negativo na metade delas ([mais detalhes](../FUNDAMENTALS.pt-BR.md#sorteios)).
 
 ### A nota de um lugar e de um σ
 
@@ -203,8 +201,7 @@ y novo = y atual + g₂ × passo do lugar
 
 `g₁` e `g₂` são dois sorteios em sino. **Exemplo:** lugar `(10, 20)`, passo 4, `g₁ = 0,5`, `g₂ = −1`: lugar novo `(12, 16)`.
 
-Para decidir: Um **número sorteado por igual**, que aqui chamamos de `u`, é um número aleatório entre 0 e 1 em que todos os valores têm
-a mesma chance. Serve para decidir coisas "com certa probabilidade": `u < 0,8` acontece em 80% das vezes. Aceita-se o lugar novo se `ln(u) < nota nova − nota atual`. Se a nota melhorou, o lado direito é
+Para decidir: Um **número sorteado por igual**, aqui chamado `u`, fica entre 0 e 1, com a mesma chance para todos os valores. Aceita-se o lugar novo se `ln(u) < nota nova − nota atual`. Se a nota melhorou, o lado direito é
 positivo e `ln(u)` é sempre negativo: aceita. Se piorou 0,7, aceita quando `ln(u) < −0,7`, o que acontece em cerca de 50%
 das vezes. Se recusar, continua onde está.
 
@@ -240,7 +237,7 @@ e tira-se a média das chances.
 
 ### Linha 4: a resposta
 
-Juntam-se os `4 × 3000 = 12 000` lugares anotados e tira-se a média dos `x` e a dos `y`. Fazemos a conta ao contrário: `longitude = lng0 + x / (111 320 × cos(lat0))` e `latitude = lat0 + y / 111 132`.
+Juntam-se os `4 × 3000 = 12 000` lugares anotados e tira-se a média dos `x` e a dos `y`. Faz-se a conta da linha 1 ao contrário, de metros para graus ([fórmula](../FUNDAMENTALS.pt-BR.md#voltar-para-latitude-e-longitude)).
 
 ### Linha 5: o raio de 95%
 
@@ -322,7 +319,7 @@ Os `n` pontos e as `c × i` posições: `O(n + c·i)`.
 
 ## 9. Usando em outro problema
 
-Serve sempre que você consegue escrever "quão prováveis são meus dados se o valor for X": taxa de conversão de um site,
+Serve sempre que você consegue escrever "quão prováveis são meus dados se o valor for X": fração dos visitantes de um site que acabam comprando,
 velocidade de propagação de uma doença. Troque só a função que calcula a nota; o passeio e o R-hat continuam iguais.
 
 ## 10. Como foi nos testes do projeto
