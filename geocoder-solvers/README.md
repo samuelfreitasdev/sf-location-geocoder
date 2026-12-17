@@ -36,6 +36,33 @@ y = (lat − lat₀) × 111 132
 
 The answer is converted back at the end. This is `Projection.kt` in each module.
 
+## Computational cost
+
+**Big O notation** says how the work grows as the input grows, ignoring constants:
+
+| Notation | Name | With 10 times the points |
+|---|---|---|
+| `O(1)` | constant | same work |
+| `O(n)` | linear | 10 times more |
+| `O(n log n)` | near linear (sorting) | a bit over 10 times |
+| `O(n²)` | quadratic | 100 times more |
+
+The constant matters in practice: a linear algorithm doing 32,000 operations per point is slower than a quadratic one while points are few.
+
+Distance computations in the **worst case**, order of magnitude:
+
+| Solver | Time | 100 points | 10,000 points |
+|---|---|--:|--:|
+| `GmmSolver` | `O(k·n)` | 20 thousand | 2 million |
+| `RansacSolver` | `O(m·n), m ≤ 200` | 20 thousand | 2 million |
+| `GeoMedianSolver` | `O(k·n)` | 20 thousand | 2 million |
+| `PsoSolver` | `O(P·I·n)` | 360 thousand | 36 million |
+| `AnnealingSolver` | `O(R·I·n)` | 600 thousand | 60 million |
+| `BootstrapSolver` | `O(B·k·n)` | 2 million | 200 million |
+| `MarkovSolver` | `O(c·i·n)` | 3 million | 320 million |
+| `DbscanSolver` | `O(n² log n)` | over 20 thousand | over 200 million |
+| `KdeSolver` | `O(k·n²)` | 1 million | 10 billion |
+
 ## The solvers
 
 | Solver | Idea in one line | Deterministic | Uncertainty radius | Docs |
@@ -97,3 +124,22 @@ The median of a 2D distance with isotropic Gaussian noise $\sigma$ is $\sigma\sq
    disadvantages, limitations.
 
 It shows up automatically in the solver list, the comparison and the evaluation.
+
+## Symbols
+
+| Symbol | Meaning |
+|---|---|
+| `n` | number of points |
+| `Σ` | summation: add over all items |
+| `O(…)` | Big O: how cost grows as the input grows |
+| `σ (sigma)` | typical spread (noise) of the points around the centre |
+| `d, dᵢ` | distance from a point (number i) to the centre |
+| `exp(x), eˣ` | the number e (≈ 2.718) raised to x |
+| `ln, log` | natural logarithm |
+| `lat₀, lng₀` | centre (mean) of the points, used as the map origin |
+| `μ (mu)` | true centre to be estimated |
+| `^ (hat, e.g. μ̂, σ̂, f̂)` | value estimated from the data |
+| `∈` | belongs to (lies in the range) |
+| `π` | 3.14159… |
+| `≈, ≤, ≥` | approximately, at most, at least |
+| `k` | number of iterations |

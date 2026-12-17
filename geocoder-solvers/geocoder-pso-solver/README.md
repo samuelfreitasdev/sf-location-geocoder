@@ -40,6 +40,11 @@ x = x + v
 ## Implementation, step by step
 
 ```text
+INPUT:  list of n coordinates (lat, lng)
+OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
+        (empty list: confidence 0; a single point: that point, confidence 1)
+PARAMETERS: 30 particles; 120 iterations; optional seed
+
 1. convert to metres; σ = median(distances to the median point) / 1.177
 2. create 30 particles: the first at the median, the others near random points
 3. repeat 120 times, for each particle:
@@ -50,6 +55,20 @@ x = x + v
 ```
 
 Capping the velocity keeps particles from "flying off the map".
+
+## Computational cost
+
+- **Time:** `O(P·I·n), with P = 30 particles and I = 120 iterations`
+- **Memory:** O(n + P)
+- **Linear** in n: about 3,600 × n point computations.
+
+| Step | Cost |
+|---|---|
+| σ (medians) | O(n log n) |
+| score of one position | O(n) |
+| P particles × I iterations | O(P·I·n) |
+
+More particles or iterations improve the search and cost proportionally. On the notation, see [how to read the cost](../README.md#computational-cost).
 
 ## Reusing it for another problem
 
@@ -85,3 +104,20 @@ Share of points within $3s$ of the estimate.
 
 - Assumes a single place.
 - Very spread areas may need more particles.
+
+## Symbols
+
+| Symbol | Meaning |
+|---|---|
+| `n` | number of points |
+| `Σ` | summation: add over all items |
+| `O(…)` | Big O: how cost grows as the input grows |
+| `L(p)` | error score of position p |
+| `d, dᵢ` | distance from a point (number i) to the centre |
+| `σ (sigma)` | typical spread (noise) of the points around the centre |
+| `v, x` | velocity and position of a particle |
+| `r₁, r₂` | random numbers between 0 and 1 |
+| `ln, log` | natural logarithm |
+| `P, I` | number of particles and of iterations |
+| `s` | noise scale used in the loss (same as σ) |
+| `≈, ≤, ≥` | approximately, at most, at least |

@@ -62,3 +62,16 @@ e já abre selecionada nela.
 
 Página **Avaliação** (`/evaluation`) ou `GET /api/evaluation`. Testes: `EvaluationTest` (core, solvers falsos) e
 `SolverEvaluationTest` (solvers reais, sem banco).
+
+## Legenda dos símbolos
+
+| Símbolo | Significado |
+|---|---|
+| `d` | distância entre a resposta e a verdade |
+| `R` | raio da Terra |
+| `φ₁, φ₂` (fi) | latitudes dos dois pontos, em radianos |
+| `Δφ, Δλ` (delta fi, delta lambda) | diferença de latitude e de longitude |
+| `sin, cos, arcsin` | seno, cosseno e arco seno |
+| `√` | raiz quadrada |
+| `max(a, b)` | o maior dos dois |
+| `≥` | maior ou igual |

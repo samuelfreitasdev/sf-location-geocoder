@@ -35,6 +35,11 @@ novo p = Σ(ponto / d) / Σ(1 / d)
 ## Implementação, passo a passo
 
 ```text
+ENTRADA: lista de n coordenadas (lat, lng)
+SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
+         (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
+PARÂMETROS: máximo de 200 iterações; tolerância de 0,1 mm
+
 1. converta para metros
 2. p = média dos pontos
 3. repita até 200 vezes:
@@ -45,6 +50,20 @@ novo p = Σ(ponto / d) / Σ(1 / d)
 ```
 
 O `máx` evita dividir por zero quando `p` cai em cima de um ponto.
+
+## Custo computacional
+
+- **Tempo:** `O(k·n + n log n), com k ≤ 200`
+- **Memória:** O(n)
+- **Linear** no número de pontos.
+
+| Etapa | Custo |
+|---|---|
+| cada iteração de Weiszfeld | O(n) |
+| k iterações | O(k·n) |
+| confiança (ordenar distâncias) | O(n log n) |
+
+Perto de um ponto observado a convergência fica lenta e `k` se aproxima de 200. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
 
 ## Reaproveitando em outro problema
 
@@ -83,10 +102,6 @@ por zero.
 
 Fração de pontos a no máximo $\max(2\cdot\text{mediana das distâncias},\ 1\text{ m})$ da estimativa.
 
-### Complexidade
-
-$O(n\cdot\text{iter})$, rápido.
-
 ### Vantagens
 
 - **Sem parâmetros** a ajustar; resultado reproduzível.
@@ -115,3 +130,20 @@ Terceiro em erro médio (~3,9 m, pior caso 14 m); é o solver que menos surpreen
 
 - Weiszfeld (1937); Vardi & Zhang (2000), "The multivariate L1-median and associated data depth".
 - Lopuhaä & Rousseeuw (1991), pontos de ruptura de estimadores de localização.
+
+## Legenda dos símbolos
+
+| Símbolo | Significado |
+|---|---|
+| `n` | número de pontos |
+| `Σ` | somatório: some para todos os itens |
+| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
+| `d, dᵢ` | distância de um ponto (o de número i) até o centro |
+| `zᵢ` | o ponto observado de número i |
+| `p` | posição candidata no mapa |
+| `μ (mi)` | centro verdadeiro que se quer estimar |
+| `argmin` | o valor que torna a expressão a menor possível |
+| `‖a − b‖` | distância entre a e b |
+| `k` | número de iterações (repetições) |
+| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |
+| `^ (chapéu, ex.: μ̂, σ̂, f̂)` | valor estimado a partir dos dados |

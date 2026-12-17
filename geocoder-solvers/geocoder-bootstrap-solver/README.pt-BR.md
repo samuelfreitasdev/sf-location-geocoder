@@ -29,6 +29,12 @@ Se as 200 caem juntas, há certeza. Se espalham, há dúvida. Não é preciso su
 ## Implementação, passo a passo
 
 ```text
+ENTRADA: lista de n coordenadas (lat, lng)
+SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
+         e raio de 95% em metros
+         (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
+PARÂMETROS: 200 reamostragens; semente opcional
+
 1. converta para metros
 2. repita 200 vezes:
      sorteie n índices entre 0 e n−1 (podem repetir)
@@ -38,6 +44,22 @@ Se as 200 caem juntas, há certeza. Se espalham, há dúvida. Não é preciso su
 ```
 
 Use uma semente para testes reproduzíveis.
+
+## Custo computacional
+
+- **Tempo:** `O(B·k·n), com B = 200 e k ≤ 100`
+- **Memória:** O(n + B)
+- **Linear** em n, multiplicado por uma constante grande (até 20 000).
+
+| Etapa | Custo |
+|---|---|
+| uma reamostragem | O(n) |
+| mediana geométrica da amostra | O(k·n) |
+| B reamostragens | O(B·k·n) |
+| mediana e raio das estimativas | O(B log B) |
+| confiança | O(n log n) |
+
+As 200 reamostragens são independentes: poderiam rodar em paralelo. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
 
 ## Reaproveitando em outro problema
 
@@ -75,3 +97,14 @@ Fração de pontos a no máximo $\max(2\cdot\text{mediana das distâncias},\ 1\t
 
 - Assume um único local.
 - Com poucos pontos o raio é pouco confiável.
+
+## Legenda dos símbolos
+
+| Símbolo | Significado |
+|---|---|
+| `n` | número de pontos |
+| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
+| `B` | número de reamostragens (no R-hat, variância entre cadeias) |
+| `k` | número de iterações (repetições) |
+| `Σ` | somatório: some para todos os itens |
+| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |

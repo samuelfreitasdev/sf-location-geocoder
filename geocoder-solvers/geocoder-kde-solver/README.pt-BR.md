@@ -39,6 +39,11 @@ novo p = Σ(peso × ponto) / Σ peso
 ## Implementação, passo a passo
 
 ```text
+ENTRADA: lista de n coordenadas (lat, lng)
+SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
+         (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
+PARÂMETROS: largura h automática; até 100 passos por subida
+
 1. converta para metros; calcule h (no mínimo 0,5 m)
 2. para cada ponto de partida:
      suba com mean-shift (até 100 passos, ou andar menos de 1 cm)
@@ -48,6 +53,21 @@ novo p = Σ(peso × ponto) / Σ peso
 ```
 
 Começar de todos os pontos garante que nenhum morro seja esquecido.
+
+## Custo computacional
+
+- **Tempo:** `O(k·n²), com k ≤ 100`
+- **Memória:** O(n)
+- **Quadrático**: 10 vezes mais pontos, 100 vezes mais trabalho. É o que pior escala aqui.
+
+| Etapa | Custo |
+|---|---|
+| calcular h (ordenar) | O(n log n) |
+| um passo de mean-shift | O(n) |
+| uma subida de até k passos | O(k·n) |
+| uma subida por ponto | O(k·n²) |
+
+Para muitos pontos: subir de apenas uma amostra deles, ou usar uma grade. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
 
 ## Reaproveitando em outro problema
 
@@ -89,10 +109,6 @@ $$
 
 Fração dos pontos a no máximo $4h$ da moda (cerca de 2 sigmas, já que $h \approx \sigma/2$).
 
-### Complexidade
-
-$O(n^2 \cdot \text{iter})$: cada subida avalia todos os pontos, e há uma subida por ponto.
-
 ### Vantagens
 
 - **Não paramétrico:** não supõe um único cluster nem gaussianidade.
@@ -122,3 +138,27 @@ Acerta bem em duas entradas (0,6 m) e clusters limpos; vai mal em alongados e co
 
 - Silverman (1986), *Density Estimation for Statistics and Data Analysis*.
 - Fukunaga & Hostetler (1975); Comaniciu & Meer (2002), "Mean shift: a robust approach toward feature space analysis".
+
+## Legenda dos símbolos
+
+| Símbolo | Significado |
+|---|---|
+| `n` | número de pontos |
+| `Σ` | somatório: some para todos os itens |
+| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
+| `σ (sigma)` | espalhamento típico (ruído) dos pontos em torno do centro |
+| `h` | largura da banda: tamanho de cada montinho |
+| `f(p)` | densidade (altura da montanha) na posição p |
+| `p` | posição candidata no mapa |
+| `d, dᵢ` | distância de um ponto (o de número i) até o centro |
+| `zᵢ` | o ponto observado de número i |
+| `ω (ômega)` | fração de pontos bons |
+| `exp(x), eˣ` | o número e (≈ 2,718) elevado a x |
+| `π` | 3,14159… |
+| `‖a − b‖` | distância entre a e b |
+| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |
+| `^ (chapéu, ex.: μ̂, σ̂, f̂)` | valor estimado a partir dos dados |
+| `k` | número de iterações (repetições) |
+| `IQR` | faixa interquartil: largura dos 50% centrais dos dados |
+| `std` | desvio padrão |
+| `wᵢ` | peso do ponto i |

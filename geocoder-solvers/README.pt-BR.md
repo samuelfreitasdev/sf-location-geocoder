@@ -36,6 +36,33 @@ y = (lat − lat₀) × 111 132
 
 No final a resposta é convertida de volta. Isso é o `Projection.kt` de cada módulo.
 
+## Custo computacional
+
+A **notação O** diz como o trabalho cresce quando a entrada cresce, ignorando constantes:
+
+| Notação | Nome | Se os pontos ficam 10 vezes mais |
+|---|---|---|
+| `O(1)` | constante | o trabalho não muda |
+| `O(n)` | linear | 10 vezes mais |
+| `O(n log n)` | quase linear (ordenar) | um pouco mais que 10 vezes |
+| `O(n²)` | quadrático | 100 vezes mais |
+
+A constante importa na prática: um algoritmo linear que faz 32 000 operações por ponto é mais lento que um quadrático enquanto há poucos pontos.
+
+Cálculos de distância no **pior caso**, em ordem de grandeza:
+
+| Solver | Tempo | 100 pontos | 10 000 pontos |
+|---|---|--:|--:|
+| `GmmSolver` | `O(k·n)` | 20 mil | 2 milhões |
+| `RansacSolver` | `O(m·n), m ≤ 200` | 20 mil | 2 milhões |
+| `GeoMedianSolver` | `O(k·n)` | 20 mil | 2 milhões |
+| `PsoSolver` | `O(P·I·n)` | 360 mil | 36 milhões |
+| `AnnealingSolver` | `O(R·I·n)` | 600 mil | 60 milhões |
+| `BootstrapSolver` | `O(B·k·n)` | 2 milhões | 200 milhões |
+| `MarkovSolver` | `O(c·i·n)` | 3 milhões | 320 milhões |
+| `DbscanSolver` | `O(n² log n)` | mais de 20 mil | mais de 200 milhões |
+| `KdeSolver` | `O(k·n²)` | 1 milhão | 10 bilhões |
+
 ## Os solvers
 
 | Solver | Ideia em uma linha | Determinístico | Raio de incerteza | Documentação |
@@ -96,3 +123,22 @@ A mediana de uma distância 2D com ruído gaussiano isotrópico $\sigma$ vale $\
 5. Escreva testes (veja os existentes) e um README neste formato: ideia, fórmulas, vantagens, desvantagens, limitações.
 
 Ele aparece automaticamente na lista de solvers, na comparação e na avaliação.
+
+## Legenda dos símbolos
+
+| Símbolo | Significado |
+|---|---|
+| `n` | número de pontos |
+| `Σ` | somatório: some para todos os itens |
+| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
+| `σ (sigma)` | espalhamento típico (ruído) dos pontos em torno do centro |
+| `d, dᵢ` | distância de um ponto (o de número i) até o centro |
+| `exp(x), eˣ` | o número e (≈ 2,718) elevado a x |
+| `ln, log` | logaritmo natural |
+| `lat₀, lng₀` | centro (média) dos pontos, usado como origem do mapa |
+| `μ (mi)` | centro verdadeiro que se quer estimar |
+| `^ (chapéu, ex.: μ̂, σ̂, f̂)` | valor estimado a partir dos dados |
+| `∈` | pertence a (está dentro do intervalo) |
+| `π` | 3,14159… |
+| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |
+| `k` | número de iterações (repetições) |

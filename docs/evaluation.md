@@ -62,3 +62,16 @@ shows the suggestion and opens with it selected.
 
 **Evaluation** page (`/evaluation`) or `GET /api/evaluation`. Tests: `EvaluationTest` (core, fake solvers) and
 `SolverEvaluationTest` (real solvers, no database).
+
+## Symbols
+
+| Symbol | Meaning |
+|---|---|
+| `d` | distance between the answer and the truth |
+| `R` | radius of the Earth |
+| `φ₁, φ₂` (fi) | latitudes of the two points, in radians |
+| `Δφ, Δλ` (delta fi, delta lambda) | difference in latitude and in longitude |
+| `sin, cos, arcsin` | sine, cosine and arcsine |
+| `√` | square root |
+| `max(a, b)` | the larger of the two |
+| `≥` | at least |

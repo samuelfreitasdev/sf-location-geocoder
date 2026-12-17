@@ -35,6 +35,11 @@ new p = Σ(point / d) / Σ(1 / d)
 ## Implementation, step by step
 
 ```text
+INPUT:  list of n coordinates (lat, lng)
+OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
+        (empty list: confidence 0; a single point: that point, confidence 1)
+PARAMETERS: at most 200 iterations; 0.1 mm tolerance
+
 1. convert to metres
 2. p = mean of the points
 3. repeat up to 200 times:
@@ -45,6 +50,20 @@ new p = Σ(point / d) / Σ(1 / d)
 ```
 
 The `max` avoids dividing by zero when `p` lands on a point.
+
+## Computational cost
+
+- **Time:** `O(k·n + n log n), with k ≤ 200`
+- **Memory:** O(n)
+- **Linear** in the number of points.
+
+| Step | Cost |
+|---|---|
+| each Weiszfeld iteration | O(n) |
+| k iterations | O(k·n) |
+| confidence (sorting distances) | O(n log n) |
+
+Near an observed point convergence slows down and `k` approaches 200. On the notation, see [how to read the cost](../README.md#computational-cost).
 
 ## Reusing it for another problem
 
@@ -81,10 +100,6 @@ estimate falls exactly on an observation, the distance is bounded below by $10^{
 
 Share of points within $\max(2\cdot\text{median of the distances},\ 1\text{ m})$ of the estimate.
 
-### Complexity
-
-$O(n\cdot\text{iter})$, fast.
-
 ### Advantages
 
 - **No parameters** to tune; reproducible.
@@ -113,3 +128,20 @@ Third best mean error (~3.9 m, worst case 14 m); the least surprising solver.
 
 - Weiszfeld (1937); Vardi & Zhang (2000), "The multivariate L1-median and associated data depth".
 - Lopuhaä & Rousseeuw (1991), breakdown points of location estimators.
+
+## Symbols
+
+| Symbol | Meaning |
+|---|---|
+| `n` | number of points |
+| `Σ` | summation: add over all items |
+| `O(…)` | Big O: how cost grows as the input grows |
+| `d, dᵢ` | distance from a point (number i) to the centre |
+| `zᵢ` | observed point number i |
+| `p` | candidate position on the map |
+| `μ (mu)` | true centre to be estimated |
+| `argmin` | the value that makes the expression smallest |
+| `‖a − b‖` | distance between a and b |
+| `k` | number of iterations |
+| `≈, ≤, ≥` | approximately, at most, at least |
+| `^ (hat, e.g. μ̂, σ̂, f̂)` | value estimated from the data |

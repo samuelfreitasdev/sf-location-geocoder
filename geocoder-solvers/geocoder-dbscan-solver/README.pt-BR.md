@@ -31,6 +31,11 @@ multiplique por 1,5 (no mínimo 1 m). Assim o raio se adapta: denso, raio pequen
 ## Implementação, passo a passo
 
 ```text
+ENTRADA: lista de n coordenadas (lat, lng)
+SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
+         (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
+PARÂMETROS: mínimo de 4 pontos; raio ε automático
+
 1. converta para metros; calcule ε
 2. para cada ponto ainda não visitado:
      se tem menos de 4 vizinhos: marque como ruído (pode mudar depois)
@@ -41,8 +46,21 @@ multiplique por 1,5 (no mínimo 1 m). Assim o raio se adapta: denso, raio pequen
 4. sem nenhum grupo: use a mediana, com confiança 0
 ```
 
-É uma busca em largura (a mesma de percorrer um labirinto em ondas). Compara todos com todos, então o tempo cresce com
-`n²`.
+É uma busca em largura (a mesma de percorrer um labirinto em ondas). Compara todos com todos, então o tempo cresce um pouco mais
+que `n²`.
+
+## Custo computacional
+
+- **Tempo:** `O(n² log n)`
+- **Memória:** O(n) para calcular ε; a fila de vizinhos pode chegar a O(n²) no pior caso
+- **Mais que quadrático**: 10 vezes mais pontos dão mais de 100 vezes mais trabalho.
+
+| Etapa | Custo |
+|---|---|
+| para escolher ε: distâncias de cada ponto a todos, e ordenação | n × O(n log n) = O(n² log n) |
+| agrupar: uma consulta de vizinhos (linear) por ponto | O(n²) |
+
+Dá para melhorar: achar o 4º vizinho sem ordenar tudo reduz a O(n²), e um índice espacial (k-d tree) chega perto de O(n log n) em média. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
 
 ## Reaproveitando em outro problema
 
@@ -86,10 +104,6 @@ O fator 1,5 dá folga sobre a distância típica entre vizinhos do cluster princ
 
 Tamanho do maior cluster dividido por $n$.
 
-### Complexidade
-
-$O(n^2)$ (consulta de vizinhança linear por ponto), adequado para históricos de dezenas a poucos milhares de pontos.
-
 ### Vantagens
 
 - **Descarta outliers explicitamente** (ficam rotulados como ruído, não contam na média).
@@ -119,3 +133,16 @@ Excelente com outliers e duas entradas (≈ 0,6 m); pior em alongados (~16 m) po
 
 - Ester, Kriegel, Sander, Xu (1996), "A density-based algorithm for discovering clusters in large spatial databases with noise" (KDD-96).
 - Schubert et al. (2017), "DBSCAN revisited, revisited".
+
+## Legenda dos símbolos
+
+| Símbolo | Significado |
+|---|---|
+| `n` | número de pontos |
+| `Σ` | somatório: some para todos os itens |
+| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
+| `ε (épsilon)` | raio da vizinhança |
+| `m` | número mínimo de vizinhos para um ponto ser central |
+| `d_k(i)` | distância do ponto i ao seu k-ésimo vizinho |
+| `k` | número de iterações (repetições) |
+| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |

@@ -31,6 +31,11 @@ There are only two rules, with a radius `ε` (epsilon) and a minimum of 4 points
 ## Implementation, step by step
 
 ```text
+INPUT:  list of n coordinates (lat, lng)
+OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
+        (empty list: confidence 0; a single point: that point, confidence 1)
+PARAMETERS: minimum of 4 points; automatic radius ε
+
 1. convert to metres; compute ε
 2. for each unvisited point:
      if it has fewer than 4 neighbours: mark as noise (may change later)
@@ -41,7 +46,20 @@ There are only two rules, with a radius `ε` (epsilon) and a minimum of 4 points
 4. with no group at all: use the median, with confidence 0
 ```
 
-It is a breadth-first search (like flooding a maze in waves). It compares every pair, so time grows with `n²`.
+It is a breadth-first search (like flooding a maze in waves). It compares every pair, so time grows a bit faster than `n²`.
+
+## Computational cost
+
+- **Time:** `O(n² log n)`
+- **Memory:** O(n) to compute ε; the neighbour queue can reach O(n²) in the worst case
+- **More than quadratic**: 10 times the points means over 100 times the work.
+
+| Step | Cost |
+|---|---|
+| to choose ε: distances from each point to all, then sorting | n × O(n log n) = O(n² log n) |
+| clustering: one (linear) neighbour query per point | O(n²) |
+
+It can be improved: finding the 4th neighbour without sorting everything gives O(n²), and a spatial index (k-d tree) gets close to O(n log n) on average. On the notation, see [how to read the cost](../README.md#computational-cost).
 
 ## Reusing it for another problem
 
@@ -85,10 +103,6 @@ The 1.5 factor leaves slack over the typical neighbour distance of the main clus
 
 Size of the largest cluster divided by $n$.
 
-### Complexity
-
-$O(n^2)$ (linear neighbourhood query per point), fine for histories of tens to a few thousand points.
-
 ### Advantages
 
 - **Explicitly discards outliers** (labelled as noise, left out of the mean).
@@ -119,3 +133,16 @@ Excellent with outliers and two entrances (≈ 0.6 m); worse on elongated places
 
 - Ester, Kriegel, Sander, Xu (1996), "A density-based algorithm for discovering clusters in large spatial databases with noise" (KDD-96).
 - Schubert et al. (2017), "DBSCAN revisited, revisited".
+
+## Symbols
+
+| Symbol | Meaning |
+|---|---|
+| `n` | number of points |
+| `Σ` | summation: add over all items |
+| `O(…)` | Big O: how cost grows as the input grows |
+| `ε (epsilon)` | neighbourhood radius |
+| `m` | minimum neighbours for a core point |
+| `d_k(i)` | distance from point i to its k-th neighbour |
+| `k` | number of iterations |
+| `≈, ≤, ≥` | approximately, at most, at least |

@@ -51,6 +51,12 @@ Ele compara o espalhamento dentro de cada caminho com a diferença entre os cami
 ## Implementação, passo a passo
 
 ```text
+ENTRADA: lista de n coordenadas (lat, lng)
+SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
+         e raio de 95% em metros
+         (lista vazia: confiança 0; 1 ou 2 pontos: a média, confiança 1 ou 0,5)
+PARÂMETROS: 4 cadeias; 1000 passos de aquecimento + 3000 guardados; semente opcional
+
 1. com menos de 3 pontos, devolva a média (sem sorteio)
 2. converta para metros; calcule a largura inicial e W (mínimo 20 m)
 3. para cada uma das 4 cadeias:
@@ -66,6 +72,21 @@ Ele compara o espalhamento dentro de cada caminho com a diferença entre os cami
 ```
 
 O passo para de mudar depois do aquecimento, senão o sorteio deixa de ser estatisticamente válido.
+
+## Custo computacional
+
+- **Tempo:** `O(c·i·n), com c = 4 cadeias e i = 4000 passos`
+- **Memória:** O(n + c·i)
+- **Linear** em n, mas com uma **constante enorme**: cerca de 32 000 × n cálculos de ponto.
+
+| Etapa | Custo |
+|---|---|
+| avaliar a posterior uma vez | O(n) |
+| cada passo (posição e σ): duas avaliações | O(n) |
+| 4 cadeias × 4000 passos | O(c·i·n) |
+| ordenar as 12 000 amostras para o raio | fixo, não depende de n |
+
+Por isso é o mais lento com poucos pontos, mesmo sendo linear. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
 
 ## Reaproveitando em outro problema
 
@@ -176,3 +197,31 @@ a média fica entre os dois grupos). Como é estocástico, os números variam en
 - Gelman et al., *Bayesian Data Analysis*, 3ª ed. (MCMC, R-hat, misturas de escala).
 - Metropolis et al. (1953); Hastings (1970), algoritmo de Metropolis-Hastings.
 - Gelman & Rubin (1992), "Inference from iterative simulation using multiple sequences".
+
+## Legenda dos símbolos
+
+| Símbolo | Significado |
+|---|---|
+| `n` | número de pontos |
+| `Σ` | somatório: some para todos os itens |
+| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
+| `μ (mi)` | centro verdadeiro que se quer estimar |
+| `σ (sigma)` | espalhamento típico (ruído) dos pontos em torno do centro |
+| `σ²` | variância: o desvio padrão ao quadrado |
+| `d, dᵢ` | distância de um ponto (o de número i) até o centro |
+| `zᵢ` | o ponto observado de número i |
+| `N(z; μ, σ²)` | curva do sino (distribuição normal) com centro μ e variância σ², avaliada em z |
+| `W` | espalhamento total dos dados, largura do sino dos erros |
+| `w` | peso do componente de erros (0,2) |
+| `π` | 3,14159… |
+| `∝` | proporcional a |
+| `exp(x), eˣ` | o número e (≈ 2,718) elevado a x |
+| `ln, log` | logaritmo natural |
+| `R̂ (R-hat)` | indicador de concordância entre as cadeias (perto de 1 é bom) |
+| `s_μ, s_σ` | tamanho do passo do passeio aleatório |
+| `B, W (no R-hat)` | variância entre as cadeias e dentro delas |
+| `‖a − b‖` | distância entre a e b |
+| `∈` | pertence a (está dentro do intervalo) |
+| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |
+| `c, i` | número de cadeias e de passos por cadeia |
+| `I` (em σ²I) | matriz identidade: o mesmo espalhamento em todas as direções |

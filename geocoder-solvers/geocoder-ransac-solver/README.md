@@ -30,6 +30,11 @@ voters: `11.5`. The 100 never enters.
 ## Implementation, step by step
 
 ```text
+INPUT:  list of n coordinates (lat, lng)
+OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
+        (empty list: confidence 0; a single point: that point, confidence 1)
+PARAMETERS: at most 200 draws; automatic threshold t; seed 42
+
 1. convert to metres; compute t
 2. repeat min(200, 2n) times:
      draw a point c
@@ -41,6 +46,21 @@ voters: `11.5`. The 100 never enters.
 
 The draw uses a **fixed seed** (42), so the answer repeats. Step 3 improves the candidate, which until then had to be one
 of the observed points.
+
+## Computational cost
+
+- **Time:** `O(n log n + m·n), with m = min(200, 2n)`
+- **Memory:** O(n)
+- **Quadratic** up to 100 points (m = 2n) and **linear** afterwards, because draws stop at 200.
+
+| Step | Cost |
+|---|---|
+| compute the threshold (medians) | O(n log n) |
+| count one candidate's votes | O(n) |
+| m candidates | O(m·n) |
+| 5 refinements | O(n) |
+
+The cap of 200 draws is what keeps the cost from exploding. On the notation, see [how to read the cost](../README.md#computational-cost).
 
 ## Reusing it for another problem
 
@@ -74,10 +94,6 @@ inlier in $k$ attempts is $(1-\omega)^k$. With $\omega=0.5$ and $k=200$ it is pr
 
 Final inliers divided by $n$.
 
-### Complexity
-
-$O(k\cdot n)$ with $k\le200$.
-
 ### Advantages
 
 - Tolerates **heavy contamination** (the estimate depends only on the consensus).
@@ -106,3 +122,20 @@ Second best mean error (~3.4 m); ties with Gmm on high noise and clean clusters.
 
 - Fischler & Bolles (1981), "Random sample consensus: a paradigm for model fitting...", *CACM*.
 - Hartley & Zisserman, *Multiple View Geometry*, ch. 4 (number of iterations).
+
+## Symbols
+
+| Symbol | Meaning |
+|---|---|
+| `n` | number of points |
+| `Σ` | summation: add over all items |
+| `O(…)` | Big O: how cost grows as the input grows |
+| `σ (sigma)` | typical spread (noise) of the points around the centre |
+| `t` | threshold: maximum distance for a point to vote |
+| `d, dᵢ` | distance from a point (number i) to the centre |
+| `zᵢ` | observed point number i |
+| `ω (omega)` | share of good points |
+| `k` | number of iterations |
+| `‖a − b‖` | distance between a and b |
+| `≈, ≤, ≥` | approximately, at most, at least |
+| `^ (hat, e.g. μ̂, σ̂, f̂)` | value estimated from the data |

@@ -51,6 +51,11 @@ novo π      = Σ r / n
 ## Implementação, passo a passo
 
 ```text
+ENTRADA: lista de n coordenadas (lat, lng)
+SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
+         (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
+PARÂMETROS: máximo de 200 iterações; tolerância de 0,1 mm
+
 1. descarte pontos inválidos; com 0 ou 1 ponto, responda direto
 2. converta para metros
 3. centro = mediana de x e mediana de y; σ = mediana(distâncias) / 1,177; π = 0,8
@@ -63,6 +68,21 @@ novo π      = Σ r / n
 
 Cuidados que o código toma: `σ` nunca é menor que 0,5 m (senão vira divisão por quase zero), `π` fica entre 0,01 e
 0,99, e a área tem um mínimo de 1 km².
+
+## Custo computacional
+
+- **Tempo:** `O(n log n + k·n), com k ≤ 200`
+- **Memória:** O(n)
+- Na prática **linear**: dobrar os pontos dobra o trabalho.
+
+| Etapa | Custo |
+|---|---|
+| converter para metros | O(n) |
+| medianas (ordenar) | O(n log n) |
+| cada iteração do EM (passos E e M) | O(n) |
+| k iterações | O(k·n) |
+
+O número de iterações `k` depende dos dados: grupos bem separados do ruído param cedo. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
 
 ## Reaproveitando em outro problema
 
@@ -110,10 +130,6 @@ Repete até $\mu$ mudar menos que 0,1 mm (máx. 200 iterações). $\sigma$ tem p
 
 Média das responsabilidades $\bar r$: a parcela dos pontos explicada pelo cluster.
 
-### Complexidade
-
-$O(n\cdot\text{iter})$: tipicamente ms.
-
 ### Vantagens
 
 - Fundo uniforme **modela explicitamente** os erros grosseiros: pontos distantes recebem $r_i\approx0$ e saem da média.
@@ -144,3 +160,29 @@ Melhor erro médio geral (~2,5 m; pior caso ~10 m) e primeiro lugar em clusters 
 - Dempster, Laird, Rubin (1977), "Maximum likelihood from incomplete data via the EM algorithm".
 - Bishop, *Pattern Recognition and Machine Learning*, cap. 9 (misturas e EM).
 - Fraley & Raftery (2002), mistura com componente de ruído uniforme (*model-based clustering*).
+
+## Legenda dos símbolos
+
+| Símbolo | Significado |
+|---|---|
+| `n` | número de pontos |
+| `Σ` | somatório: some para todos os itens |
+| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
+| `σ (sigma)` | espalhamento típico (ruído) dos pontos em torno do centro |
+| `σ²` | variância: o desvio padrão ao quadrado |
+| `μ (mi)` | centro verdadeiro que se quer estimar |
+| `π` | aqui: fração de pontos bons (no denominador 2πσ² é o 3,14159…) |
+| `N(z; μ, σ²)` | curva do sino (distribuição normal) com centro μ e variância σ², avaliada em z |
+| `r, rᵢ` | responsabilidade: chance de o ponto i ser bom |
+| `A` | área do retângulo que envolve os pontos |
+| `zᵢ` | o ponto observado de número i |
+| `d, dᵢ` | distância de um ponto (o de número i) até o centro |
+| `p` | posição candidata no mapa |
+| `exp(x), eˣ` | o número e (≈ 2,718) elevado a x |
+| `‖a − b‖` | distância entre a e b |
+| `∝` | proporcional a |
+| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |
+| `∈` | pertence a (está dentro do intervalo) |
+| `k` | número de iterações (repetições) |
+| `^ (chapéu, ex.: μ̂, σ̂, f̂)` | valor estimado a partir dos dados |
+| `I` (em σ²I) | matriz identidade: o mesmo espalhamento em todas as direções |

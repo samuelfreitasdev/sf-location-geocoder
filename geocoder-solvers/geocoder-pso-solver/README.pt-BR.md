@@ -41,6 +41,11 @@ x = x + v
 ## Implementação, passo a passo
 
 ```text
+ENTRADA: lista de n coordenadas (lat, lng)
+SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
+         (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
+PARÂMETROS: 30 partículas; 120 iterações; semente opcional
+
 1. converta para metros; σ = mediana(distâncias ao ponto mediano) / 1,177
 2. crie 30 partículas: a primeira na mediana, as outras perto de pontos sorteados
 3. repita 120 vezes, para cada partícula:
@@ -51,6 +56,20 @@ x = x + v
 ```
 
 Limitar a velocidade evita que as partículas "voem para fora do mapa".
+
+## Custo computacional
+
+- **Tempo:** `O(P·I·n), com P = 30 partículas e I = 120 iterações`
+- **Memória:** O(n + P)
+- **Linear** em n: cerca de 3 600 × n cálculos de ponto.
+
+| Etapa | Custo |
+|---|---|
+| σ (medianas) | O(n log n) |
+| nota de uma posição | O(n) |
+| P partículas × I iterações | O(P·I·n) |
+
+Mais partículas ou iterações melhoram a busca e custam na mesma proporção. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
 
 ## Reaproveitando em outro problema
 
@@ -86,3 +105,20 @@ Fração de pontos a no máximo $3s$ da estimativa.
 
 - Assume um único local.
 - Em áreas muito espalhadas pode precisar de mais partículas.
+
+## Legenda dos símbolos
+
+| Símbolo | Significado |
+|---|---|
+| `n` | número de pontos |
+| `Σ` | somatório: some para todos os itens |
+| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
+| `L(p)` | nota de erro da posição p |
+| `d, dᵢ` | distância de um ponto (o de número i) até o centro |
+| `σ (sigma)` | espalhamento típico (ruído) dos pontos em torno do centro |
+| `v, x` | velocidade e posição de uma partícula |
+| `r₁, r₂` | números sorteados entre 0 e 1 |
+| `ln, log` | logaritmo natural |
+| `P, I` | número de partículas e de iterações |
+| `s` | escala de ruído usada na perda (o mesmo σ) |
+| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |

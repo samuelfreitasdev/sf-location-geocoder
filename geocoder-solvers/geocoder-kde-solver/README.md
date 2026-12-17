@@ -39,6 +39,11 @@ new p  = Σ(weight × point) / Σ weight
 ## Implementation, step by step
 
 ```text
+INPUT:  list of n coordinates (lat, lng)
+OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
+        (empty list: confidence 0; a single point: that point, confidence 1)
+PARAMETERS: automatic width h; up to 100 steps per climb
+
 1. convert to metres; compute h (at least 0.5 m)
 2. from every starting point:
      climb with mean-shift (up to 100 steps, or until moving under 1 cm)
@@ -48,6 +53,21 @@ new p  = Σ(weight × point) / Σ weight
 ```
 
 Starting from every point guarantees no hill is missed.
+
+## Computational cost
+
+- **Time:** `O(k·n²), with k ≤ 100`
+- **Memory:** O(n)
+- **Quadratic**: 10 times the points, 100 times the work. It scales the worst here.
+
+| Step | Cost |
+|---|---|
+| compute h (sorting) | O(n log n) |
+| one mean-shift step | O(n) |
+| one climb of up to k steps | O(k·n) |
+| one climb per point | O(k·n²) |
+
+For many points: climb from a sample only, or use a grid. On the notation, see [how to read the cost](../README.md#computational-cost).
 
 ## Reusing it for another problem
 
@@ -89,10 +109,6 @@ $$
 
 Share of points within $4h$ of the mode (about 2 sigmas, since $h \approx \sigma/2$).
 
-### Complexity
-
-$O(n^2 \cdot \text{iter})$: each climb evaluates every point, and there is one climb per point.
-
 ### Advantages
 
 - **Non-parametric:** assumes neither a single cluster nor Gaussianity.
@@ -122,3 +138,27 @@ Good on two entrances (0.6 m) and clean clusters; poor on elongated places and f
 
 - Silverman (1986), *Density Estimation for Statistics and Data Analysis*.
 - Fukunaga & Hostetler (1975); Comaniciu & Meer (2002), "Mean shift: a robust approach toward feature space analysis".
+
+## Symbols
+
+| Symbol | Meaning |
+|---|---|
+| `n` | number of points |
+| `Σ` | summation: add over all items |
+| `O(…)` | Big O: how cost grows as the input grows |
+| `σ (sigma)` | typical spread (noise) of the points around the centre |
+| `h` | bandwidth: width of each pile |
+| `f(p)` | density (mountain height) at position p |
+| `p` | candidate position on the map |
+| `d, dᵢ` | distance from a point (number i) to the centre |
+| `zᵢ` | observed point number i |
+| `ω (omega)` | share of good points |
+| `exp(x), eˣ` | the number e (≈ 2.718) raised to x |
+| `π` | 3.14159… |
+| `‖a − b‖` | distance between a and b |
+| `≈, ≤, ≥` | approximately, at most, at least |
+| `^ (hat, e.g. μ̂, σ̂, f̂)` | value estimated from the data |
+| `k` | number of iterations |
+| `IQR` | interquartile range: width of the middle 50% of the data |
+| `std` | standard deviation |
+| `wᵢ` | weight of point i |

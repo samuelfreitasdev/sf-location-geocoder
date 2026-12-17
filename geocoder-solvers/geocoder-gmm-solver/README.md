@@ -52,6 +52,11 @@ new π      = Σ r / n
 ## Implementation, step by step
 
 ```text
+INPUT:  list of n coordinates (lat, lng)
+OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
+        (empty list: confidence 0; a single point: that point, confidence 1)
+PARAMETERS: at most 200 iterations; 0.1 mm tolerance
+
 1. drop invalid points; with 0 or 1 point answer right away
 2. convert to metres
 3. centre = median of x and of y; σ = median(distances) / 1.177; π = 0.8
@@ -64,6 +69,21 @@ new π      = Σ r / n
 
 Safeguards in the code: `σ` never goes below 0.5 m (otherwise it divides by almost zero), `π` stays between 0.01 and
 0.99, and the area has a floor of 1 km².
+
+## Computational cost
+
+- **Time:** `O(n log n + k·n), with k ≤ 200`
+- **Memory:** O(n)
+- **Linear** in practice: twice the points, twice the work.
+
+| Step | Cost |
+|---|---|
+| convert to metres | O(n) |
+| medians (sorting) | O(n log n) |
+| each EM iteration (E and M steps) | O(n) |
+| k iterations | O(k·n) |
+
+The number of iterations `k` depends on the data: groups clearly apart from noise stop early. On the notation, see [how to read the cost](../README.md#computational-cost).
 
 ## Reusing it for another problem
 
@@ -111,10 +131,6 @@ Repeats until $\mu$ moves less than 0.1 mm (at most 200 iterations). $\sigma$ is
 
 Mean responsibility $\bar r$: the share of the points explained by the cluster.
 
-### Complexity
-
-$O(n\cdot\text{iter})$: typically milliseconds.
-
 ### Advantages
 
 - The uniform background **models gross errors explicitly**: distant points get $r_i\approx0$ and leave the mean.
@@ -145,3 +161,29 @@ Best overall mean error (~2.5 m; worst case ~10 m) and first place on clean clus
 - Dempster, Laird, Rubin (1977), "Maximum likelihood from incomplete data via the EM algorithm".
 - Bishop, *Pattern Recognition and Machine Learning*, ch. 9 (mixtures and EM).
 - Fraley & Raftery (2002), mixture with a uniform noise component (*model-based clustering*).
+
+## Symbols
+
+| Symbol | Meaning |
+|---|---|
+| `n` | number of points |
+| `Σ` | summation: add over all items |
+| `O(…)` | Big O: how cost grows as the input grows |
+| `σ (sigma)` | typical spread (noise) of the points around the centre |
+| `σ²` | variance: the standard deviation squared |
+| `μ (mu)` | true centre to be estimated |
+| `π` | here: share of good points (in the 2πσ² denominator it is 3.14159…) |
+| `N(z; μ, σ²)` | bell curve (normal distribution) with centre μ and variance σ², evaluated at z |
+| `r, rᵢ` | responsibility: chance that point i is good |
+| `A` | area of the rectangle around the points |
+| `zᵢ` | observed point number i |
+| `d, dᵢ` | distance from a point (number i) to the centre |
+| `p` | candidate position on the map |
+| `exp(x), eˣ` | the number e (≈ 2.718) raised to x |
+| `‖a − b‖` | distance between a and b |
+| `∝` | proportional to |
+| `≈, ≤, ≥` | approximately, at most, at least |
+| `∈` | belongs to (lies in the range) |
+| `k` | number of iterations |
+| `^ (hat, e.g. μ̂, σ̂, f̂)` | value estimated from the data |
+| `I` (in σ²I) | identity matrix: the same spread in every direction |

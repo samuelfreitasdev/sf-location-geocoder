@@ -31,6 +31,11 @@ eleitores: `11,5`. O 100 nem entra na conta.
 ## Implementação, passo a passo
 
 ```text
+ENTRADA: lista de n coordenadas (lat, lng)
+SAÍDA:   coordenada sugerida (lat, lng) e confiança entre 0 e 1
+         (lista vazia: confiança 0; um só ponto: o próprio ponto, confiança 1)
+PARÂMETROS: 200 sorteios no máximo; limiar t automático; semente 42
+
 1. converta para metros; calcule t
 2. repita mín(200, 2n) vezes:
      sorteie um ponto c
@@ -42,6 +47,21 @@ eleitores: `11,5`. O 100 nem entra na conta.
 
 O sorteio usa uma **semente fixa** (42), então a resposta se repete. O passo 3 melhora o candidato, que antes precisava
 ser um dos pontos observados.
+
+## Custo computacional
+
+- **Tempo:** `O(n log n + m·n), com m = mín(200, 2n)`
+- **Memória:** O(n)
+- **Quadrático** até 100 pontos (m = 2n) e **linear** depois disso, porque os sorteios param em 200.
+
+| Etapa | Custo |
+|---|---|
+| calcular o limiar (medianas) | O(n log n) |
+| contar os votos de um candidato | O(n) |
+| m candidatos | O(m·n) |
+| 5 refinamentos | O(n) |
+
+O teto de 200 sorteios é o que impede o custo de explodir. Sobre a notação, veja [como ler o custo](../README.pt-BR.md#custo-computacional).
 
 ## Reaproveitando em outro problema
 
@@ -75,10 +95,6 @@ um inlier em $k$ tentativas é $(1-\omega)^k$. Com $\omega=0{,}5$ e $k=200$ isso
 
 Inliers finais divididos por $n$.
 
-### Complexidade
-
-$O(k\cdot n)$ com $k\le200$.
-
 ### Vantagens
 
 - Tolera **muita contaminação** (a estimativa só depende do consenso).
@@ -107,3 +123,20 @@ Segundo melhor erro médio (~3,4 m); empata com o Gmm em ruído alto e clusters 
 
 - Fischler & Bolles (1981), "Random sample consensus: a paradigm for model fitting...", *CACM*.
 - Hartley & Zisserman, *Multiple View Geometry*, cap. 4 (número de iterações).
+
+## Legenda dos símbolos
+
+| Símbolo | Significado |
+|---|---|
+| `n` | número de pontos |
+| `Σ` | somatório: some para todos os itens |
+| `O(…)` | notação O: como o custo cresce quando a entrada cresce |
+| `σ (sigma)` | espalhamento típico (ruído) dos pontos em torno do centro |
+| `t` | limiar: distância máxima para um ponto votar |
+| `d, dᵢ` | distância de um ponto (o de número i) até o centro |
+| `zᵢ` | o ponto observado de número i |
+| `ω (ômega)` | fração de pontos bons |
+| `k` | número de iterações (repetições) |
+| `‖a − b‖` | distância entre a e b |
+| `≈, ≤, ≥` | aproximadamente, menor ou igual, maior ou igual |
+| `^ (chapéu, ex.: μ̂, σ̂, f̂)` | valor estimado a partir dos dados |

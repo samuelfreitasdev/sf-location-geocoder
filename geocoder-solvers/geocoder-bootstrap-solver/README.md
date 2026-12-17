@@ -29,6 +29,12 @@ If the 200 fall together, you are sure. If they spread, you are not. No shape of
 ## Implementation, step by step
 
 ```text
+INPUT:  list of n coordinates (lat, lng)
+OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
+        and 95% radius in metres
+        (empty list: confidence 0; a single point: that point, confidence 1)
+PARAMETERS: 200 resamples; optional seed
+
 1. convert to metres
 2. repeat 200 times:
      draw n indexes between 0 and n−1 (repeats allowed)
@@ -38,6 +44,22 @@ If the 200 fall together, you are sure. If they spread, you are not. No shape of
 ```
 
 Use a seed for reproducible tests.
+
+## Computational cost
+
+- **Time:** `O(B·k·n), with B = 200 and k ≤ 100`
+- **Memory:** O(n + B)
+- **Linear** in n, times a large constant (up to 20,000).
+
+| Step | Cost |
+|---|---|
+| one resample | O(n) |
+| geometric median of the sample | O(k·n) |
+| B resamples | O(B·k·n) |
+| median and radius of the estimates | O(B log B) |
+| confidence | O(n log n) |
+
+The 200 resamples are independent: they could run in parallel. On the notation, see [how to read the cost](../README.md#computational-cost).
 
 ## Reusing it for another problem
 
@@ -75,3 +97,14 @@ Share of points within $\max(2\cdot\text{median of the distances},\ 1\text{ m})$
 
 - Assumes a single place.
 - With few points the radius is unreliable.
+
+## Symbols
+
+| Symbol | Meaning |
+|---|---|
+| `n` | number of points |
+| `O(…)` | Big O: how cost grows as the input grows |
+| `B` | number of resamples |
+| `k` | number of iterations |
+| `Σ` | summation: add over all items |
+| `≈, ≤, ≥` | approximately, at most, at least |

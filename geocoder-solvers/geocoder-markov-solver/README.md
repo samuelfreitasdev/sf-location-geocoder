@@ -51,6 +51,12 @@ spread inside each path with the difference between paths.
 ## Implementation, step by step
 
 ```text
+INPUT:  list of n coordinates (lat, lng)
+OUTPUT: suggested coordinate (lat, lng) and confidence between 0 and 1
+        and 95% radius in metres
+        (empty list: confidence 0; 1 or 2 points: the mean, confidence 1 or 0.5)
+PARAMETERS: 4 chains; 1000 warm-up + 3000 kept steps; optional seed
+
 1. with fewer than 3 points return the mean (no sampling)
 2. convert to metres; compute the initial width and W (at least 20 m)
 3. for each of the 4 chains:
@@ -66,6 +72,21 @@ spread inside each path with the difference between paths.
 ```
 
 The step size stops changing after warm-up, otherwise the sampling is no longer statistically valid.
+
+## Computational cost
+
+- **Time:** `O(c·i·n), with c = 4 chains and i = 4000 steps`
+- **Memory:** O(n + c·i)
+- **Linear** in n, but with a **huge constant**: about 32,000 × n point computations.
+
+| Step | Cost |
+|---|---|
+| evaluate the posterior once | O(n) |
+| each step (position and σ): two evaluations | O(n) |
+| 4 chains × 4000 steps | O(c·i·n) |
+| sort the 12,000 samples for the radius | fixed, independent of n |
+
+That is why it is the slowest with few points, despite being linear. On the notation, see [how to read the cost](../README.md#computational-cost).
 
 ## Reusing it for another problem
 
@@ -177,3 +198,31 @@ between the groups). Being stochastic, the numbers vary between runs.
 - Gelman et al., *Bayesian Data Analysis*, 3rd ed. (MCMC, R-hat, scale mixtures).
 - Metropolis et al. (1953); Hastings (1970), the Metropolis-Hastings algorithm.
 - Gelman & Rubin (1992), "Inference from iterative simulation using multiple sequences".
+
+## Symbols
+
+| Symbol | Meaning |
+|---|---|
+| `n` | number of points |
+| `Σ` | summation: add over all items |
+| `O(…)` | Big O: how cost grows as the input grows |
+| `μ (mu)` | true centre to be estimated |
+| `σ (sigma)` | typical spread (noise) of the points around the centre |
+| `σ²` | variance: the standard deviation squared |
+| `d, dᵢ` | distance from a point (number i) to the centre |
+| `zᵢ` | observed point number i |
+| `N(z; μ, σ²)` | bell curve (normal distribution) with centre μ and variance σ², evaluated at z |
+| `W` | total spread of the data, width of the error bell |
+| `w` | weight of the error component (0.2) |
+| `π` | 3.14159… |
+| `∝` | proportional to |
+| `exp(x), eˣ` | the number e (≈ 2.718) raised to x |
+| `ln, log` | natural logarithm |
+| `R̂ (R-hat)` | agreement indicator between chains (close to 1 is good) |
+| `s_μ, s_σ` | step size of the random walk |
+| `B, W (in R-hat)` | variance between and within chains |
+| `‖a − b‖` | distance between a and b |
+| `∈` | belongs to (lies in the range) |
+| `≈, ≤, ≥` | approximately, at most, at least |
+| `c, i` | number of chains and of steps per chain |
+| `I` (in σ²I) | identity matrix: the same spread in every direction |
