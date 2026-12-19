@@ -5,6 +5,8 @@
 This document introduces the project's nine methods. First come the words and the maths you need, then the methods and how
 to choose among them.
 
+To start: [Fundamentals](FUNDAMENTALS.md) (shared calculations and an example with pictures) and [Interview summary](INTERVIEW.md).
+
 ## What a solver receives and returns
 
 A **solver** is a method that answers one question: "given several coordinates recorded for the same place, where is the

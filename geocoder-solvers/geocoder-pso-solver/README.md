@@ -54,6 +54,8 @@ score(place) = Σ ln(1 + (d / σ)²)
 | `100 × σ` | 9.2 | 10,000 |
 
 `σ` is estimated as the median of the distances to the median point, divided by 1.177.
+The **median point** has as `x` the median (middle value) of the `x` and as `y` the median of the `y`; the `1.177` is
+explained in line 2 of section 5.
 
 Sources: [1], [2].
 
@@ -81,6 +83,13 @@ v = 0.72×1 + 1.49×0.5×2 + 1.49×0.5×5 = 0.72 + 1.49 + 3.73 = 5.94
 x = 0 + 5.94 = 5.94
 ```
 
+### The picture
+
+![How PsoSolver treats the example points](figure.svg)
+
+The picture uses the [shared example](../FUNDAMENTALS.md#the-shared-example): five good measurements (A to E, in blue) and a wrong
+one (F, in red, too far to fit). For these points `PsoSolver` answers `x = 4.1` m and `y = 4.3` m.
+
 ## 5. The algorithm
 
 Below is the algorithm in **pseudocode**: a recipe in plain words, not a programming language. Each numbered line is
@@ -107,23 +116,12 @@ OUTPUT: one coordinate (latitude, longitude) and a confidence from 0 to 1
 
 ### Line 1: convert to metres
 
-Latitude and longitude are angles (degrees), not metres. To compute distances, each point becomes a pair of numbers in
-metres: `x` (how far east of the centre) and `y` (how far north). The "centre" here is the mean of the latitudes (`lat0`)
-and the mean of the longitudes (`lng0`) of all points.
+Each point becomes a pair of numbers in metres: `x` (how far east of the centre) and `y` (how far north). The centre is the
+mean of the latitudes (`lat0`) and of the longitudes (`lng0`). Invalid coordinates (not numbers) are dropped first. The
+calculation, with an example: [Fundamentals, metres](../FUNDAMENTALS.md#metres).
 
-```text
-x = (longitude − lng0) × 111,320 × cos(lat0)
-y = (latitude − lat0) × 111,132
-```
-
-`111,132` is how many metres a degree of latitude has. A degree of longitude is `111,320` m at the equator and shrinks as we
-move away from it; the `cos` (cosine, a calculator key) of `lat0` applies that discount.
-
-**Example:** with `lat0 = −8`, `cos(−8°) ≈ 0.990`. A point 0.001 degrees east of the centre is at
-`x = 0.001 × 111,320 × 0.990 ≈ 110 m`. Invalid coordinates (not numbers) are dropped first.
-
-The **distance** between two places comes from Pythagoras' theorem. If one is 3 m east and 4 m north of the other, the
-distance is `√(3² + 4²) = √25 = 5 m` (`√` is the square root; `3²` is 3 × 3).
+The **distance** between two places is the length of the straight line between them: 3 m east and 4 m north give 5 m
+([how it is computed](../FUNDAMENTALS.md#distance)).
 
 ### Line 2: compute σ
 
@@ -149,9 +147,8 @@ x = x of the drawn point + g₁ × σ
 y = y of the drawn point + g₂ × σ
 ```
 
-A **bell-shaped random number**, called `g` here, is a random number that is usually small: about 68% of the time it is
-between `−1` and `1`, 95% of the time between `−2` and `2`, and it almost never goes beyond `3` either way. Half the time it
-is negative. Computers have a ready function to draw it. `g₁` and `g₂` are two different draws. **Example:** point `(10, 20)`, `σ = 5`, `g₁ = 0.6`, `g₂ = −1`: the
+A **bell-shaped random number**, called `g` here, is a random number almost always between −2 and 2, usually small, and
+negative half of the time ([more](../FUNDAMENTALS.md#random-numbers)). `g₁` and `g₂` are two different draws. **Example:** point `(10, 20)`, `σ = 5`, `g₁ = 0.6`, `g₂ = −1`: the
 particle starts at `(13, 15)`. The **velocity** (how far it moves in one round, in metres, in `x` and in `y`) starts at zero.
 
 ### Line 4: the bests
@@ -198,7 +195,7 @@ also lower than the group's best, it becomes the group's best, and the next part
 
 ### Line 7: the answer
 
-We do the calculation backwards: `longitude = lng0 + x / (111,320 × cos(lat0))` and `latitude = lat0 + y / 111,132`.
+The calculation of line 1 is done backwards, from metres to degrees ([formula](../FUNDAMENTALS.md#back-to-latitude-and-longitude)).
 
 ### Line 8: the confidence
 

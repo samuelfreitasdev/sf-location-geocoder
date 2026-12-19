@@ -51,6 +51,11 @@ dependencies {
 }
 
 tasks {
+	test {
+		// the documentation tests read these files, so a change to them must run the tests again
+		inputs.files(fileTree("$rootDir/geocoder-solvers") { include("*.md", "*/README*.md", "*/src/main/**/*.kt") })
+	}
+
 	bootRun {
 		// local runs get the example data; deployed ones (jar/container) do not unless a profile or env var asks
 		systemProperty("spring.profiles.active", System.getenv("SPRING_PROFILES_ACTIVE") ?: "dev")
