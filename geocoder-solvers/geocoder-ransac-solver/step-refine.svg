@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 716 449" width="716" height="449" font-family="sans-serif" role="img" aria-label="RANSAC: adjusting the centre">
+<rect width="716" height="449" fill="white"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2328">RANSAC: adjusting the centre</text>
+<text x="16.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Before: the winner E and its voters</text>
+<clipPath id="c1"><rect x="16" y="66" width="330" height="285.0"/></clipPath>
+<g clip-path="url(#c1)">
+<line x1="31.0" y1="336.0" x2="106.0" y2="336.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="68.5" y="330.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="166.0" cy="216.0" r="133.7" fill="#1a7f37" opacity="0.08"/>
+<circle cx="166.0" cy="216.0" r="133.7" fill="none" stroke="#1a7f37" stroke-width="1.6" opacity="1" stroke-dasharray="5 4"/>
+<circle cx="106.0" cy="276.0" r="5.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="114.0" y="270.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">A</text>
+<circle cx="196.0" cy="246.0" r="5.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="204.0" y="240.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">B</text>
+<circle cx="136.0" cy="171.0" r="5.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="144.0" y="165.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">C</text>
+<circle cx="211.0" cy="156.0" r="5.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="219.0" y="150.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">D</text>
+<circle cx="166.0" cy="216.0" r="5.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="174.0" y="231.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">E</text>
+<line x1="298.0" y1="105.0" x2="319.0" y2="87.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="319.0" cy="87.0" r="5.0" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="307.0" y="91.0" font-size="10" fill="#d1242f" text-anchor="end" font-weight="normal">F (60, 40) off the picture</text>
+<circle cx="166.0" cy="216.0" r="8.0" fill="none" stroke="#bc4c00" stroke-width="2.5" opacity="1"/>
+</g>
+<rect x="16.5" y="66.5" width="329" height="284.0" fill="none" stroke="#8c959f"/>
+<text x="370.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">After: the centre is the mean of the voters</text>
+<clipPath id="c2"><rect x="370" y="66" width="330" height="285.0"/></clipPath>
+<g clip-path="url(#c2)">
+<line x1="385.0" y1="336.0" x2="460.0" y2="336.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="422.5" y="330.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="460.0" cy="276.0" r="5.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="468.0" y="270.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">A</text>
+<circle cx="550.0" cy="246.0" r="5.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="558.0" y="240.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">B</text>
+<circle cx="490.0" cy="171.0" r="5.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="498.0" y="165.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">C</text>
+<circle cx="565.0" cy="156.0" r="5.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="573.0" y="150.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">D</text>
+<circle cx="520.0" cy="216.0" r="5.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="528.0" y="231.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">E</text>
+<line x1="652.0" y1="105.0" x2="673.0" y2="87.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="673.0" cy="87.0" r="5.0" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="661.0" y="91.0" font-size="10" fill="#d1242f" text-anchor="end" font-weight="normal">F (60, 40) off the picture</text>
+<line x1="520.0" y1="216.0" x2="517.0" y2="213.0" stroke="#bc4c00" stroke-width="2" opacity="1"/>
+<polygon points="517.0,213.0 520.0,220.4 524.4,216.0" fill="#bc4c00"/>
+<path d="M510.0 206.0L524.0 220.0M510.0 220.0L524.0 206.0" stroke="#bc4c00" stroke-width="3"/>
+<text x="527.0" y="203.0" font-size="11" fill="#bc4c00" text-anchor="start" font-weight="normal">(3.8, 4.2)</text>
+</g>
+<rect x="370.5" y="66.5" width="329" height="284.0" fill="none" stroke="#8c959f"/>
+<text x="16" y="379" font-size="13" fill="#1f2328">The winner is one of the observed points, but the real centre may be between them. So the centre</text>
+<text x="16" y="398" font-size="13" fill="#1f2328">becomes the mean of those who voted (A to E).</text>
+<text x="16" y="417" font-size="13" fill="#1f2328">Repeating this 5 times changes nothing here: with the new centre, the same 5 points are still</text>
+<text x="16" y="436" font-size="13" fill="#1f2328">within reach.</text>
+</svg>

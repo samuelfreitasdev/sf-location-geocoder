@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 770 286" width="770" height="286" font-family="sans-serif" role="img" aria-label="DBSCAN: o grupo cresce pela fila">
+<rect width="770" height="286" fill="white"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2328">DBSCAN: o grupo cresce pela fila</text>
+<text x="16.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">1. Começa num ponto núcleo</text>
+<clipPath id="c1"><rect x="16" y="66" width="230" height="121.76470588235294"/></clipPath>
+<g clip-path="url(#c1)">
+<circle cx="83.6" cy="160.7" r="5.5" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="83.6" y="176.7" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">A</text>
+<circle cx="83.6" cy="160.7" r="8.0" fill="none" stroke="#bc4c00" stroke-width="2.5" opacity="1"/>
+<circle cx="97.2" cy="152.6" r="5.5" fill="#1a7f37" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="97.2" y="143.6" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">B</text>
+<circle cx="97.2" cy="152.6" r="9.0" fill="none" stroke="#0a3069" stroke-width="2.5" opacity="1"/>
+<circle cx="110.7" cy="160.7" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="110.7" y="176.7" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">C</text>
+<circle cx="110.7" cy="160.7" r="8.0" fill="none" stroke="#bc4c00" stroke-width="2.5" opacity="1"/>
+<circle cx="124.2" cy="152.6" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="124.2" y="143.6" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">D</text>
+<circle cx="124.2" cy="152.6" r="8.0" fill="none" stroke="#bc4c00" stroke-width="2.5" opacity="1"/>
+<circle cx="137.8" cy="160.7" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="137.8" y="176.7" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">E</text>
+<circle cx="151.3" cy="152.6" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="151.3" y="143.6" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">F</text>
+<circle cx="164.8" cy="160.7" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="164.8" y="176.7" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">G</text>
+<circle cx="178.4" cy="152.6" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="178.4" y="143.6" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">H</text>
+<circle cx="218.9" cy="93.1" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="218.9" y="109.1" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">I</text>
+<circle cx="43.1" cy="93.1" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="43.1" y="84.1" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">J</text>
+</g>
+<rect x="16.5" y="66.5" width="229" height="120.76470588235294" fill="none" stroke="#8c959f"/>
+<text x="270.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">2. Depois de 3 pontos tirados da fila</text>
+<clipPath id="c2"><rect x="270" y="66" width="230" height="121.76470588235294"/></clipPath>
+<g clip-path="url(#c2)">
+<circle cx="337.6" cy="160.7" r="5.5" fill="#1a7f37" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="337.6" y="176.7" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">A</text>
+<circle cx="351.2" cy="152.6" r="5.5" fill="#1a7f37" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="351.2" y="143.6" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">B</text>
+<circle cx="364.7" cy="160.7" r="5.5" fill="#1a7f37" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="364.7" y="176.7" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">C</text>
+<circle cx="364.7" cy="160.7" r="9.0" fill="none" stroke="#0a3069" stroke-width="2.5" opacity="1"/>
+<circle cx="378.2" cy="152.6" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="378.2" y="143.6" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">D</text>
+<circle cx="378.2" cy="152.6" r="8.0" fill="none" stroke="#bc4c00" stroke-width="2.5" opacity="1"/>
+<circle cx="391.8" cy="160.7" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="391.8" y="176.7" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">E</text>
+<circle cx="391.8" cy="160.7" r="8.0" fill="none" stroke="#bc4c00" stroke-width="2.5" opacity="1"/>
+<circle cx="405.3" cy="152.6" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="405.3" y="143.6" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">F</text>
+<circle cx="418.8" cy="160.7" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="418.8" y="176.7" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">G</text>
+<circle cx="432.4" cy="152.6" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="432.4" y="143.6" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">H</text>
+<circle cx="472.9" cy="93.1" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="472.9" y="109.1" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">I</text>
+<circle cx="297.1" cy="93.1" r="5.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="297.1" y="84.1" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">J</text>
+</g>
+<rect x="270.5" y="66.5" width="229" height="120.76470588235294" fill="none" stroke="#8c959f"/>
+<text x="524.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">3. Fila vazia: grupo pronto</text>
+<clipPath id="c3"><rect x="524" y="66" width="230" height="121.76470588235294"/></clipPath>
+<g clip-path="url(#c3)">
+<circle cx="591.6" cy="160.7" r="5.5" fill="#1a7f37" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="591.6" y="176.7" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">A</text>
+<circle cx="605.2" cy="152.6" r="5.5" fill="#1a7f37" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="605.2" y="143.6" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">B</text>
+<circle cx="618.7" cy="160.7" r="5.5" fill="#1a7f37" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="618.7" y="176.7" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">C</text>
+<circle cx="632.2" cy="152.6" r="5.5" fill="#1a7f37" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="632.2" y="143.6" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">D</text>
+<circle cx="645.8" cy="160.7" r="5.5" fill="#1a7f37" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="645.8" y="176.7" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">E</text>
+<circle cx="659.3" cy="152.6" r="5.5" fill="#1a7f37" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="659.3" y="143.6" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">F</text>
+<circle cx="672.8" cy="160.7" r="5.5" fill="#1a7f37" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="672.8" y="176.7" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">G</text>
+<circle cx="686.4" cy="152.6" r="5.5" fill="#1a7f37" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="686.4" y="143.6" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">H</text>
+<circle cx="726.9" cy="93.1" r="5.5" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="726.9" y="109.1" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">I</text>
+<circle cx="551.1" cy="93.1" r="5.5" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="551.1" y="84.1" font-size="9" fill="#1f2328" text-anchor="middle" font-weight="normal">J</text>
+</g>
+<rect x="524.5" y="66.5" width="229" height="120.76470588235294" fill="none" stroke="#8c959f"/>
+<text x="16" y="216" font-size="13" fill="#1f2328">Verde: já está no grupo. Cinza: ainda sem rótulo. Vermelho: ruído. Contorno laranja: esperando na fila.</text>
+<text x="16" y="235" font-size="13" fill="#1f2328">Contorno azul-escuro: o ponto sendo olhado.</text>
+<text x="16" y="254" font-size="13" fill="#1f2328">Ilustração com os pontos A a J do desenho anterior. O A começou como ruído, mas no fim entrou no grupo</text>
+<text x="16" y="273" font-size="13" fill="#1f2328">como ponto de borda.</text>
+</svg>

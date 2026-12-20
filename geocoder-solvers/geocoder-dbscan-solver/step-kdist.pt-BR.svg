@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 592 386" width="592" height="386" font-family="sans-serif" role="img" aria-label="DBSCAN: escolher o raio ε">
+<rect width="592" height="386" fill="white"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2328">DBSCAN: escolher o raio ε</text>
+<text x="16.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Distância de cada ponto até o seu 4º vizinho mais próximo (exemplo comum)</text>
+<clipPath id="c1"><rect x="74" y="72" width="494" height="216"/></clipPath>
+<line x1="121.8" y1="72" x2="121.8" y2="288" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="121.8" y="303.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">A</text>
+<line x1="201.5" y1="72" x2="201.5" y2="288" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="201.5" y="303.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">B</text>
+<line x1="281.2" y1="72" x2="281.2" y2="288" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="281.2" y="303.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">C</text>
+<line x1="360.8" y1="72" x2="360.8" y2="288" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="360.8" y="303.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">D</text>
+<line x1="440.5" y1="72" x2="440.5" y2="288" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="440.5" y="303.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">E</text>
+<line x1="520.2" y1="72" x2="520.2" y2="288" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="520.2" y="303.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">F</text>
+<line x1="74" y1="288.0" x2="568" y2="288.0" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="68.0" y="292.0" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">0</text>
+<line x1="74" y1="234.0" x2="568" y2="234.0" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="68.0" y="238.0" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">20</text>
+<line x1="74" y1="180.0" x2="568" y2="180.0" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="68.0" y="184.0" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">40</text>
+<line x1="74" y1="126.0" x2="568" y2="126.0" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="68.0" y="130.0" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">60</text>
+<line x1="74" y1="72.0" x2="568" y2="72.0" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="68.0" y="76.0" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">80</text>
+<text x="321.0" y="320.0" font-size="11" fill="#8c959f" text-anchor="middle" font-weight="normal">ponto</text>
+<text x="26.0" y="180.0" font-size="11" fill="#8c959f" text-anchor="middle" font-weight="normal" transform="rotate(-90 26.0 180.0)">distância (m)</text>
+<g clip-path="url(#c1)">
+<rect x="99.9" y="259.3" width="43.8" height="28.7" fill="#1f6feb"/>
+<rect x="179.6" y="270.7" width="43.8" height="17.3" fill="#1f6feb"/>
+<rect x="259.2" y="268.3" width="43.8" height="19.7" fill="#1f6feb"/>
+<rect x="338.9" y="259.3" width="43.8" height="28.7" fill="#1f6feb"/>
+<rect x="418.6" y="272.7" width="43.8" height="15.3" fill="#1f6feb"/>
+<rect x="498.3" y="107.8" width="43.8" height="180.2" fill="#d1242f"/>
+<line x1="74" y1="263.8" x2="568" y2="263.8" stroke="#1a7f37" stroke-width="1.3" stroke-dasharray="5 4"/>
+<line x1="74" y1="251.7" x2="568" y2="251.7" stroke="#bc4c00" stroke-width="1.3" stroke-dasharray="5 4"/>
+</g>
+<rect x="74" y="72" width="494" height="216" fill="none" stroke="#8c959f"/>
+<text x="121.8" y="254.3" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" stroke="white" stroke-width="3" paint-order="stroke">10,6</text>
+<text x="201.5" y="265.7" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" stroke="white" stroke-width="3" paint-order="stroke">6,4</text>
+<text x="281.2" y="263.3" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" stroke="white" stroke-width="3" paint-order="stroke">7,3</text>
+<text x="360.8" y="254.3" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" stroke="white" stroke-width="3" paint-order="stroke">10,6</text>
+<text x="440.5" y="267.7" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" stroke="white" stroke-width="3" paint-order="stroke">5,7</text>
+<text x="520.2" y="102.8" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal" stroke="white" stroke-width="3" paint-order="stroke">66,7</text>
+<text x="84.0" y="85.5" font-size="11" fill="#1a7f37" text-anchor="start" font-weight="normal">linha verde: mediana = 9,0 m</text>
+<text x="84.0" y="104.4" font-size="11" fill="#bc4c00" text-anchor="start" font-weight="normal">linha laranja: ε = 1,5 × 9,0 = 13,4 m</text>
+<text x="16" y="354" font-size="13" fill="#1f2328">A mediana (o valor do meio) quase não sente o F, que tem a barra altíssima. Por</text>
+<text x="16" y="373" font-size="13" fill="#1f2328">isso ε fica adequado aos pontos bons: 1,5 vezes a mediana.</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 592 529" width="592" height="529" font-family="sans-serif" role="img" aria-label="DBSCAN: ponto núcleo, de borda e ruído">
+<rect width="592" height="529" fill="white"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2328">DBSCAN: ponto núcleo, de borda e ruído</text>
+<text x="16.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Exemplo ilustrativo (não é o exemplo comum): ε = 2,2 m</text>
+<clipPath id="c1"><rect x="16" y="66" width="560" height="345.88235294117646"/></clipPath>
+<g clip-path="url(#c1)">
+<circle cx="180.7" cy="296.6" r="7.0" fill="#79c0ff" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="180.7" y="318.6" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">A: 3</text>
+<circle cx="213.6" cy="276.8" r="7.0" fill="#0a3069" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="213.6" y="263.8" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">B: 4</text>
+<circle cx="246.6" cy="296.6" r="7.0" fill="#0a3069" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="246.6" y="318.6" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">C: 5</text>
+<circle cx="279.5" cy="276.8" r="7.0" fill="#0a3069" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="279.5" y="263.8" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">D: 5</text>
+<circle cx="312.5" cy="296.6" r="7.0" fill="#0a3069" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="312.5" y="318.6" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">E: 5</text>
+<circle cx="345.4" cy="276.8" r="7.0" fill="#0a3069" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="345.4" y="263.8" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">F: 5</text>
+<circle cx="378.4" cy="296.6" r="7.0" fill="#0a3069" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="378.4" y="318.6" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">G: 4</text>
+<circle cx="411.3" cy="276.8" r="7.0" fill="#79c0ff" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="411.3" y="263.8" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">H: 3</text>
+<circle cx="510.1" cy="131.9" r="7.0" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="510.1" y="153.9" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">I: 1</text>
+<circle cx="81.9" cy="131.9" r="7.0" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="81.9" y="118.9" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">J: 1</text>
+<circle cx="246.6" cy="296.6" r="72.5" fill="none" stroke="#1a7f37" stroke-width="1.6" opacity="1" stroke-dasharray="6 4"/>
+<circle cx="246.6" cy="296.6" r="72.5" fill="#1a7f37" opacity="0.07"/>
+<circle cx="180.7" cy="296.6" r="72.5" fill="none" stroke="#bc4c00" stroke-width="1.6" opacity="1" stroke-dasharray="6 4"/>
+<circle cx="180.7" cy="296.6" r="72.5" fill="#bc4c00" opacity="0.07"/>
+</g>
+<rect x="16.5" y="66.5" width="559" height="344.88235294117646" fill="none" stroke="#8c959f"/>
+<text x="16" y="440" font-size="13" fill="#1f2328">A letra e o número de cada ponto: quantos pontos há a até ε dele, contando ele</text>
+<text x="16" y="459" font-size="13" fill="#1f2328">mesmo. Regra: 4 ou mais = núcleo (azul escuro).</text>
+<text x="16" y="478" font-size="13" fill="#1f2328">C (círculo verde) tem 5 pontos ao alcance: é núcleo. A (círculo laranja) tem só</text>
+<text x="16" y="497" font-size="13" fill="#1f2328">3, mas está perto de um núcleo: é borda (azul claro). I e J só têm a si mesmos:</text>
+<text x="16" y="516" font-size="13" fill="#1f2328">são ruído (vermelho).</text>
+</svg>

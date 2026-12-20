@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 592 376" width="592" height="376" font-family="sans-serif" role="img" aria-label="RANSAC: why drawing works">
+<rect width="592" height="376" fill="white"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2328">RANSAC: why drawing works</text>
+<text x="16.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Chance that all the draws in a row are bad points (half the points are bad)</text>
+<clipPath id="c1"><rect x="74" y="72" width="494" height="206"/></clipPath>
+<line x1="103.1" y1="72" x2="103.1" y2="278" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="103.1" y="293.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">1</text>
+<line x1="151.5" y1="72" x2="151.5" y2="278" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="151.5" y="293.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">2</text>
+<line x1="199.9" y1="72" x2="199.9" y2="278" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="199.9" y="293.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">3</text>
+<line x1="248.4" y1="72" x2="248.4" y2="278" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="248.4" y="293.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">4</text>
+<line x1="296.8" y1="72" x2="296.8" y2="278" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="296.8" y="293.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">5</text>
+<line x1="345.2" y1="72" x2="345.2" y2="278" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="345.2" y="293.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">6</text>
+<line x1="393.6" y1="72" x2="393.6" y2="278" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="393.6" y="293.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">7</text>
+<line x1="442.1" y1="72" x2="442.1" y2="278" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="442.1" y="293.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">8</text>
+<line x1="490.5" y1="72" x2="490.5" y2="278" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="490.5" y="293.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">9</text>
+<line x1="538.9" y1="72" x2="538.9" y2="278" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="538.9" y="293.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">10</text>
+<line x1="74" y1="278.0" x2="568" y2="278.0" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="68.0" y="282.0" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">0%</text>
+<line x1="74" y1="240.5" x2="568" y2="240.5" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="68.0" y="244.5" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">10%</text>
+<line x1="74" y1="203.1" x2="568" y2="203.1" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="68.0" y="207.1" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">20%</text>
+<line x1="74" y1="165.6" x2="568" y2="165.6" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="68.0" y="169.6" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">30%</text>
+<line x1="74" y1="128.2" x2="568" y2="128.2" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="68.0" y="132.2" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">40%</text>
+<line x1="74" y1="90.7" x2="568" y2="90.7" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="68.0" y="94.7" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">50%</text>
+<text x="321.0" y="310.0" font-size="11" fill="#8c959f" text-anchor="middle" font-weight="normal">number of draws in a row</text>
+<text x="26.0" y="175.0" font-size="11" fill="#8c959f" text-anchor="middle" font-weight="normal" transform="rotate(-90 26.0 175.0)">chance</text>
+<g clip-path="url(#c1)">
+<rect x="88.5" y="90.7" width="29.1" height="187.3" fill="#1f6feb"/>
+<rect x="137.0" y="184.4" width="29.1" height="93.6" fill="#1f6feb"/>
+<rect x="185.4" y="231.2" width="29.1" height="46.8" fill="#1f6feb"/>
+<rect x="233.8" y="254.6" width="29.1" height="23.4" fill="#1f6feb"/>
+<rect x="282.3" y="266.3" width="29.1" height="11.7" fill="#1f6feb"/>
+<rect x="330.7" y="272.1" width="29.1" height="5.9" fill="#1f6feb"/>
+<rect x="379.1" y="275.1" width="29.1" height="2.9" fill="#1f6feb"/>
+<rect x="427.5" y="276.5" width="29.1" height="1.5" fill="#1f6feb"/>
+<rect x="476.0" y="277.3" width="29.1" height="0.7" fill="#1f6feb"/>
+<rect x="524.4" y="277.6" width="29.1" height="0.4" fill="#1f6feb"/>
+</g>
+<rect x="74" y="72" width="494" height="206" fill="none" stroke="#8c959f"/>
+<text x="103.1" y="85.7" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">50%</text>
+<text x="151.5" y="179.4" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">25%</text>
+<text x="199.9" y="226.2" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">12%</text>
+<text x="248.4" y="249.6" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">6%</text>
+<text x="296.8" y="261.3" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">3%</text>
+<text x="345.2" y="267.1" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">2%</text>
+<text x="393.6" y="270.1" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">0.8%</text>
+<text x="442.1" y="271.5" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">0.4%</text>
+<text x="490.5" y="272.3" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">0.2%</text>
+<text x="538.9" y="272.6" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">0.1%</text>
+<text x="16" y="344" font-size="13" fill="#1f2328">Each bar is 1/2 multiplied k times: 50%, 25%, 12.5%... With 10 draws in a row,</text>
+<text x="16" y="363" font-size="13" fill="#1f2328">the chance that none is good is about 0.1% (1 in 1000).</text>
+</svg>

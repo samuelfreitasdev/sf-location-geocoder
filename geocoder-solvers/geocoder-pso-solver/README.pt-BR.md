@@ -58,6 +58,10 @@ em "quantos erros normais". O `ln` segura os pontos muito distantes:
 O **ponto mediano** tem como `x` a mediana (valor do meio) dos `x` e como `y` a mediana dos `y`; o `1,177` é explicado na
 linha 2 da seção 5.
 
+![A nota de um ponto sem o `ln` e com o `ln`: o `ln` impede que um ponto longe domine a nota.](step-loss.pt-BR.svg)
+
+*Figura: A nota de um ponto sem o `ln` e com o `ln`: o `ln` impede que um ponto longe domine a nota.*
+
 Fontes: [1], [2].
 
 ### Passo 2: mover um explorador
@@ -72,6 +76,10 @@ x = x + v
 ```
 
 `r₁` e `r₂` são números sorteados entre 0 e 1.
+
+![Como a velocidade nova é montada: embalo, puxão ao melhor da partícula e puxão ao melhor do bando.](step-velocity.pt-BR.svg)
+
+*Figura: Como a velocidade nova é montada: embalo, puxão ao melhor da partícula e puxão ao melhor do bando.*
 
 Fontes: [3], [4], [5].
 
@@ -183,6 +191,10 @@ primeira parcela mantém 72% do embalo; a segunda puxa de volta para o melhor qu
 melhor do grupo. Se o resultado passar da velocidade máxima, é cortado: com máximo 14, um resultado 20 vira 14 e um
 resultado −30 vira −14.
 
+![Como a velocidade nova é montada: embalo, puxão ao melhor da partícula e puxão ao melhor do bando.](step-velocity.pt-BR.svg)
+
+*Figura: Como a velocidade nova é montada: embalo, puxão ao melhor da partícula e puxão ao melhor do bando.*
+
 ### Linha 6 b: mover
 
 ```text
@@ -194,6 +206,10 @@ y = y + velocidade em y
 
 Calcula-se a nota do lugar novo. Se é menor que a melhor nota da partícula, o lugar vira o melhor dela. Se também é menor
 que a melhor do grupo, vira o melhor do grupo, e a partícula seguinte já usa essa informação.
+
+![O bando de 30 partículas se juntando ao redor do melhor lugar, em quatro momentos.](step-swarm.pt-BR.svg)
+
+*Figura: O bando de 30 partículas se juntando ao redor do melhor lugar, em quatro momentos.*
 
 ### Linha 7: a resposta
 

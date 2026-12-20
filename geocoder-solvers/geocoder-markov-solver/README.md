@@ -65,6 +65,10 @@ at least 20 m. Each bell is computed like this, with `d` = distance from the poi
 bell(d, width) = exp(−d² / (2 × width²)) / (2 × 3.14159 × width²)
 ```
 
+![The two bells and their mixture: the wide bell holds the chance of a wrong point such as F.](step-bells.svg)
+
+*Figure: The two bells and their mixture: the wide bell holds the chance of a wrong point such as F.*
+
 Sources: [2].
 
 ### Step 3: join all the points
@@ -96,6 +100,10 @@ logarithms gives the same result as comparing the numbers.
 
 The same is done for the width `σ`: propose a new value and accept or not.
 
+![The chance of accepting a new place by the difference between the scores.](step-accept.svg)
+
+*Figure: The chance of accepting a new place by the difference between the scores.*
+
 Sources: [3], [4].
 
 ### Step 5: the result
@@ -111,6 +119,10 @@ Sources: [1].
 
 Four independent walks must reach the same region. The number **R-hat** compares how much the four walks differ from each
 other with how much each one spreads. Near 1 they agree. From 1.1 on we do not trust it, and the confidence becomes 0.
+
+![Four walks starting from different places, the warm-up and the R-hat.](step-trace.svg)
+
+*Figure: Four walks starting from different places, the warm-up and the R-hat.*
 
 Sources: [1], [5].
 
@@ -202,6 +214,10 @@ new y = current y + g₂ × place step
 To decide: An **evenly drawn random number**, called `u` here, is between 0 and 1, with every value equally likely. The new place is accepted if `ln(u) < new score − current score`. If the score improved, the right
 side is positive and `ln(u)` is always negative: accept. If it got worse by 0.7, accept when `ln(u) < −0.7`, which happens
 about 50% of the time. If refused, the walk stays where it is.
+
+![The first steps of the walk (accepted and refused) and the places visited after 300 steps.](step-walk.svg)
+
+*Figure: The first steps of the walk (accepted and refused) and the places visited after 300 steps.*
 
 ### Line 3.2 b: propose a new σ and decide
 

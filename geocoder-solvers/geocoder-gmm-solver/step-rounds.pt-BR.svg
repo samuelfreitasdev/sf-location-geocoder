@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 354" width="740" height="354" font-family="sans-serif" role="img" aria-label="GMM: as rodadas do chutar e corrigir">
+<rect width="740" height="354" fill="white"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2328">GMM: as rodadas do chutar e corrigir</text>
+<text x="16.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Rodada 1 (primeiro chute)</text>
+<clipPath id="c1"><rect x="16" y="66" width="220" height="190.0"/></clipPath>
+<g clip-path="url(#c1)">
+<line x1="26.0" y1="246.0" x2="76.0" y2="246.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="51.0" y="240.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="126.0" cy="151.0" r="29.7" fill="none" stroke="#1a7f37" stroke-width="1.6" opacity="1"/>
+<circle cx="76.0" cy="206.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9997937343659178"/>
+<circle cx="136.0" cy="186.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999809136048678"/>
+<circle cx="96.0" cy="136.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999829589884828"/>
+<circle cx="146.0" cy="126.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999838979547127"/>
+<circle cx="116.0" cy="166.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.999989171210986"/>
+<line x1="204.0" y1="92.0" x2="218.0" y2="80.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="218.0" cy="80.0" r="3.0" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="218.0" y="96.0" font-size="10" fill="#d1242f" text-anchor="middle" font-weight="normal">F</text>
+<path d="M121.0 146.0L131.0 156.0M121.0 156.0L131.0 146.0" stroke="#8c959f" stroke-width="3"/>
+<line x1="126.0" y1="151.0" x2="114.0" y2="164.0" stroke="#bc4c00" stroke-width="2" opacity="1"/>
+<polygon points="114.0,164.0 121.3,160.7 116.7,156.5" fill="#bc4c00"/>
+<path d="M109.0 159.0L119.0 169.0M109.0 169.0L119.0 159.0" stroke="#bc4c00" stroke-width="3"/>
+<text x="21.0" y="80.0" font-size="10" fill="#1f2328" text-anchor="start" font-weight="normal">σ = 2,97 m</text>
+<text x="21.0" y="95.0" font-size="10" fill="#1f2328" text-anchor="start" font-weight="normal">π = 0,80</text>
+</g>
+<rect x="16.5" y="66.5" width="219" height="189.0" fill="none" stroke="#8c959f"/>
+<text x="260.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Rodada 2</text>
+<clipPath id="c2"><rect x="260" y="66" width="220" height="190.0"/></clipPath>
+<g clip-path="url(#c2)">
+<line x1="270.0" y1="246.0" x2="320.0" y2="246.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="295.0" y="240.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="358.0" cy="164.0" r="27.9" fill="none" stroke="#1a7f37" stroke-width="1.6" opacity="1"/>
+<circle cx="320.0" cy="206.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999498820793253"/>
+<circle cx="380.0" cy="186.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999881679479451"/>
+<circle cx="340.0" cy="136.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999870515328265"/>
+<circle cx="390.0" cy="126.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999689027434385"/>
+<circle cx="360.0" cy="166.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.999993626059415"/>
+<line x1="448.0" y1="92.0" x2="462.0" y2="80.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="462.0" cy="80.0" r="3.0" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="462.0" y="96.0" font-size="10" fill="#d1242f" text-anchor="middle" font-weight="normal">F</text>
+<path d="M353.0 159.0L363.0 169.0M353.0 169.0L363.0 159.0" stroke="#8c959f" stroke-width="3"/>
+<path d="M353.0 159.0L363.0 169.0M353.0 169.0L363.0 159.0" stroke="#bc4c00" stroke-width="3"/>
+<text x="265.0" y="80.0" font-size="10" fill="#1f2328" text-anchor="start" font-weight="normal">σ = 2,79 m</text>
+<text x="265.0" y="95.0" font-size="10" fill="#1f2328" text-anchor="start" font-weight="normal">π = 0,83</text>
+</g>
+<rect x="260.5" y="66.5" width="219" height="189.0" fill="none" stroke="#8c959f"/>
+<text x="504.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Rodada 3 (parou)</text>
+<clipPath id="c3"><rect x="504" y="66" width="220" height="190.0"/></clipPath>
+<g clip-path="url(#c3)">
+<line x1="514.0" y1="246.0" x2="564.0" y2="246.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="539.0" y="240.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="602.0" cy="164.0" r="27.9" fill="none" stroke="#1a7f37" stroke-width="1.6" opacity="1"/>
+<circle cx="564.0" cy="206.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999499098158502"/>
+<circle cx="624.0" cy="186.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.99998817125954"/>
+<circle cx="584.0" cy="136.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999870546646251"/>
+<circle cx="634.0" cy="126.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999689067368824"/>
+<circle cx="604.0" cy="166.0" r="7.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999936276184718"/>
+<line x1="692.0" y1="92.0" x2="706.0" y2="80.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="706.0" cy="80.0" r="3.0" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="706.0" y="96.0" font-size="10" fill="#d1242f" text-anchor="middle" font-weight="normal">F</text>
+<path d="M597.0 159.0L607.0 169.0M597.0 169.0L607.0 159.0" stroke="#8c959f" stroke-width="3"/>
+<path d="M597.0 159.0L607.0 169.0M597.0 169.0L607.0 159.0" stroke="#bc4c00" stroke-width="3"/>
+<text x="509.0" y="80.0" font-size="10" fill="#1f2328" text-anchor="start" font-weight="normal">σ = 2,79 m</text>
+<text x="509.0" y="95.0" font-size="10" fill="#1f2328" text-anchor="start" font-weight="normal">π = 0,83</text>
+</g>
+<rect x="504.5" y="66.5" width="219" height="189.0" fill="none" stroke="#8c959f"/>
+<text x="16" y="284" font-size="13" fill="#1f2328">Círculo verde: σ. X cinza: o centro no começo da rodada. Seta e X laranja: o centro novo. Terminou na</text>
+<text x="16" y="303" font-size="13" fill="#1f2328">rodada 3, quando o centro andou menos de 0,0001 m.</text>
+<text x="16" y="322" font-size="13" fill="#1f2328">Pontos maiores e mais escuros têm r maior. Do primeiro chute (o ponto mediano) ao fim, o centro anda</text>
+<text x="16" y="341" font-size="13" fill="#1f2328">pouco e o σ encolhe.</text>
+</svg>

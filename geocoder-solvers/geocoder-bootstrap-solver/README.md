@@ -43,6 +43,10 @@ changes much.
 
 With the data `10, 11, 12, 13, 100`, a draw of 5 may give `10, 12, 12, 13, 100`: 12 came out twice and 11 did not.
 
+![Three draws with replacement from the list of six points and the geometric median of each.](step-draw.svg)
+
+*Figure: Three draws with replacement from the list of six points and the geometric median of each.*
+
 Sources: [1].
 
 ### Step 2: the centre of each sample
@@ -62,6 +66,10 @@ Sources: [1].
 
 We measure the distance from each of the 200 answers to the final one and sort them. The 190th is the 95% radius, because 190
 is 95% of 200. Answers close together give a small radius; spread out, a large one.
+
+![The 200 answers, their distances to the median and the 95% radius (the 190th distance).](step-radius.svg)
+
+*Figure: The 200 answers, their distances to the median and the 95% radius (the 190th distance).*
 
 Sources: [3].
 
@@ -109,6 +117,10 @@ The points of the list have positions numbered from 0 to `n − 1`. `n` position
 likely; a number already drawn can come out again. **Example** with 5 points: drawing `0, 2, 2, 3, 4` means point 2 enters
 twice and point 1 stays out.
 
+![The same three draws on the map: the size of the point shows how many times it entered.](step-resamples.svg)
+
+*Figure: The same three draws on the map: the size of the point shows how many times it entered.*
+
 ### Line 2 b: the geometric median of the sample
 
 It is the place where the sum of the distances to the points is smallest. It is found by attempts that improve:
@@ -131,6 +143,10 @@ The `x` of the answer is the median of the 200 `x`; the `y` is the median of the
 
 Measure the distance from each of the 200 results to the answer and sort them from smallest to largest. The radius is the
 **190th**, because 190 is 95% of 200. **Example:** if it is 3 m, 95% of the repetitions fell within 3 m of the answer.
+
+![The 200 answers, their distances to the median and the 95% radius (the 190th distance).](step-radius.svg)
+
+*Figure: The 200 answers, their distances to the median and the 95% radius (the 190th distance).*
 
 ### Line 5: the confidence
 

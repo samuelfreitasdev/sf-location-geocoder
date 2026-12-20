@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 656 366" width="656" height="366" font-family="sans-serif" role="img" aria-label="GeoMedian: por que não a média">
+<rect width="656" height="366" fill="white"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2328">GeoMedian: por que não a média</text>
+<text x="16.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Distância ao quadrado</text>
+<clipPath id="c1"><rect x="74" y="72" width="234" height="196"/></clipPath>
+<line x1="137.8" y1="72" x2="137.8" y2="268" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="137.8" y="283.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">ponto a 10 m</text>
+<line x1="244.2" y1="72" x2="244.2" y2="268" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="244.2" y="283.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">ponto a 100 m</text>
+<line x1="74" y1="268.0" x2="308" y2="268.0" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="68.0" y="272.0" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">0</text>
+<line x1="74" y1="178.9" x2="308" y2="178.9" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="68.0" y="182.9" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">5000</text>
+<line x1="74" y1="89.8" x2="308" y2="89.8" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="68.0" y="93.8" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">10000</text>
+<text x="191.0" y="300.0" font-size="11" fill="#8c959f" text-anchor="middle" font-weight="normal"></text>
+<text x="26.0" y="170.0" font-size="11" fill="#8c959f" text-anchor="middle" font-weight="normal" transform="rotate(-90 26.0 170.0)">quanto o ponto pesa na soma</text>
+<g clip-path="url(#c1)">
+<rect x="105.9" y="266.2" width="63.8" height="1.8" fill="#1f6feb"/>
+<rect x="212.3" y="89.8" width="63.8" height="178.2" fill="#d1242f"/>
+</g>
+<rect x="74" y="72" width="234" height="196" fill="none" stroke="#8c959f"/>
+<text x="137.8" y="261.2" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">100</text>
+<text x="244.2" y="84.8" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">10000</text>
+<text x="340.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Distância simples</text>
+<clipPath id="c2"><rect x="398" y="72" width="234" height="196"/></clipPath>
+<line x1="461.8" y1="72" x2="461.8" y2="268" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="461.8" y="283.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">ponto a 10 m</text>
+<line x1="568.2" y1="72" x2="568.2" y2="268" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="568.2" y="283.0" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">ponto a 100 m</text>
+<line x1="398" y1="268.0" x2="632" y2="268.0" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="392.0" y="272.0" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">0</text>
+<line x1="398" y1="178.9" x2="632" y2="178.9" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="392.0" y="182.9" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">50</text>
+<line x1="398" y1="89.8" x2="632" y2="89.8" stroke="#c9d1d9" stroke-width="0.7"/>
+<text x="392.0" y="93.8" font-size="11" fill="#1f2328" text-anchor="end" font-weight="normal">100</text>
+<text x="515.0" y="300.0" font-size="11" fill="#8c959f" text-anchor="middle" font-weight="normal"></text>
+<text x="350.0" y="170.0" font-size="11" fill="#8c959f" text-anchor="middle" font-weight="normal" transform="rotate(-90 350.0 170.0)">quanto o ponto pesa na soma</text>
+<g clip-path="url(#c2)">
+<rect x="429.9" y="250.2" width="63.8" height="17.8" fill="#1f6feb"/>
+<rect x="536.3" y="89.8" width="63.8" height="178.2" fill="#d1242f"/>
+</g>
+<rect x="398" y="72" width="234" height="196" fill="none" stroke="#8c959f"/>
+<text x="461.8" y="245.2" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">10</text>
+<text x="568.2" y="84.8" font-size="11" fill="#1f2328" text-anchor="middle" font-weight="normal">100</text>
+<text x="16" y="334" font-size="13" fill="#1f2328">Com a distância ao quadrado, o ponto a 100 m pesa 100 vezes mais que o de 10 m (10 000</text>
+<text x="16" y="353" font-size="13" fill="#1f2328">contra 100). Com a distância simples, só 10 vezes mais (100 contra 10).</text>
+</svg>

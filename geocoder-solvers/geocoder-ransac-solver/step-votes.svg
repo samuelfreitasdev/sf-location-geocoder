@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 590" width="740" height="590" font-family="sans-serif" role="img" aria-label="RANSAC: the vote count of each candidate">
+<rect width="740" height="590" fill="white"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2328">RANSAC: the vote count of each candidate</text>
+<text x="16.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Candidate A: 4 votes</text>
+<clipPath id="c1"><rect x="16" y="66" width="220" height="190.0"/></clipPath>
+<g clip-path="url(#c1)">
+<line x1="26.0" y1="246.0" x2="76.0" y2="246.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="51.0" y="240.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="76.0" cy="206.0" r="89.1" fill="#bc4c00" opacity="0.1"/>
+<circle cx="76.0" cy="206.0" r="89.1" fill="none" stroke="#bc4c00" stroke-width="1.6" opacity="1" stroke-dasharray="5 4"/>
+<circle cx="76.0" cy="206.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="136.0" cy="186.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="96.0" cy="136.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="146.0" cy="126.0" r="4.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="116.0" cy="166.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<line x1="204.0" y1="92.0" x2="218.0" y2="80.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="218.0" cy="80.0" r="4.5" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="218.0" y="96.0" font-size="10" fill="#d1242f" text-anchor="middle" font-weight="normal">F</text>
+<circle cx="76.0" cy="206.0" r="7.0" fill="none" stroke="#bc4c00" stroke-width="2.5" opacity="1"/>
+</g>
+<rect x="16.5" y="66.5" width="219" height="189.0" fill="none" stroke="#8c959f"/>
+<text x="260.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Candidate B: 5 votes</text>
+<clipPath id="c2"><rect x="260" y="66" width="220" height="190.0"/></clipPath>
+<g clip-path="url(#c2)">
+<line x1="270.0" y1="246.0" x2="320.0" y2="246.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="295.0" y="240.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="380.0" cy="186.0" r="89.1" fill="#1a7f37" opacity="0.1"/>
+<circle cx="380.0" cy="186.0" r="89.1" fill="none" stroke="#1a7f37" stroke-width="1.6" opacity="1" stroke-dasharray="5 4"/>
+<circle cx="320.0" cy="206.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="380.0" cy="186.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="340.0" cy="136.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="390.0" cy="126.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="360.0" cy="166.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<line x1="448.0" y1="92.0" x2="462.0" y2="80.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="462.0" cy="80.0" r="4.5" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="462.0" y="96.0" font-size="10" fill="#d1242f" text-anchor="middle" font-weight="normal">F</text>
+<circle cx="380.0" cy="186.0" r="7.0" fill="none" stroke="#bc4c00" stroke-width="2.5" opacity="1"/>
+</g>
+<rect x="260.5" y="66.5" width="219" height="189.0" fill="none" stroke="#8c959f"/>
+<text x="504.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Candidate C: 5 votes</text>
+<clipPath id="c3"><rect x="504" y="66" width="220" height="190.0"/></clipPath>
+<g clip-path="url(#c3)">
+<line x1="514.0" y1="246.0" x2="564.0" y2="246.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="539.0" y="240.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="584.0" cy="136.0" r="89.1" fill="#bc4c00" opacity="0.1"/>
+<circle cx="584.0" cy="136.0" r="89.1" fill="none" stroke="#bc4c00" stroke-width="1.6" opacity="1" stroke-dasharray="5 4"/>
+<circle cx="564.0" cy="206.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="624.0" cy="186.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="584.0" cy="136.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="634.0" cy="126.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="604.0" cy="166.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<line x1="692.0" y1="92.0" x2="706.0" y2="80.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="706.0" cy="80.0" r="4.5" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="706.0" y="96.0" font-size="10" fill="#d1242f" text-anchor="middle" font-weight="normal">F</text>
+<circle cx="584.0" cy="136.0" r="7.0" fill="none" stroke="#bc4c00" stroke-width="2.5" opacity="1"/>
+</g>
+<rect x="504.5" y="66.5" width="219" height="189.0" fill="none" stroke="#8c959f"/>
+<text x="16.0" y="295.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Candidate D: 4 votes</text>
+<clipPath id="c4"><rect x="16" y="302" width="220" height="190.0"/></clipPath>
+<g clip-path="url(#c4)">
+<line x1="26.0" y1="482.0" x2="76.0" y2="482.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="51.0" y="476.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="146.0" cy="362.0" r="89.1" fill="#bc4c00" opacity="0.1"/>
+<circle cx="146.0" cy="362.0" r="89.1" fill="none" stroke="#bc4c00" stroke-width="1.6" opacity="1" stroke-dasharray="5 4"/>
+<circle cx="76.0" cy="442.0" r="4.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="136.0" cy="422.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="96.0" cy="372.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="146.0" cy="362.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="116.0" cy="402.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<line x1="204.0" y1="328.0" x2="218.0" y2="316.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="218.0" cy="316.0" r="4.5" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="218.0" y="332.0" font-size="10" fill="#d1242f" text-anchor="middle" font-weight="normal">F</text>
+<circle cx="146.0" cy="362.0" r="7.0" fill="none" stroke="#bc4c00" stroke-width="2.5" opacity="1"/>
+</g>
+<rect x="16.5" y="302.5" width="219" height="189.0" fill="none" stroke="#8c959f"/>
+<text x="260.0" y="295.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Candidate E: 5 votes</text>
+<clipPath id="c5"><rect x="260" y="302" width="220" height="190.0"/></clipPath>
+<g clip-path="url(#c5)">
+<line x1="270.0" y1="482.0" x2="320.0" y2="482.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="295.0" y="476.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="360.0" cy="402.0" r="89.1" fill="#bc4c00" opacity="0.1"/>
+<circle cx="360.0" cy="402.0" r="89.1" fill="none" stroke="#bc4c00" stroke-width="1.6" opacity="1" stroke-dasharray="5 4"/>
+<circle cx="320.0" cy="442.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="380.0" cy="422.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="340.0" cy="372.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="390.0" cy="362.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="360.0" cy="402.0" r="4.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<line x1="448.0" y1="328.0" x2="462.0" y2="316.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="462.0" cy="316.0" r="4.5" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="462.0" y="332.0" font-size="10" fill="#d1242f" text-anchor="middle" font-weight="normal">F</text>
+<circle cx="360.0" cy="402.0" r="7.0" fill="none" stroke="#bc4c00" stroke-width="2.5" opacity="1"/>
+</g>
+<rect x="260.5" y="302.5" width="219" height="189.0" fill="none" stroke="#8c959f"/>
+<text x="504.0" y="295.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Candidate F: 1 vote</text>
+<clipPath id="c6"><rect x="504" y="302" width="220" height="190.0"/></clipPath>
+<g clip-path="url(#c6)">
+<line x1="514.0" y1="482.0" x2="564.0" y2="482.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="539.0" y="476.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="564.0" cy="442.0" r="4.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="624.0" cy="422.0" r="4.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="584.0" cy="372.0" r="4.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="634.0" cy="362.0" r="4.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="604.0" cy="402.0" r="4.5" fill="#8c959f" stroke="white" stroke-width="1.5" opacity="1"/>
+<line x1="692.0" y1="328.0" x2="706.0" y2="316.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="706.0" cy="316.0" r="4.5" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="706.0" y="332.0" font-size="10" fill="#d1242f" text-anchor="middle" font-weight="normal">F</text>
+<text x="509.0" y="314.0" font-size="10" fill="#d1242f" text-anchor="start" font-weight="normal">F's circle is outside</text>
+<text x="509.0" y="330.0" font-size="10" fill="#d1242f" text-anchor="start" font-weight="normal">the picture: only F votes</text>
+</g>
+<rect x="504.5" y="302.5" width="219" height="189.0" fill="none" stroke="#8c959f"/>
+<text x="16" y="520" font-size="13" fill="#1f2328">Each circle has radius t = 8.9 m around the candidate (orange outline). Blue points vote for it; grey</text>
+<text x="16" y="539" font-size="13" fill="#1f2328">points are too far.</text>
+<text x="16" y="558" font-size="13" fill="#1f2328">In green, candidate B, the first with the most votes. The draws may pick any point, but only one with</text>
+<text x="16" y="577" font-size="13" fill="#1f2328">many votes stays.</text>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 732 358" width="732" height="358" font-family="sans-serif" role="img" aria-label="Bootstrap: drawing with replacement">
+<rect width="732" height="358" fill="white"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2328">Bootstrap: drawing with replacement</text>
+<text x="16.0" y="72.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Original list</text>
+<rect x="136" y="52" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="158.0" y="72.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">A</text>
+<rect x="190" y="52" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="212.0" y="72.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">B</text>
+<rect x="244" y="52" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="266.0" y="72.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">C</text>
+<rect x="298" y="52" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="320.0" y="72.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">D</text>
+<rect x="352" y="52" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="374.0" y="72.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">E</text>
+<rect x="406" y="52" width="44" height="30" rx="6" fill="#d1242f"/>
+<text x="428.0" y="72.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">F</text>
+<text x="16.0" y="124.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Draw 1</text>
+<rect x="136" y="104" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="158.0" y="124.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">A</text>
+<rect x="190" y="104" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="212.0" y="124.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">C</text>
+<rect x="244" y="104" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="266.0" y="124.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">C</text>
+<rect x="298" y="104" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="320.0" y="124.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">E</text>
+<rect x="352" y="104" width="44" height="30" rx="6" fill="#d1242f"/>
+<text x="374.0" y="124.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">F</text>
+<rect x="406" y="104" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="428.0" y="124.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">D</text>
+<text x="468.0" y="117.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">repeats C, without B</text>
+<text x="468.0" y="132.0" font-size="12" fill="#8c959f" text-anchor="start" font-weight="normal">geometric median: (3.0, 6.5)</text>
+<text x="16.0" y="176.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Draw 2</text>
+<rect x="136" y="156" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="158.0" y="176.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">B</text>
+<rect x="190" y="156" width="44" height="30" rx="6" fill="#d1242f"/>
+<text x="212.0" y="176.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">F</text>
+<rect x="244" y="156" width="44" height="30" rx="6" fill="#d1242f"/>
+<text x="266.0" y="176.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">F</text>
+<rect x="298" y="156" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="320.0" y="176.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">E</text>
+<rect x="352" y="156" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="374.0" y="176.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">E</text>
+<rect x="406" y="156" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="428.0" y="176.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">A</text>
+<text x="468.0" y="169.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">repeats E, F, without C, D</text>
+<text x="468.0" y="184.0" font-size="12" fill="#8c959f" text-anchor="start" font-weight="normal">geometric median: (4.0, 4.0)</text>
+<text x="16.0" y="228.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Draw 3</text>
+<rect x="136" y="208" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="158.0" y="228.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">D</text>
+<rect x="190" y="208" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="212.0" y="228.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">D</text>
+<rect x="244" y="208" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="266.0" y="228.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">E</text>
+<rect x="298" y="208" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="320.0" y="228.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">C</text>
+<rect x="352" y="208" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="374.0" y="228.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">B</text>
+<rect x="406" y="208" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="428.0" y="228.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">A</text>
+<text x="468.0" y="221.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">repeats D, without F</text>
+<text x="468.0" y="236.0" font-size="12" fill="#8c959f" text-anchor="start" font-weight="normal">geometric median: (4.2, 4.3)</text>
+<text x="16" y="288" font-size="13" fill="#1f2328">Each draw takes 6 points from the original list, one at a time and always from the complete list:</text>
+<text x="16" y="307" font-size="13" fill="#1f2328">the same point may come out more than once, and others stay out.</text>
+<text x="16" y="326" font-size="13" fill="#1f2328">Each draw gives a slightly different answer. In all of them, F (red) weighs little in the geometric</text>
+<text x="16" y="345" font-size="13" fill="#1f2328">median.</text>
+</svg>

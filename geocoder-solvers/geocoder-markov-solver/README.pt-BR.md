@@ -65,6 +65,10 @@ pontos, com no mínimo 20 m. Cada sino é calculado assim, com `d` = distância 
 sino(d, largura) = exp(−d² / (2 × largura²)) / (2 × 3,14159 × largura²)
 ```
 
+![Os dois sinos e a mistura deles: o sino largo segura a chance de um ponto errado como F.](step-bells.pt-BR.svg)
+
+*Figura: Os dois sinos e a mistura deles: o sino largo segura a chance de um ponto errado como F.*
+
 Fontes: [2].
 
 ### Passo 3: juntar todos os pontos
@@ -96,6 +100,10 @@ dá o mesmo resultado que comparar os números.
 
 O mesmo é feito para a largura `σ`: propomos um valor novo e aceitamos ou não.
 
+![A chance de aceitar um lugar novo conforme a diferença entre as notas.](step-accept.pt-BR.svg)
+
+*Figura: A chance de aceitar um lugar novo conforme a diferença entre as notas.*
+
 Fontes: [3], [4].
 
 ### Passo 5: o resultado
@@ -112,6 +120,10 @@ Fontes: [1].
 Quatro passeios independentes devem chegar à mesma região. O número **R-hat** compara o quanto os quatro passeios
 diferem entre si com o quanto cada um se espalha. Perto de 1, concordam. A partir de 1,1, não confiamos, e a confiança
 vira 0.
+
+![Quatro passeios partindo de lugares diferentes, o aquecimento e o R-hat.](step-trace.pt-BR.svg)
+
+*Figura: Quatro passeios partindo de lugares diferentes, o aquecimento e o R-hat.*
 
 Fontes: [1], [5].
 
@@ -204,6 +216,10 @@ y novo = y atual + g₂ × passo do lugar
 Para decidir: Um **número sorteado por igual**, aqui chamado `u`, fica entre 0 e 1, com a mesma chance para todos os valores. Aceita-se o lugar novo se `ln(u) < nota nova − nota atual`. Se a nota melhorou, o lado direito é
 positivo e `ln(u)` é sempre negativo: aceita. Se piorou 0,7, aceita quando `ln(u) < −0,7`, o que acontece em cerca de 50%
 das vezes. Se recusar, continua onde está.
+
+![Os primeiros passos do passeio (aceitos e recusados) e os lugares visitados depois de 300 passos.](step-walk.pt-BR.svg)
+
+*Figura: Os primeiros passos do passeio (aceitos e recusados) e os lugares visitados depois de 300 passos.*
 
 ### Linha 3.2 b: propor um σ novo e decidir
 

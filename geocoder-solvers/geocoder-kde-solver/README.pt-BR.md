@@ -48,6 +48,10 @@ altura = exp(−d² / (2 × h²))
 `exp(x)` é o número 2,718 elevado a `x`. No próprio ponto (`d = 0`) a altura é 1. A uma distância `h`, é 0,61. A `2 × h`,
 é 0,14. A `3 × h`, é quase 0.
 
+![O formato de um montinho: a altura cai com a distância medida em múltiplos de `h`.](step-pile.pt-BR.svg)
+
+*Figura: O formato de um montinho: a altura cai com a distância medida em múltiplos de `h`.*
+
 Fontes: [1].
 
 ### Passo 2: somar os montinhos
@@ -57,6 +61,10 @@ A altura da montanha em um lugar é a soma das alturas de todos os pontos (o sin
 ```text
 montanha(lugar) = Σ exp(−dᵢ² / (2 × h²))          (dᵢ é a distância até o ponto número i)
 ```
+
+![A soma dos montinhos vira a montanha, e o efeito de uma largura `h` pequena, certa ou grande.](step-sum.pt-BR.svg)
+
+*Figura: A soma dos montinhos vira a montanha, e o efeito de uma largura `h` pequena, certa ou grande.*
 
 Fontes: [1], [2].
 
@@ -87,6 +95,10 @@ andamos até essa média. Repetindo, chegamos a um topo.
 peso = exp(−d² / (2 × h²))
 novo lugar = Σ(peso × ponto) / Σ peso
 ```
+
+![A subida da montanha a partir de A e de D: cada seta é uma média com pesos.](step-climb.pt-BR.svg)
+
+*Figura: A subida da montanha a partir de A e de D: cada seta é uma média com pesos.*
 
 Fontes: [3], [4].
 
@@ -160,10 +172,18 @@ x novo = (peso₁ × x₁ + peso₂ × x₂ + ...) / (peso₁ + peso₂ + ...)
 `exp(a)` é o número 2,718 elevado a `a`. O peso é 1 para um ponto em cima do lugar atual, 0,61 a uma distância `h` e quase
 0 a `3 × h`. Para quando o lugar anda menos de 0,01 m (1 cm).
 
+![A subida da montanha a partir de A e de D: cada seta é uma média com pesos.](step-climb.pt-BR.svg)
+
+*Figura: A subida da montanha a partir de A e de D: cada seta é uma média com pesos.*
+
 ### Linha 3 b: a altura do topo
 
 Somam-se os pesos de todos os pontos, calculados no lugar do topo. Quanto maior a soma, mais pontos há em volta. (O código
 ainda divide a soma por um número fixo, igual para todos os topos, o que não muda qual é o mais alto.)
+
+![A montanha do exemplo comum e o topo mais alto, que é a resposta.](step-tops.pt-BR.svg)
+
+*Figura: A montanha do exemplo comum e o topo mais alto, que é a resposta.*
 
 ### Linha 4: a resposta
 

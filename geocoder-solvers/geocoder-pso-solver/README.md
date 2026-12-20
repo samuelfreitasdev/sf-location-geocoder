@@ -57,6 +57,10 @@ score(place) = Σ ln(1 + (d / σ)²)
 The **median point** has as `x` the median (middle value) of the `x` and as `y` the median of the `y`; the `1.177` is
 explained in line 2 of section 5.
 
+![The score of a point without `ln` and with `ln`: the `ln` stops a far point from dominating the score.](step-loss.svg)
+
+*Figure: The score of a point without `ln` and with `ln`: the `ln` stops a far point from dominating the score.*
+
 Sources: [1], [2].
 
 ### Step 2: moving an explorer
@@ -71,6 +75,10 @@ x = x + v
 ```
 
 `r₁` and `r₂` are random numbers between 0 and 1.
+
+![How the new velocity is built: momentum, pull to the particle's best and pull to the flock's best.](step-velocity.svg)
+
+*Figure: How the new velocity is built: momentum, pull to the particle's best and pull to the flock's best.*
 
 Sources: [3], [4], [5].
 
@@ -181,6 +189,10 @@ part keeps 72% of the momentum; the second pulls back towards the best the parti
 group's best. If the result exceeds the maximum speed it is cut: with a maximum of 14, a result of 20 becomes 14 and −30
 becomes −14.
 
+![How the new velocity is built: momentum, pull to the particle's best and pull to the flock's best.](step-velocity.svg)
+
+*Figure: How the new velocity is built: momentum, pull to the particle's best and pull to the flock's best.*
+
 ### Line 6 b: move
 
 ```text
@@ -192,6 +204,10 @@ y = y + velocity in y
 
 The score of the new place is computed. If it is lower than the particle's best score, the place becomes its best. If it is
 also lower than the group's best, it becomes the group's best, and the next particle already uses that information.
+
+![The flock of 30 particles gathering around the best place, at four moments.](step-swarm.svg)
+
+*Figure: The flock of 30 particles gathering around the best place, at four moments.*
 
 ### Line 7: the answer
 

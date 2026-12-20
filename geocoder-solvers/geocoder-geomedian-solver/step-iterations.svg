@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 373" width="740" height="373" font-family="sans-serif" role="img" aria-label="GeoMedian: the Weiszfeld repetitions">
+<rect width="740" height="373" fill="white"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2328">GeoMedian: the Weiszfeld repetitions</text>
+<text x="16.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Repetition 1: starts at the mean</text>
+<clipPath id="c1"><rect x="16" y="66" width="220" height="190.0"/></clipPath>
+<g clip-path="url(#c1)">
+<line x1="26.0" y1="246.0" x2="76.0" y2="246.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="51.0" y="240.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="76.0" cy="206.0" r="4.7" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="136.0" cy="186.0" r="5.6" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="96.0" cy="136.0" r="5.4" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="146.0" cy="126.0" r="7.3" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="116.0" cy="166.0" r="5.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<line x1="204.0" y1="92.0" x2="218.0" y2="80.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="218.0" cy="80.0" r="3.5" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="218.0" y="96.0" font-size="10" fill="#d1242f" text-anchor="middle" font-weight="normal">F</text>
+<path d="M202.7 99.3L212.7 109.3M202.7 109.3L212.7 99.3" stroke="#8c959f" stroke-width="3"/>
+<line x1="207.7" y1="104.3" x2="140.8" y2="144.1" stroke="#bc4c00" stroke-width="2" opacity="1"/>
+<polygon points="140.8,144.1 148.7,143.0 145.5,137.7" fill="#bc4c00"/>
+<path d="M135.8 139.1L145.8 149.1M135.8 149.1L145.8 139.1" stroke="#bc4c00" stroke-width="3"/>
+<text x="69.0" y="220.0" font-size="9" fill="#8c959f" text-anchor="end" font-weight="normal">12%</text>
+<text x="129.0" y="200.0" font-size="9" fill="#8c959f" text-anchor="end" font-weight="normal">18%</text>
+<text x="89.0" y="150.0" font-size="9" fill="#8c959f" text-anchor="end" font-weight="normal">17%</text>
+<text x="139.0" y="140.0" font-size="9" fill="#8c959f" text-anchor="end" font-weight="normal">31%</text>
+<text x="109.0" y="180.0" font-size="9" fill="#8c959f" text-anchor="end" font-weight="normal">18%</text>
+</g>
+<rect x="16.5" y="66.5" width="219" height="189.0" fill="none" stroke="#8c959f"/>
+<text x="260.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Repetition 2</text>
+<clipPath id="c2"><rect x="260" y="66" width="220" height="190.0"/></clipPath>
+<g clip-path="url(#c2)">
+<line x1="270.0" y1="246.0" x2="320.0" y2="246.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="295.0" y="240.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="320.0" cy="206.0" r="4.1" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="380.0" cy="186.0" r="5.3" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="340.0" cy="136.0" r="5.2" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="390.0" cy="126.0" r="8.2" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="360.0" cy="166.0" r="6.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<line x1="448.0" y1="92.0" x2="462.0" y2="80.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="462.0" cy="80.0" r="3.2" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="462.0" y="96.0" font-size="10" fill="#d1242f" text-anchor="middle" font-weight="normal">F</text>
+<path d="M379.8 139.1L389.8 149.1M379.8 149.1L389.8 139.1" stroke="#8c959f" stroke-width="3"/>
+<line x1="384.8" y1="144.1" x2="374.6" y2="148.9" stroke="#bc4c00" stroke-width="2" opacity="1"/>
+<polygon points="374.6,148.9 382.6,148.6 379.9,142.9" fill="#bc4c00"/>
+<path d="M369.6 143.9L379.6 153.9M369.6 153.9L379.6 143.9" stroke="#bc4c00" stroke-width="3"/>
+</g>
+<rect x="260.5" y="66.5" width="219" height="189.0" fill="none" stroke="#8c959f"/>
+<text x="504.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Repetition 46 (stopped)</text>
+<clipPath id="c3"><rect x="504" y="66" width="220" height="190.0"/></clipPath>
+<g clip-path="url(#c3)">
+<line x1="514.0" y1="246.0" x2="564.0" y2="246.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="539.0" y="240.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="564.0" cy="206.0" r="3.5" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="624.0" cy="186.0" r="4.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="584.0" cy="136.0" r="3.8" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="634.0" cy="126.0" r="3.6" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<circle cx="604.0" cy="166.0" r="14.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="1"/>
+<line x1="692.0" y1="92.0" x2="706.0" y2="80.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="706.0" cy="80.0" r="3.0" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="706.0" y="96.0" font-size="10" fill="#d1242f" text-anchor="middle" font-weight="normal">F</text>
+<path d="M601.0 159.3L611.0 169.3M601.0 169.3L611.0 159.3" stroke="#8c959f" stroke-width="3"/>
+<path d="M601.0 159.3L611.0 169.3M601.0 169.3L611.0 159.3" stroke="#bc4c00" stroke-width="3"/>
+</g>
+<rect x="504.5" y="66.5" width="219" height="189.0" fill="none" stroke="#8c959f"/>
+<text x="16" y="284" font-size="13" fill="#1f2328">Grey X: the current place. Arrow and orange X: the new place. The size of each point is its weight (1</text>
+<text x="16" y="303" font-size="13" fill="#1f2328">/ distance) as a share of the total; in the first repetition the weights of A to E range from 12% to</text>
+<text x="16" y="322" font-size="13" fill="#1f2328">31%.</text>
+<text x="16" y="341" font-size="13" fill="#1f2328">It stopped at repetition 46, when the place moved less than 0.0001 m. F weighs little because it is</text>
+<text x="16" y="360" font-size="13" fill="#1f2328">far away.</text>
+</svg>

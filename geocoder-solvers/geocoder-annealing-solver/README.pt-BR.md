@@ -51,6 +51,10 @@ muito distantes contarem pouco. `σ` é a mediana das distâncias até o ponto m
 O **ponto mediano** tem como `x` a mediana (valor do meio) dos `x` e como `y` a mediana dos `y`; o `1,177` é explicado na
 linha 2 da seção 5.
 
+![A nota de um ponto sem o `ln` e com o `ln`: o `ln` impede que um ponto longe domine a nota.](step-loss.pt-BR.svg)
+
+*Figura: A nota de um ponto sem o `ln` e com o `ln`: o `ln` impede que um ponto longe domine a nota.*
+
 Fontes: [1], [2].
 
 ### Passo 2: dar um passo
@@ -75,6 +79,10 @@ Aceitamos com chance `exp(−ΔL / T)`, onde `exp(x)` é 2,718 elevado a `x`. Pa
 | 0,5 | 14% |
 | 0,1 | 0,005% |
 
+![A chance de aceitar uma piora para três temperaturas.](step-accept.pt-BR.svg)
+
+*Figura: A chance de aceitar uma piora para três temperaturas.*
+
 Fontes: [3], [4].
 
 ### Passo 4: esfriar
@@ -88,6 +96,10 @@ T = 2 × (0,001 / 2)^(j / 1500)
 
 No começo, `j = 0` e `T = 2`. No fim, `T` fica perto de 0,001. O tamanho do passo diminui do mesmo jeito, começando em
 um quarto do tamanho da área dos pontos e terminando em `σ / 50`.
+
+![A temperatura e o tamanho do passo caindo juntos ao longo dos 1500 passos.](step-cooling.pt-BR.svg)
+
+*Figura: A temperatura e o tamanho do passo caindo juntos ao longo dos 1500 passos.*
 
 Fontes: [4].
 
@@ -197,6 +209,10 @@ passo: cai depressa no começo e devagar no fim.
 | 750 | 0,5 | 0,045 | 1,9 m |
 | 1499 | quase 1 | 0,001 | 0,1 m |
 
+![A temperatura e o tamanho do passo caindo juntos ao longo dos 1500 passos.](step-cooling.pt-BR.svg)
+
+*Figura: A temperatura e o tamanho do passo caindo juntos ao longo dos 1500 passos.*
+
 ### Linha 5.2 b: sortear um lugar novo perto do atual
 
 Um **número sorteado em sino**, aqui chamado `g`, é um número aleatório quase sempre entre −2 e 2, pequeno na maioria das
@@ -229,6 +245,10 @@ chance = exp((nota atual − nota nova) / T)
 
 **Exemplo:** nota atual 12,0 e nova 12,5. Com `T = 2`: `exp(−0,25) = 0,78`, vamos em 78% das vezes. Com `T = 0,045`:
 `exp(−11) ≈ 0,00002`, praticamente nunca.
+
+![O caminho de um reinício em três fases: quente, no meio e frio.](step-walk.pt-BR.svg)
+
+*Figura: O caminho de um reinício em três fases: quente, no meio e frio.*
 
 ### Linha 5.2 d: guardar o melhor
 
