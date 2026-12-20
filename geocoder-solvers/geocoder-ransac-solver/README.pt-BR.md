@@ -53,6 +53,10 @@ t = 3 × σ           (nunca menos que 1 metro)
 
 Três vezes o erro típico abrange quase todos os pontos bons.
 
+![Como o `σ` e a distância de voto `t` saem das distâncias ao ponto mediano.](step-threshold.pt-BR.svg)
+
+*Figura: Como o `σ` e a distância de voto `t` saem das distâncias ao ponto mediano.*
+
 Fontes: [1].
 
 ### Passo 2: contar votos
@@ -66,6 +70,10 @@ Para um candidato, contamos quantos pontos estão a uma distância menor ou igua
 | 100 | 100 | 1 |
 | 12 | 10, 11, 12, 13 | 4 |
 
+![A contagem de votos de cada candidato: círculo de raio `t` em volta dele, pontos azuis votam.](step-votes.pt-BR.svg)
+
+*Figura: A contagem de votos de cada candidato: círculo de raio `t` em volta dele, pontos azuis votam.*
+
 Fontes: [2].
 
 ### Passo 3: por que sortear funciona
@@ -74,12 +82,20 @@ Se metade dos pontos é boa, a chance de um sorteio dar um ponto ruim é `1/2`. 
 darem ruim é `1/2 × 1/2 = 1/4`. Para **dez** sorteios seguidos é `1/2` multiplicado dez vezes, cerca de `0,001`. Com 200
 sorteios, é quase impossível nunca pegar um bom.
 
+![A chance de todos os sorteios seguidos caírem em pontos ruins cai pela metade a cada sorteio.](step-draws.pt-BR.svg)
+
+*Figura: A chance de todos os sorteios seguidos caírem em pontos ruins cai pela metade a cada sorteio.*
+
 Fontes: [2].
 
 ### Passo 4: melhorar o vencedor
 
 O vencedor é um dos pontos observados, mas o centro real pode estar entre eles. Então calculamos a **média dos votos**:
 no exemplo, `(10 + 11 + 12 + 13) / 4 = 11,5`. O 100 nem entra na conta.
+
+![O vencedor e quem votou nele, antes e depois de o centro virar a média dos votantes.](step-refine.pt-BR.svg)
+
+*Figura: O vencedor e quem votou nele, antes e depois de o centro virar a média dos votantes.*
 
 Fontes: [2].
 
@@ -138,6 +154,10 @@ O `1,177` vem de uma propriedade do erro em duas direções: metade dos pontos c
 A distância de voto é `t = 3 × σ`, e nunca menor que 1 m. Um ponto "vota" no candidato se está a até `t` metros dele.
 **Exemplo:** `σ = 5` dá `t = 15 m`.
 
+![Como o `σ` e a distância de voto `t` saem das distâncias ao ponto mediano.](step-threshold.pt-BR.svg)
+
+*Figura: Como o `σ` e a distância de voto `t` saem das distâncias ao ponto mediano.*
+
 ### Linha 3 a: sortear um candidato
 
 Escolhe-se uma posição da lista por sorteio, todas com a mesma chance. O mesmo ponto pode ser sorteado mais de uma vez.
@@ -149,6 +169,10 @@ um número de partida que faz o computador sortear sempre a mesma sequência, e 
 Medimos a distância do candidato até cada um dos `n` pontos e contamos quantas são menores ou iguais a `t`. O candidato só
 troca o vencedor se tiver **mais** votos; no empate, fica o que veio primeiro.
 
+![A contagem de votos de cada candidato: círculo de raio `t` em volta dele, pontos azuis votam.](step-votes.pt-BR.svg)
+
+*Figura: A contagem de votos de cada candidato: círculo de raio `t` em volta dele, pontos azuis votam.*
+
 ### Linha 4: ajustar o centro
 
 Começando no vencedor:
@@ -158,6 +182,10 @@ Começando no vencedor:
 
 Isso é feito 5 vezes, porque ao mudar o centro, o grupo de pontos ao alcance pode mudar. **Exemplo** numa linha, com
 `t = 3` e vencedor em 12: os pontos ao alcance são `10, 11, 12, 13`, e o centro novo é `46 / 4 = 11,5`.
+
+![O vencedor e quem votou nele, antes e depois de o centro virar a média dos votantes.](step-refine.pt-BR.svg)
+
+*Figura: O vencedor e quem votou nele, antes e depois de o centro virar a média dos votantes.*
 
 ### Linha 5: voltar para latitude e longitude
 

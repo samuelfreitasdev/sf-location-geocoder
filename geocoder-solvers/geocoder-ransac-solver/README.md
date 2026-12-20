@@ -53,6 +53,10 @@ t = 3 × σ           (never less than 1 metre)
 
 Three times the typical error covers almost every good point.
 
+![How `σ` and the voting distance `t` come out of the distances to the median point.](step-threshold.svg)
+
+*Figure: How `σ` and the voting distance `t` come out of the distances to the median point.*
+
 Sources: [1].
 
 ### Step 2: count votes
@@ -66,6 +70,10 @@ For a candidate we count how many points are within a distance of `t` or less.
 | 100 | 100 | 1 |
 | 12 | 10, 11, 12, 13 | 4 |
 
+![The vote count of each candidate: a circle of radius `t` around it, blue points vote.](step-votes.svg)
+
+*Figure: The vote count of each candidate: a circle of radius `t` around it, blue points vote.*
+
 Sources: [2].
 
 ### Step 3: why random drawing works
@@ -74,12 +82,20 @@ If half the points are good, the chance that one draw gives a bad point is `1/2`
 bad is `1/2 × 1/2 = 1/4`. For **ten** in a row it is `1/2` multiplied ten times, about `0.001`. With 200 draws it is almost
 impossible never to get a good one.
 
+![The chance that all the draws in a row fall on bad points halves with every draw.](step-draws.svg)
+
+*Figure: The chance that all the draws in a row fall on bad points halves with every draw.*
+
 Sources: [2].
 
 ### Step 4: improve the winner
 
 The winner is one of the observed points, but the real centre may lie between them. So we take the **mean of the votes**: in
 the example, `(10 + 11 + 12 + 13) / 4 = 11.5`. The 100 never enters.
+
+![The winner and its voters, before and after the centre becomes the mean of the voters.](step-refine.svg)
+
+*Figure: The winner and its voters, before and after the centre becomes the mean of the voters.*
 
 Sources: [2].
 
@@ -138,6 +154,10 @@ The `1.177` comes from a property of error in two directions: half of the points
 The voting distance is `t = 3 × σ`, never below 1 m. A point "votes" for the candidate if it is within `t` metres of it.
 **Example:** `σ = 5` gives `t = 15 m`.
 
+![How `σ` and the voting distance `t` come out of the distances to the median point.](step-threshold.svg)
+
+*Figure: How `σ` and the voting distance `t` come out of the distances to the median point.*
+
 ### Line 3 a: draw a candidate
 
 A position in the list is drawn, all equally likely. The same point may be drawn more than once. With 40 points there are
@@ -149,6 +169,10 @@ the computer draw the same sequence every time, so the answer repeats.
 We measure the distance from the candidate to each of the `n` points and count how many are lower than or equal to `t`. The
 candidate replaces the winner only with **more** votes; on a tie, the earlier one stays.
 
+![The vote count of each candidate: a circle of radius `t` around it, blue points vote.](step-votes.svg)
+
+*Figure: The vote count of each candidate: a circle of radius `t` around it, blue points vote.*
+
 ### Line 4: adjust the centre
 
 Starting at the winner:
@@ -158,6 +182,10 @@ Starting at the winner:
 
 This is done 5 times, because when the centre moves the group of points within reach may change. **Example** on a line, with
 `t = 3` and the winner at 12: the points within reach are `10, 11, 12, 13`, and the new centre is `46 / 4 = 11.5`.
+
+![The winner and its voters, before and after the centre becomes the mean of the voters.](step-refine.svg)
+
+*Figure: The winner and its voters, before and after the centre becomes the mean of the voters.*
 
 ### Line 5: back to latitude and longitude
 

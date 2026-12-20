@@ -79,6 +79,10 @@ r = nota de "bom" / (nota de "bom" + nota de "errado")
 
 **Exemplo:** se "bom" deu 0,009 e "errado" deu 0,001, então `r = 0,009 / 0,010 = 0,9`, ou 90% de chance de ser bom.
 
+![A nota "bom" e a nota "errado" de um ponto, conforme a distância ao centro, e a chance `r` que sai delas.](step-scores.pt-BR.svg)
+
+*Figura: A nota "bom" e a nota "errado" de um ponto, conforme a distância ao centro, e a chance `r` que sai delas.*
+
 Fontes: [3].
 
 ### Passo 5: corrigir o centro
@@ -92,6 +96,10 @@ novo centro y = Σ(r × y) / Σ r
 
 **Exemplo** com três pontos numa linha, nas posições 10, 12 e 100, com `r` iguais a 1, 1 e 0,01:
 `(1×10 + 1×12 + 0,01×100) / (1 + 1 + 0,01) = 23 / 2,01 ≈ 11,4`. A média comum daria 40,7.
+
+![A chance `r` de cada ponto e o centro novo: a média comum é puxada por F, a média com peso `r` não.](step-centre.pt-BR.svg)
+
+*Figura: A chance `r` de cada ponto e o centro novo: a média comum é puxada por F, a média com peso `r` não.*
 
 Fontes: [2], [3].
 
@@ -107,6 +115,10 @@ Fontes: [2].
 ### Passo 7: repetir
 
 Com centro, `σ` e `π` novos, as chances `r` mudam. Repetimos os passos 3 a 6 até o centro parar de se mexer.
+
+![As rodadas do chutar e corrigir: o centro e o `σ` se acomodam em poucas rodadas.](step-rounds.pt-BR.svg)
+
+*Figura: As rodadas do chutar e corrigir: o centro e o `σ` se acomodam em poucas rodadas.*
 
 Fontes: [3].
 
@@ -183,6 +195,10 @@ r = nota "bom" / (nota "bom" + nota "errado")
 
 `exp(a)` é o número 2,718 elevado a `a`; `d²` é `d × d`. Essas duas notas são explicadas no Passo 3 da seção 4.
 
+![A nota "bom" e a nota "errado" de um ponto, conforme a distância ao centro, e a chance `r` que sai delas.](step-scores.pt-BR.svg)
+
+*Figura: A nota "bom" e a nota "errado" de um ponto, conforme a distância ao centro, e a chance `r` que sai delas.*
+
 ### Linha 4 b: o centro novo
 
 Média em que cada ponto conta na proporção do seu `r`:
@@ -192,6 +208,10 @@ x novo = (r₁ × x₁ + r₂ × x₂ + ...) / (r₁ + r₂ + ...)
 ```
 
 O mesmo para `y`. Se a soma dos `r` for praticamente zero (nenhum ponto parece bom), o algoritmo para.
+
+![A chance `r` de cada ponto e o centro novo: a média comum é puxada por F, a média com peso `r` não.](step-centre.pt-BR.svg)
+
+*Figura: A chance `r` de cada ponto e o centro novo: a média comum é puxada por F, a média com peso `r` não.*
 
 ### Linha 4 c: o σ novo
 
@@ -212,6 +232,10 @@ e 5 m: `σ² = (9 + 25) / (2 × 2) = 8,5`, e `σ ≈ 2,9 m`.
 ### Linha 4 e: quando parar
 
 Mede-se a distância entre o centro antigo e o novo; abaixo de um décimo de milímetro, ele já não muda.
+
+![As rodadas do chutar e corrigir: o centro e o `σ` se acomodam em poucas rodadas.](step-rounds.pt-BR.svg)
+
+*Figura: As rodadas do chutar e corrigir: o centro e o `σ` se acomodam em poucas rodadas.*
 
 ### Linha 5: voltar para latitude e longitude
 

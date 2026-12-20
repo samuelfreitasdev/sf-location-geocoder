@@ -42,12 +42,20 @@ In an aerial photo of a square you see where people are gathered and who is alon
 
 A point is **core** if at least 4 points, itself included, are within distance `ε`.
 
+![Core point, border point and noise, in a small example made only to illustrate.](step-roles.svg)
+
+*Figure: Core point, border point and noise, in a small example made only to illustrate.*
+
 Sources: [1].
 
 ### Step 2: how the group grows
 
 We start at a core point and put its neighbours in the group. Each neighbour that is also core brings its own neighbours,
 and so on, like a chain. Whoever is not reached stays as noise or starts another group.
+
+![The group growing through the queue, at three moments.](step-growth.svg)
+
+*Figure: The group growing through the queue, at three moments.*
 
 Sources: [1].
 
@@ -61,6 +69,10 @@ Then we take the median (middle value) of those distances over all points:
 ```
 
 Tight points give a small `ε`; spread points give a large one. The 1.5 leaves some slack.
+
+![The distance of each point to its 4th neighbour, their median and the chosen radius `ε`.](step-kdist.svg)
+
+*Figure: The distance of each point to its 4th neighbour, their median and the chosen radius `ε`.*
 
 Sources: [1], [2].
 
@@ -131,11 +143,19 @@ Then `ε = 1.5 × median` of those values, never below 1 m.
 **Example:** if a point's sorted distances are `0, 2, 3, 3, 4, 9`, its value is `4`. If the median of all points' values is
 4 m, `ε = 6 m`. With fewer than 5 points the farthest neighbour is used.
 
+![The distance of each point to its 4th neighbour, their median and the chosen radius `ε`.](step-kdist.svg)
+
+*Figure: The distance of each point to its 4th neighbour, their median and the chosen radius `ε`.*
+
 ### Lines 3 a and b: neighbours and noise
 
 A **label** is the note on each point: "no label", "noise" or a group number. All start with no label. To find the
 neighbours, the distance from the point to each of the `n` points is measured, keeping those within `ε`. With fewer than 4,
 the point is marked as noise. The mark may change later.
+
+![Core point, border point and noise, in a small example made only to illustrate.](step-roles.svg)
+
+*Figure: Core point, border point and noise, in a small example made only to illustrate.*
 
 ### Line 3 c: spread the group with a queue
 
@@ -147,6 +167,10 @@ A **queue** is a list of points waiting their turn: first in, first out.
 4. if it already has a group, skip it;
 5. if it had no label, it joins the group; if it is a core point, put its neighbours at the end of the queue;
 6. go back to item 2 until the queue is empty.
+
+![The group growing through the queue, at three moments.](step-growth.svg)
+
+*Figure: The group growing through the queue, at three moments.*
 
 ### Lines 4 and 5: choose and compute the answer
 

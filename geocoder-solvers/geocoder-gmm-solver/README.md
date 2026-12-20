@@ -79,6 +79,10 @@ r = "good" score / ("good" score + "wrong" score)
 
 **Example:** if "good" gave 0.009 and "wrong" gave 0.001, then `r = 0.009 / 0.010 = 0.9`, a 90% chance of being good.
 
+![The "good" and "wrong" score of a point, by distance to the centre, and the chance `r` that comes out of them.](step-scores.svg)
+
+*Figure: The "good" and "wrong" score of a point, by distance to the centre, and the chance `r` that comes out of them.*
+
 Sources: [3].
 
 ### Step 5: correct the centre
@@ -92,6 +96,10 @@ new centre y = Σ(r × y) / Σ r
 
 **Example** with three points on a line at 10, 12 and 100, with `r` equal to 1, 1 and 0.01:
 `(1×10 + 1×12 + 0.01×100) / (1 + 1 + 0.01) = 23 / 2.01 ≈ 11.4`. The plain mean would give 40.7.
+
+![The chance `r` of each point and the new centre: the plain mean is dragged by F, the mean weighted by `r` is not.](step-centre.svg)
+
+*Figure: The chance `r` of each point and the new centre: the plain mean is dragged by F, the mean weighted by `r` is not.*
 
 Sources: [2], [3].
 
@@ -107,6 +115,10 @@ Sources: [2].
 ### Step 7: repeat
 
 With a new centre, `σ` and `π`, the chances `r` change. We repeat steps 3 to 6 until the centre stops moving.
+
+![The guess-and-correct rounds: the centre and `σ` settle in a few rounds.](step-rounds.svg)
+
+*Figure: The guess-and-correct rounds: the centre and `σ` settle in a few rounds.*
 
 Sources: [3].
 
@@ -182,6 +194,10 @@ r = "good" score / ("good" score + "wrong" score)
 
 `exp(a)` is the number 2.718 to the power `a`; `d²` is `d × d`. These two scores are explained in Step 3 of section 4.
 
+![The "good" and "wrong" score of a point, by distance to the centre, and the chance `r` that comes out of them.](step-scores.svg)
+
+*Figure: The "good" and "wrong" score of a point, by distance to the centre, and the chance `r` that comes out of them.*
+
 ### Line 4 b: the new centre
 
 A mean where each point counts in proportion to its `r`:
@@ -191,6 +207,10 @@ new x = (r₁ × x₁ + r₂ × x₂ + ...) / (r₁ + r₂ + ...)
 ```
 
 The same for `y`. If the sum of the `r` is practically zero (no point looks good), the algorithm stops.
+
+![The chance `r` of each point and the new centre: the plain mean is dragged by F, the mean weighted by `r` is not.](step-centre.svg)
+
+*Figure: The chance `r` of each point and the new centre: the plain mean is dragged by F, the mean weighted by `r` is not.*
 
 ### Line 4 c: the new σ
 
@@ -211,6 +231,10 @@ at 3 m and 5 m: `σ² = (9 + 25) / (2 × 2) = 8.5`, so `σ ≈ 2.9 m`.
 ### Line 4 e: when to stop
 
 The distance between the old and the new centre is measured; below a tenth of a millimetre it is no longer changing.
+
+![The guess-and-correct rounds: the centre and `σ` settle in a few rounds.](step-rounds.svg)
+
+*Figure: The guess-and-correct rounds: the centre and `σ` settle in a few rounds.*
 
 ### Line 5: back to latitude and longitude
 

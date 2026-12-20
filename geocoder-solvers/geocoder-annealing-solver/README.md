@@ -51,6 +51,10 @@ distant points count little. `σ` is the median of the distances to the median p
 The **median point** has as `x` the median (middle value) of the `x` and as `y` the median of the `y`; the `1.177` is
 explained in line 2 of section 5.
 
+![The score of a point without `ln` and with `ln`: the `ln` stops a far point from dominating the score.](step-loss.svg)
+
+*Figure: The score of a point without `ln` and with `ln`: the `ln` stops a far point from dominating the score.*
+
 Sources: [1], [2].
 
 ### Step 2: taking a step
@@ -75,6 +79,10 @@ We accept with chance `exp(−ΔL / T)`, where `exp(x)` is 2.718 raised to `x`. 
 | 0.5 | 14% |
 | 0.1 | 0.005% |
 
+![The chance of accepting a worsening for three temperatures.](step-accept.svg)
+
+*Figure: The chance of accepting a worsening for three temperatures.*
+
 Sources: [3], [4].
 
 ### Step 4: cooling
@@ -88,6 +96,10 @@ T = 2 × (0.001 / 2)^(j / 1500)
 
 At the start `j = 0` and `T = 2`. At the end `T` is close to 0.001. The step size shrinks the same way, from a quarter of the
 size of the points' area down to `σ / 50`.
+
+![The temperature and the step size falling together over the 1500 steps.](step-cooling.svg)
+
+*Figure: The temperature and the step size falling together over the 1500 steps.*
 
 Sources: [4].
 
@@ -198,6 +210,10 @@ factor at every step: it drops quickly at first and slowly at the end.
 | 750 | 0.5 | 0.045 | 1.9 m |
 | 1499 | almost 1 | 0.001 | 0.1 m |
 
+![The temperature and the step size falling together over the 1500 steps.](step-cooling.svg)
+
+*Figure: The temperature and the step size falling together over the 1500 steps.*
+
 ### Line 5.2 b: draw a new place near the current one
 
 A **bell-shaped random number**, called `g` here, is a random number almost always between −2 and 2, usually small, and
@@ -230,6 +246,10 @@ is between 0 and 1. An **evenly drawn random number**, called `u` here, is betwe
 
 **Example:** current score 12.0, new 12.5. With `T = 2`: `exp(−0.25) = 0.78`, we move 78% of the time. With `T = 0.045`:
 `exp(−11) ≈ 0.00002`, practically never.
+
+![The path of one restart in three phases: hot, middle and cold.](step-walk.svg)
+
+*Figure: The path of one restart in three phases: hot, middle and cold.*
 
 ### Line 5.2 d: keep the best
 

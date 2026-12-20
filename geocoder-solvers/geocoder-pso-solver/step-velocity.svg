@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 592 622" width="592" height="622" font-family="sans-serif" role="img" aria-label="PSO: how the new velocity is built">
+<rect width="592" height="622" fill="white"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2328">PSO: how the new velocity is built</text>
+<text x="16.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">One explorer on the map, with r₁ = r₂ = 0.5</text>
+<clipPath id="c1"><rect x="16" y="66" width="560" height="420.0"/></clipPath>
+<g clip-path="url(#c1)">
+<circle cx="249.3" cy="206.0" r="7.0" fill="#1a7f37" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="259.3" y="210.0" font-size="11" fill="#1a7f37" text-anchor="start" font-weight="normal">my best</text>
+<circle cx="436.0" cy="299.3" r="7.0" fill="#1a7f37" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="446.0" y="303.3" font-size="11" fill="#1a7f37" text-anchor="start" font-weight="normal">flock best</text>
+<circle cx="156.0" cy="392.7" r="7.0" fill="#bc4c00" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="147.0" y="408.7" font-size="11" fill="#bc4c00" text-anchor="end" font-weight="normal">where I am</text>
+<line x1="156.0" y1="392.7" x2="189.6" y2="375.9" stroke="#8c959f" stroke-width="2.5" opacity="1"/>
+<polygon points="189.6,375.9 181.6,376.4 184.4,381.9" fill="#8c959f"/>
+<line x1="189.6" y1="375.9" x2="259.1" y2="236.8" stroke="#1f6feb" stroke-width="2.5" opacity="1"/>
+<polygon points="259.1,236.8 253.1,242.0 258.6,244.8" fill="#1f6feb"/>
+<line x1="259.1" y1="236.8" x2="467.7" y2="167.3" stroke="#1f6feb" stroke-width="2.5" opacity="1"/>
+<polygon points="467.7,167.3 459.8,166.6 461.7,172.6" fill="#1f6feb"/>
+<line x1="156.0" y1="392.7" x2="467.7" y2="167.3" stroke="#bc4c00" stroke-width="3.5" opacity="1" stroke-dasharray="6 4"/>
+<polygon points="467.7,167.3 459.9,169.1 463.6,174.1" fill="#bc4c00"/>
+<text x="178.8" y="404.3" font-size="11" fill="#8c959f" text-anchor="start" font-weight="normal">momentum (0.72, 0.36)</text>
+<text x="216.4" y="300.3" font-size="11" fill="#1f6feb" text-anchor="end" font-weight="normal">pull to my best (1.49, 2.98)</text>
+<text x="403.4" y="236.0" font-size="11" fill="#1f6feb" text-anchor="middle" font-weight="normal">pull to the flock best (4.47, 1.49)</text>
+<text x="459.7" y="155.3" font-size="11" fill="#bc4c00" text-anchor="end" font-weight="bold">new velocity (6.68, 4.83)</text>
+</g>
+<rect x="16.5" y="66.5" width="559" height="419.0" fill="none" stroke="#8c959f"/>
+<text x="16" y="514" font-size="13" fill="#1f2328">Position (2, 1), current velocity (1, 0.5), particle best (4, 5), flock best (8,</text>
+<text x="16" y="533" font-size="13" fill="#1f2328">3). The grey and blue arrows, laid tip to tail, add up to the new velocity</text>
+<text x="16" y="552" font-size="13" fill="#1f2328">(orange arrow).</text>
+<text x="16" y="571" font-size="13" fill="#1f2328">In 1.49 × 0.5 × (4 − 2) = 1.49 the 0.5 is the draw r₁, and (4 − 2) is the x</text>
+<text x="16" y="590" font-size="13" fill="#1f2328">distance to the particle's best. The new position is the current one plus the</text>
+<text x="16" y="609" font-size="13" fill="#1f2328">new velocity.</text>
+</svg>

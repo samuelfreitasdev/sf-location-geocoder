@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 716 430" width="716" height="430" font-family="sans-serif" role="img" aria-label="GMM: corrigir o centro com os pesos r">
+<rect width="716" height="430" fill="white"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2328">GMM: corrigir o centro com os pesos r</text>
+<text x="16.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">1. A chance r de cada ponto</text>
+<clipPath id="c1"><rect x="16" y="66" width="330" height="285.0"/></clipPath>
+<g clip-path="url(#c1)">
+<line x1="31.0" y1="336.0" x2="106.0" y2="336.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="68.5" y="330.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="181.0" cy="193.5" r="44.6" fill="none" stroke="#1a7f37" stroke-width="1.6" opacity="1"/>
+<path d="M174.0 186.5L188.0 200.5M174.0 200.5L188.0 186.5" stroke="#8c959f" stroke-width="3"/>
+<text x="23.5" y="306.0" font-size="10" fill="#8c959f" text-anchor="start" font-weight="normal">r = 1,00 em A, B, C, D e E</text>
+<circle cx="106.0" cy="276.0" r="8.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9997937343659178"/>
+<text x="117.0" y="267.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">A</text>
+<circle cx="196.0" cy="246.0" r="8.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999809136048678"/>
+<text x="207.0" y="237.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">B</text>
+<circle cx="136.0" cy="171.0" r="8.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999829589884828"/>
+<text x="147.0" y="162.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">C</text>
+<circle cx="211.0" cy="156.0" r="8.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999838979547127"/>
+<text x="222.0" y="147.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">D</text>
+<circle cx="166.0" cy="216.0" r="8.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.999989171210986"/>
+<text x="177.0" y="234.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">E</text>
+<line x1="298.0" y1="105.0" x2="319.0" y2="87.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="319.0" cy="87.0" r="3.0" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="307.0" y="91.0" font-size="10" fill="#d1242f" text-anchor="end" font-weight="normal">F (60, 40) fora do desenho</text>
+</g>
+<rect x="16.5" y="66.5" width="329" height="284.0" fill="none" stroke="#8c959f"/>
+<text x="370.0" y="59.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">2. Média comum x média com peso r</text>
+<clipPath id="c2"><rect x="370" y="66" width="330" height="285.0"/></clipPath>
+<g clip-path="url(#c2)">
+<line x1="385.0" y1="336.0" x2="460.0" y2="336.0" stroke="#1f2328" stroke-width="2.5" opacity="1"/>
+<text x="422.5" y="330.0" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="normal">5 m</text>
+<circle cx="460.0" cy="276.0" r="8.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9997937343659178"/>
+<text x="471.0" y="267.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">A</text>
+<circle cx="550.0" cy="246.0" r="8.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999809136048678"/>
+<text x="561.0" y="237.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">B</text>
+<circle cx="490.0" cy="171.0" r="8.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999829589884828"/>
+<text x="501.0" y="162.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">C</text>
+<circle cx="565.0" cy="156.0" r="8.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.9999838979547127"/>
+<text x="576.0" y="147.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">D</text>
+<circle cx="520.0" cy="216.0" r="8.0" fill="#1f6feb" stroke="white" stroke-width="1.5" opacity="0.999989171210986"/>
+<text x="531.0" y="234.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">E</text>
+<line x1="652.0" y1="105.0" x2="673.0" y2="87.0" stroke="#d1242f" stroke-width="2" opacity="1"/>
+<circle cx="673.0" cy="87.0" r="3.0" fill="#d1242f" stroke="white" stroke-width="1.5" opacity="1"/>
+<text x="661.0" y="91.0" font-size="10" fill="#d1242f" text-anchor="end" font-weight="normal">F (60, 40) fora do desenho</text>
+<path d="M650.5 116.5L664.5 130.5M650.5 130.5L664.5 116.5" stroke="#d1242f" stroke-width="3"/>
+<text x="657.5" y="149.5" font-size="11" fill="#d1242f" text-anchor="middle" font-weight="normal">média comum</text>
+<line x1="535.0" y1="193.5" x2="517.0" y2="213.0" stroke="#bc4c00" stroke-width="2" opacity="1"/>
+<polygon points="517.0,213.0 524.3,209.7 519.7,205.5" fill="#bc4c00"/>
+<path d="M510.0 206.0L524.0 220.0M510.0 220.0L524.0 206.0" stroke="#bc4c00" stroke-width="3"/>
+<text x="505.0" y="239.0" font-size="11" fill="#bc4c00" text-anchor="end" font-weight="normal">centro novo</text>
+</g>
+<rect x="370.5" y="66.5" width="329" height="284.0" fill="none" stroke="#8c959f"/>
+<text x="16" y="379" font-size="13" fill="#1f2328">Esquerda: o círculo verde tem raio σ = 3,0 m em volta do centro atual (X cinza). Pontos maiores e</text>
+<text x="16" y="398" font-size="13" fill="#1f2328">mais escuros têm r maior; F tem r ≈ 0.</text>
+<text x="16" y="417" font-size="13" fill="#1f2328">Direita: a média comum (X vermelho) é puxada por F, e a média com peso r (X laranja) ignora F.</text>
+</svg>

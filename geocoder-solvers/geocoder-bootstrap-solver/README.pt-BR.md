@@ -43,6 +43,10 @@ resultado muda muito.
 
 Com os dados `10, 11, 12, 13, 100`, um sorteio de 5 pode dar `10, 12, 12, 13, 100`: o 12 saiu duas vezes e o 11 não saiu.
 
+![Três sorteios com reposição da lista de seis pontos e a mediana geométrica de cada um.](step-draw.pt-BR.svg)
+
+*Figura: Três sorteios com reposição da lista de seis pontos e a mediana geométrica de cada um.*
+
 Fontes: [1].
 
 ### Passo 2: calcular o centro de cada amostra
@@ -64,6 +68,10 @@ Fontes: [1].
 
 Medimos a distância de cada uma das 200 respostas até a resposta final e colocamos em ordem. A 190ª é o raio de 95%,
 porque 190 é 95% de 200. Respostas juntas dão raio pequeno; espalhadas, raio grande.
+
+![As 200 respostas, as distâncias delas até a mediana e o raio de 95% (a 190ª distância).](step-radius.pt-BR.svg)
+
+*Figura: As 200 respostas, as distâncias delas até a mediana e o raio de 95% (a 190ª distância).*
 
 Fontes: [3].
 
@@ -111,6 +119,10 @@ Os pontos da lista têm posições numeradas de 0 a `n − 1`. Sorteiam-se `n` n
 mesma chance; um número já sorteado continua podendo sair. **Exemplo** com 5 pontos: sair `0, 2, 2, 3, 4` significa que o
 ponto 2 entra duas vezes e o ponto 1 fica de fora.
 
+![Os mesmos três sorteios no mapa: o tamanho do ponto mostra quantas vezes ele entrou.](step-resamples.pt-BR.svg)
+
+*Figura: Os mesmos três sorteios no mapa: o tamanho do ponto mostra quantas vezes ele entrou.*
+
 ### Linha 2 b: a mediana geométrica da amostra
 
 É o lugar em que a soma das distâncias até os pontos é a menor. Acha-se por tentativas que melhoram:
@@ -133,6 +145,10 @@ O `x` da resposta é a mediana dos 200 `x`; o `y` é a mediana dos 200 `y`.
 
 Meça a distância de cada um dos 200 resultados até a resposta e ordene da menor para a maior. O raio é a **190ª**, porque
 190 é 95% de 200. **Exemplo:** se ela vale 3 m, 95% das repetições caíram a até 3 m da resposta.
+
+![As 200 respostas, as distâncias delas até a mediana e o raio de 95% (a 190ª distância).](step-radius.pt-BR.svg)
+
+*Figura: As 200 respostas, as distâncias delas até a mediana e o raio de 95% (a 190ª distância).*
 
 ### Linha 5: a confiança
 

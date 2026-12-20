@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 732 358" width="732" height="358" font-family="sans-serif" role="img" aria-label="Bootstrap: sortear com reposição">
+<rect width="732" height="358" fill="white"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2328">Bootstrap: sortear com reposição</text>
+<text x="16.0" y="72.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Lista original</text>
+<rect x="136" y="52" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="158.0" y="72.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">A</text>
+<rect x="190" y="52" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="212.0" y="72.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">B</text>
+<rect x="244" y="52" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="266.0" y="72.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">C</text>
+<rect x="298" y="52" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="320.0" y="72.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">D</text>
+<rect x="352" y="52" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="374.0" y="72.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">E</text>
+<rect x="406" y="52" width="44" height="30" rx="6" fill="#d1242f"/>
+<text x="428.0" y="72.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">F</text>
+<text x="16.0" y="124.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Sorteio 1</text>
+<rect x="136" y="104" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="158.0" y="124.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">A</text>
+<rect x="190" y="104" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="212.0" y="124.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">C</text>
+<rect x="244" y="104" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="266.0" y="124.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">C</text>
+<rect x="298" y="104" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="320.0" y="124.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">E</text>
+<rect x="352" y="104" width="44" height="30" rx="6" fill="#d1242f"/>
+<text x="374.0" y="124.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">F</text>
+<rect x="406" y="104" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="428.0" y="124.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">D</text>
+<text x="468.0" y="117.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">repete C, sem B</text>
+<text x="468.0" y="132.0" font-size="12" fill="#8c959f" text-anchor="start" font-weight="normal">mediana geométrica: (3,0; 6,5)</text>
+<text x="16.0" y="176.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Sorteio 2</text>
+<rect x="136" y="156" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="158.0" y="176.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">B</text>
+<rect x="190" y="156" width="44" height="30" rx="6" fill="#d1242f"/>
+<text x="212.0" y="176.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">F</text>
+<rect x="244" y="156" width="44" height="30" rx="6" fill="#d1242f"/>
+<text x="266.0" y="176.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">F</text>
+<rect x="298" y="156" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="320.0" y="176.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">E</text>
+<rect x="352" y="156" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="374.0" y="176.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">E</text>
+<rect x="406" y="156" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="428.0" y="176.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">A</text>
+<text x="468.0" y="169.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">repete E, F, sem C, D</text>
+<text x="468.0" y="184.0" font-size="12" fill="#8c959f" text-anchor="start" font-weight="normal">mediana geométrica: (4,0; 4,0)</text>
+<text x="16.0" y="228.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">Sorteio 3</text>
+<rect x="136" y="208" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="158.0" y="228.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">D</text>
+<rect x="190" y="208" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="212.0" y="228.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">D</text>
+<rect x="244" y="208" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="266.0" y="228.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">E</text>
+<rect x="298" y="208" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="320.0" y="228.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">C</text>
+<rect x="352" y="208" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="374.0" y="228.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">B</text>
+<rect x="406" y="208" width="44" height="30" rx="6" fill="#1f6feb"/>
+<text x="428.0" y="228.0" font-size="14" fill="white" text-anchor="middle" font-weight="bold">A</text>
+<text x="468.0" y="221.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="normal">repete D, sem F</text>
+<text x="468.0" y="236.0" font-size="12" fill="#8c959f" text-anchor="start" font-weight="normal">mediana geométrica: (4,2; 4,3)</text>
+<text x="16" y="288" font-size="13" fill="#1f2328">Cada sorteio tira 6 pontos da lista original, um de cada vez e sempre da lista completa: o mesmo</text>
+<text x="16" y="307" font-size="13" fill="#1f2328">ponto pode sair mais de uma vez, e outros ficam de fora.</text>
+<text x="16" y="326" font-size="13" fill="#1f2328">Cada sorteio dá uma resposta ligeiramente diferente. Em todos, F (vermelho) pesa pouco na mediana</text>
+<text x="16" y="345" font-size="13" fill="#1f2328">geométrica.</text>
+</svg>

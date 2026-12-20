@@ -45,6 +45,10 @@ em que esta soma é a menor:
 soma = d₁ + d₂ + ... + dₙ        (n é o número de pontos)
 ```
 
+![Mapa da soma das distâncias e da soma das distâncias ao quadrado: o lugar mais escuro de cada mapa é a resposta do método.](step-heat.pt-BR.svg)
+
+*Figura: Mapa da soma das distâncias e da soma das distâncias ao quadrado: o lugar mais escuro de cada mapa é a resposta do método.*
+
 Fontes: [1].
 
 ### Passo 2: por que não a média
@@ -52,6 +56,10 @@ Fontes: [1].
 A média é o lugar que diminui a soma das distâncias **ao quadrado** (distância vezes ela mesma). Um ponto a 100 m conta
 `100 × 100 = 10 000`, enquanto um a 10 m conta 100. O ponto distante domina e puxa a resposta. Sem o quadrado, ele
 conta apenas 100, dez vezes mais que o outro.
+
+![O peso de um ponto longe na soma, com a distância ao quadrado e com a distância simples.](step-squares.pt-BR.svg)
+
+*Figura: O peso de um ponto longe na soma, com a distância ao quadrado e com a distância simples.*
 
 Fontes: [2].
 
@@ -64,6 +72,10 @@ que cada ponto tem **peso igual a 1 dividido pela distância**: perto pesa muito
 novo lugar = Σ(ponto × peso) / Σ peso          (Σ significa "some para todos os pontos")
 peso = 1 / distância do ponto até o lugar atual
 ```
+
+![As repetições de Weiszfeld: o lugar anda a cada repetição e os pesos de cada ponto mudam.](step-iterations.pt-BR.svg)
+
+*Figura: As repetições de Weiszfeld: o lugar anda a cada repetição e os pesos de cada ponto mudam.*
 
 Fontes: [1].
 
@@ -142,6 +154,10 @@ x novo = (peso₁ × x₁ + peso₂ × x₂ + ...) / (peso₁ + peso₂ + ...)
 
 O mesmo vale para `y`. **Exemplo** numa linha: pontos em 10 e 20 com pesos 0,3 e 0,1:
 `(0,3 × 10 + 0,1 × 20) / 0,4 = 5 / 0,4 = 12,5`.
+
+![As repetições de Weiszfeld: o lugar anda a cada repetição e os pesos de cada ponto mudam.](step-iterations.pt-BR.svg)
+
+*Figura: As repetições de Weiszfeld: o lugar anda a cada repetição e os pesos de cada ponto mudam.*
 
 ### Linha 3 c: quando parar
 

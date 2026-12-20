@@ -45,6 +45,10 @@ smallest:
 sum = d₁ + d₂ + ... + dₙ        (n is the number of points)
 ```
 
+![Map of the sum of distances and of the sum of squared distances: the darkest place on each map is the method's answer.](step-heat.svg)
+
+*Figure: Map of the sum of distances and of the sum of squared distances: the darkest place on each map is the method's answer.*
+
 Sources: [1].
 
 ### Step 2: why not the mean
@@ -52,6 +56,10 @@ Sources: [1].
 The mean is the place that makes the sum of **squared** distances small (distance times itself). A point 100 m away counts
 `100 × 100 = 10,000`, while one at 10 m counts 100. The far point dominates and drags the answer. Without the square it
 counts just 100, ten times more than the other.
+
+![The weight of a far point in the sum, with squared distance and with plain distance.](step-squares.svg)
+
+*Figure: The weight of a far point in the sum, with squared distance and with plain distance.*
 
 Sources: [2].
 
@@ -64,6 +72,10 @@ divided by its distance**: near weighs a lot, far weighs little.
 new place = Σ(point × weight) / Σ weight          (Σ means "add over all points")
 weight = 1 / distance from the point to the current place
 ```
+
+![The Weiszfeld repetitions: the place moves at each repetition and the weights of the points change.](step-iterations.svg)
+
+*Figure: The Weiszfeld repetitions: the place moves at each repetition and the weights of the points change.*
 
 Sources: [1].
 
@@ -142,6 +154,10 @@ new x = (weight₁ × x₁ + weight₂ × x₂ + ...) / (weight₁ + weight₂ +
 
 The same for `y`. **Example** on a line: points at 10 and 20 with weights 0.3 and 0.1:
 `(0.3 × 10 + 0.1 × 20) / 0.4 = 5 / 0.4 = 12.5`.
+
+![The Weiszfeld repetitions: the place moves at each repetition and the weights of the points change.](step-iterations.svg)
+
+*Figure: The Weiszfeld repetitions: the place moves at each repetition and the weights of the points change.*
 
 ### Line 3 c: when to stop
 

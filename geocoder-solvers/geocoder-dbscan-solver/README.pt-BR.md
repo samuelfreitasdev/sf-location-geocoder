@@ -42,12 +42,20 @@ Em uma foto aérea de uma praça, você enxerga onde há gente reunida e quem es
 
 Um ponto é **núcleo** se há pelo menos 4 pontos, contando ele, a uma distância de até `ε`.
 
+![Ponto núcleo, ponto de borda e ruído, em um exemplo pequeno feito só para ilustrar.](step-roles.pt-BR.svg)
+
+*Figura: Ponto núcleo, ponto de borda e ruído, em um exemplo pequeno feito só para ilustrar.*
+
 Fontes: [1].
 
 ### Passo 2: como o grupo cresce
 
 Começamos em um ponto núcleo e colocamos os vizinhos dele no grupo. Cada vizinho que também é núcleo traz os vizinhos
 dele, e assim por diante, como uma corrente. Quem não for alcançado fica como ruído ou começa outro grupo.
+
+![O grupo crescendo pela fila, em três momentos.](step-growth.pt-BR.svg)
+
+*Figura: O grupo crescendo pela fila, em três momentos.*
 
 Fontes: [1].
 
@@ -61,6 +69,10 @@ pegamos a mediana (o valor do meio) dessas distâncias de todos os pontos:
 ```
 
 Se os pontos estão apertados, `ε` sai pequeno; se estão espalhados, sai grande. O 1,5 dá uma folga.
+
+![A distância de cada ponto até o 4º vizinho, a mediana delas e o raio `ε` escolhido.](step-kdist.pt-BR.svg)
+
+*Figura: A distância de cada ponto até o 4º vizinho, a mediana delas e o raio `ε` escolhido.*
 
 Fontes: [1], [2].
 
@@ -131,11 +143,19 @@ Depois, `ε = 1,5 × mediana` desses valores, e nunca menor que 1 m.
 **Exemplo:** se para um ponto as distâncias ordenadas são `0, 2, 3, 3, 4, 9`, o valor dele é `4`. Se a mediana dos valores
 de todos os pontos é 4 m, `ε = 6 m`. Com menos de 5 pontos usa-se o vizinho mais distante.
 
+![A distância de cada ponto até o 4º vizinho, a mediana delas e o raio `ε` escolhido.](step-kdist.pt-BR.svg)
+
+*Figura: A distância de cada ponto até o 4º vizinho, a mediana delas e o raio `ε` escolhido.*
+
 ### Linha 3 a e b: vizinhos e ruído
 
 Um **rótulo** é a anotação de cada ponto: "sem rótulo", "ruído" ou o número de um grupo. Todos começam sem rótulo. Para
 achar os vizinhos, mede-se a distância do ponto até cada um dos `n` pontos e ficam os que estão a até `ε`. Com menos de 4,
 o ponto é marcado como ruído. A marca pode mudar depois.
+
+![Ponto núcleo, ponto de borda e ruído, em um exemplo pequeno feito só para ilustrar.](step-roles.pt-BR.svg)
+
+*Figura: Ponto núcleo, ponto de borda e ruído, em um exemplo pequeno feito só para ilustrar.*
 
 ### Linha 3 c: espalhar o grupo com uma fila
 
@@ -147,6 +167,10 @@ A **fila** é uma lista de pontos esperando a vez: quem entra primeiro sai prime
 4. se ele já tem um grupo, ignore;
 5. se não tinha rótulo, passa a ser do grupo; se ele é núcleo, coloque os vizinhos dele no fim da fila;
 6. volte ao item 2 até a fila esvaziar.
+
+![O grupo crescendo pela fila, em três momentos.](step-growth.pt-BR.svg)
+
+*Figura: O grupo crescendo pela fila, em três momentos.*
 
 ### Linhas 4 e 5: escolher e calcular a resposta
 

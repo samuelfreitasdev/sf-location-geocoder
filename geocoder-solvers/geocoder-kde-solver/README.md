@@ -48,6 +48,10 @@ height = exp(−d² / (2 × h²))
 `exp(x)` is the number 2.718 raised to `x`. At the point itself (`d = 0`) the height is 1. At distance `h` it is 0.61. At
 `2 × h`, 0.14. At `3 × h`, almost 0.
 
+![The shape of a small pile: the height falls with the distance measured in multiples of `h`.](step-pile.svg)
+
+*Figure: The shape of a small pile: the height falls with the distance measured in multiples of `h`.*
+
 Sources: [1].
 
 ### Step 2: adding the piles
@@ -57,6 +61,10 @@ The mountain's height at a place is the sum of the heights from all points (`Σ`
 ```text
 mountain(place) = Σ exp(−dᵢ² / (2 × h²))          (dᵢ is the distance to point number i)
 ```
+
+![The sum of the piles becomes the mountain, and the effect of a small, right or large width `h`.](step-sum.svg)
+
+*Figure: The sum of the piles becomes the mountain, and the effect of a small, right or large width `h`.*
 
 Sources: [1], [2].
 
@@ -86,6 +94,10 @@ to that mean. Repeating, we reach a top.
 weight = exp(−d² / (2 × h²))
 new place = Σ(weight × point) / Σ weight
 ```
+
+![The climb of the mountain from A and from D: each arrow is a weighted mean.](step-climb.svg)
+
+*Figure: The climb of the mountain from A and from D: each arrow is a weighted mean.*
 
 Sources: [3], [4].
 
@@ -158,10 +170,18 @@ new x = (weight₁ × x₁ + weight₂ × x₂ + ...) / (weight₁ + weight₂ +
 `exp(a)` is the number 2.718 to the power `a`. The weight is 1 for a point right at the current place, 0.61 at a distance `h`
 and almost 0 at `3 × h`. Stop when the place moves less than 0.01 m (1 cm).
 
+![The climb of the mountain from A and from D: each arrow is a weighted mean.](step-climb.svg)
+
+*Figure: The climb of the mountain from A and from D: each arrow is a weighted mean.*
+
 ### Line 3 b: the height of the top
 
 The weights of all points, computed at the top, are added up. The larger the sum, the more points are around. (The code also
 divides the sum by a fixed number, the same for every top, which does not change which is highest.)
+
+![The mountain of the shared example and its highest top, which is the answer.](step-tops.svg)
+
+*Figure: The mountain of the shared example and its highest top, which is the answer.*
 
 ### Line 4: the answer
 
