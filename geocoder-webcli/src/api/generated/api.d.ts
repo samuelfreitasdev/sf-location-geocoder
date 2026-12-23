@@ -186,7 +186,20 @@ export interface paths {
 		trace?: never
 	}
 	'/api/problems/{id}/recommendation': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
 		get: operations['recommendation']
+		put?: never
+		post?: never
+		delete?: never
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
 	}
 	'/api/problems/{id}': {
 		parameters: {
@@ -205,7 +218,20 @@ export interface paths {
 		trace?: never
 	}
 	'/api/evaluation': {
+		parameters: {
+			query?: never
+			header?: never
+			path?: never
+			cookie?: never
+		}
 		get: operations['report']
+		put?: never
+		post?: never
+		delete?: never
+		options?: never
+		head?: never
+		patch?: never
+		trace?: never
 	}
 }
 export type webhooks = Record<string, never>
@@ -365,6 +391,12 @@ export interface components {
 			/** Format: double */
 			meanDurationMs: number
 		}
+		GeocoderProblemRequest: {
+			/** Format: int64 */
+			id: number
+			name?: string
+			points?: components['schemas']['Coordinate'][]
+		}
 	}
 	responses: never
 	parameters: never
@@ -385,7 +417,7 @@ export interface operations {
 		}
 		requestBody: {
 			content: {
-				'application/json': components['schemas']['GeocoderProblem']
+				'application/json': components['schemas']['GeocoderProblemRequest']
 			}
 		}
 		responses: {
@@ -476,7 +508,7 @@ export interface operations {
 		}
 		requestBody: {
 			content: {
-				'application/json': components['schemas']['GeocoderProblem']
+				'application/json': components['schemas']['GeocoderProblemRequest']
 			}
 		}
 		responses: {
@@ -522,7 +554,7 @@ export interface operations {
 		}
 		requestBody: {
 			content: {
-				'application/json': components['schemas']['GeocoderProblem']
+				'application/json': components['schemas']['GeocoderProblemRequest']
 			}
 		}
 		responses: {
@@ -648,13 +680,20 @@ export interface operations {
 	}
 	recommendation: {
 		parameters: {
+			query?: never
+			header?: never
 			path: {
 				id: number
 			}
+			cookie?: never
 		}
+		requestBody?: never
 		responses: {
 			/** @description OK */
 			200: {
+				headers: {
+					[name: string]: unknown
+				}
 				content: {
 					'application/json': components['schemas']['SolverRecommendation']
 				}
@@ -708,10 +747,17 @@ export interface operations {
 			query?: {
 				refresh?: boolean
 			}
+			header?: never
+			path?: never
+			cookie?: never
 		}
+		requestBody?: never
 		responses: {
 			/** @description OK */
 			200: {
+				headers: {
+					[name: string]: unknown
+				}
 				content: {
 					'application/json': components['schemas']['EvaluationReport']
 				}
