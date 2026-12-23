@@ -76,6 +76,35 @@ class SolverEvaluationTest {
 	}
 
 	@Test
+	fun `every kind of problem has at least four examples, so no ranking rests on one or two cases`() {
+		ProblemCategory.entries.forEach { category ->
+			assertTrue(cases.count { it.category == category } >= 4, "$category has ${cases.count { it.category == category }} examples")
+		}
+	}
+
+	@Test
+	fun `classifier recognises the added few-point, elongated and two-entrance examples`() {
+		fun category(part: String) = cases.first { it.name.contains(part) }.category
+
+		assertEquals(ProblemCategory.FEW_POINTS, category("Fortaleza · Few points"))
+		assertEquals(ProblemCategory.FEW_POINTS, category("São Paulo · Few points"))
+		assertEquals(ProblemCategory.FEW_POINTS, category("London · Few points"))
+		assertEquals(ProblemCategory.ELONGATED, category("Elongated avenue"))
+		assertEquals(ProblemCategory.ELONGATED, category("Elongated street"))
+		assertEquals(ProblemCategory.MULTIMODAL, category("Fortaleza · Two entrances"))
+		assertEquals(ProblemCategory.MULTIMODAL, category("New York · Two entrances"))
+	}
+
+	@Test
+	fun `a biased cloud cannot be fixed by any solver`() {
+		fun errors(part: String) = report.results.filter { part in it.caseName }.map { it.errorMeters!! }
+
+		// The clouds are pulled 15 m and about 25 m from the truth: answering the middle of the cloud misses by that much.
+		assertTrue(errors("Fortaleza · Biased").all { it > 7.0 }, errors("Fortaleza · Biased").toString())
+		assertTrue(errors("Manchester · Biased").all { it > 12.0 }, errors("Manchester · Biased").toString())
+	}
+
+	@Test
 	fun `recommender picks a solver at least as good as the overall best for the category`() {
 		val recommender = SolverRecommender(report)
 		cases.forEach { case ->

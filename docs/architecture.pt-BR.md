@@ -93,5 +93,5 @@ Nominatim do OpenStreetMap, sem país fixo.
 
 ## Dados de exemplo
 
-`SampleDataSeeder` cria, no perfil `dev`, 15 problemas sintéticos (verdade conhecida no nome) e problemas reais
+`SampleDataSeeder` cria, no perfil `dev`, 30 problemas sintéticos (verdade conhecida no nome) e problemas reais
 anonimizados a partir de `sample/locations/locations.csv`. É idempotente por nome. Em produção fica desligado.
