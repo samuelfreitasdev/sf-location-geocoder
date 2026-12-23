@@ -98,4 +98,9 @@ vários lugares "quase bons" que prenderiam uma busca que só melhora. **Fraco:*
 **Como comparou os métodos?** Com casos de teste em que o lugar certo é conhecido, medindo o erro em metros. Veja
 [a avaliação](../docs/evaluation.pt-BR.md). Os casos são gerados pelo projeto, não são entregas reais.
 
+**Por que os exemplos não usam só ruído de curva do sino?** Porque o erro real do GPS não é tão bem-comportado: algumas
+leituras ficam muito longe (caudas pesadas) e a nuvem inteira pode ser puxada para um lado (viés), por exemplo entre prédios
+altos. Os 30 exemplos incluem os dois. O viés é o mais sério: nenhum solver o corrige só com os pontos, então o erro esperado
+o inclui. Veja [a avaliação](../docs/evaluation.pt-BR.md#por-que-os-exemplos-não-são-só-curva-do-sino).
+
 **O que significa O(n²)?** Que, ao dobrar a quantidade de pontos, o trabalho fica cerca de 4 vezes maior.

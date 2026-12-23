@@ -1,6 +1,7 @@
 package br.com.sf.geocoder.bootstrap
 
 import br.com.sf.geocoder.core.domain.model.Coordinate
+import br.com.sf.geocoder.core.domain.model.GeocoderProblem
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -69,6 +70,45 @@ class SampleProblemsTest {
 				.map { it.toDouble() }
 		val truth = Coordinate(lat, lng)
 		assertEquals(6, problem.points.count { metersBetween(it, truth) > 700.0 })
+	}
+
+	private fun truthOf(problem: GeocoderProblem) = SampleProblems.truthOf(problem.name)!!
+
+	@Test
+	fun `heavy tailed examples have more far away points than a bell curve of the same scale would give`() {
+		val problems = SampleProblems.synthetic().filter { "Heavy tails" in it.name }
+		assertEquals(3, problems.size)
+		problems.forEach { problem ->
+			val scale = Regex("""scale (\d+) m""").find(problem.name)!!.groupValues[1].toDouble()
+			val far = problem.points.count { metersBetween(it, truthOf(problem)) > 3 * scale }
+			// A bell curve with this scale puts about 1% of the points beyond 3x the scale (under one point in 40 to 60); Student's t puts 5% to 10%.
+			assertTrue(far >= 2, "${problem.name}: only $far points beyond ${3 * scale} m")
+		}
+	}
+
+	@Test
+	fun `biased examples are centered away from the truth`() {
+		val problem = SampleProblems.synthetic().first { "Fortaleza · Biased" in it.name }
+		val mean = Coordinate(problem.points.map { it.lat }.average(), problem.points.map { it.lng }.average())
+		assertTrue(metersBetween(mean, truthOf(problem)) in 12.0..18.0)
+	}
+
+	@Test
+	fun `a north-south example spreads along the north-south axis and a rotated one along its own direction`() {
+		val northSouth = SampleProblems.synthetic().first { "north-south" in it.name }
+		val truth = truthOf(northSouth)
+		val east = northSouth.points.map { metersBetween(Coordinate(truth.lat, it.lng), truth) }
+		val north = northSouth.points.map { metersBetween(Coordinate(it.lat, truth.lng), truth) }
+
+		fun rms(values: List<Double>) = kotlin.math.sqrt(values.map { it * it }.average())
+		assertTrue(rms(north) > 5 * rms(east), "north ${rms(north)} m, east ${rms(east)} m")
+
+		val diagonal = SampleProblems.synthetic().first { "Elongated avenue" in it.name }
+		val diagonalTruth = truthOf(diagonal)
+		val dx = diagonal.points.map { metersBetween(Coordinate(diagonalTruth.lat, it.lng), diagonalTruth) }
+		val dy = diagonal.points.map { metersBetween(Coordinate(it.lat, diagonalTruth.lng), diagonalTruth) }
+		// At 45 degrees the east and north spreads are alike.
+		assertTrue(rms(dx) / rms(dy) in 0.6..1.6, "east ${rms(dx)} m, north ${rms(dy)} m")
 	}
 
 	@Test

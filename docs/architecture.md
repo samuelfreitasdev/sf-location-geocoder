@@ -93,5 +93,5 @@ Address search uses OpenStreetMap's Nominatim, with no fixed country.
 
 ## Sample data
 
-With the `dev` profile, `SampleDataSeeder` creates 15 synthetic problems (the truth is in the name) and anonymized real
+With the `dev` profile, `SampleDataSeeder` creates 30 synthetic problems (the truth is in the name) and anonymized real
 problems from `sample/locations/locations.csv`. It is idempotent by name. It is off in production.
