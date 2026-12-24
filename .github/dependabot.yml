@@ -5,6 +5,8 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
     groups:
       gradle:
         patterns: [ "*" ]
@@ -14,14 +16,23 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
     groups:
       npm:
         patterns: [ "*" ]
+    ignore:
+      # openapi-typescript 7 declares a peer dependency on typescript 5, so typescript 7 breaks `npm install`.
+      # Remove this when openapi-typescript supports typescript 7.
+      - dependency-name: typescript
+        update-types: [ "version-update:semver-major" ]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: "chore(deps)"
     groups:
       actions:
         patterns: [ "*" ]
