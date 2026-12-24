@@ -23,6 +23,7 @@
     "Coordinate": ["lat", "lng"],
     "EvaluationReport": ["byCategory", "overall", "results"],
     "GeocoderProblem": ["id", "name", "points"],
+    "GeocoderProblemRequest": ["id", "name?", "points?"],
     "GeocoderRequest": ["problemId", "requestKey", "solver", "status"],
     "GeocoderSolution": ["isEmpty", "metrics?", "problem", "suggestedCoordinate"],
     "GeocoderSolutionRequest": ["solution", "solverKey?", "status"],
