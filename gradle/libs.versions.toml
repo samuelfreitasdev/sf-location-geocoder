@@ -3,7 +3,7 @@ kotlin = "2.5.0"
 kotlin-coroutines = "1.11.0"
 kotlin-logging = "8.0.7"
 junit = "6.1.3"
-spring-boot = "4.2.0"
+spring-boot = "4.2.1"
 spring-dependency = "1.1.7"
 spotless = "8.12.0"
 springdoc = "3.3.0"
@@ -14,12 +14,12 @@ springdoc = "3.3.0"
 
 
 jackson = "3.3.1"
-flyway = "13.14.0"
+flyway = "13.15.0"
 jooq = "3.21.10"
 camel = "4.24.0"
-hawtio = "5.3.0"
+hawtio = "5.4.0"
 postgres = "42.7.15"
-shedlock = "7.12.0"
+shedlock = "7.13.0"
 sfl4j = "2.0.20"
 gradle-jooq = "10.2.1"
 gradle-node = "7.1.0"
@@ -86,7 +86,7 @@ jooq-core = { module = "org.jooq:jooq", version.ref = "jooq" }
 jooq-kotlin = { module = "org.jooq:jooq-kotlin", version.ref = "jooq" }
 jooq-kotlin-coroutines = { module = "org.jooq:jooq-kotlin-coroutines", version.ref = "jooq" }
 pg-jdbc = { module = "org.postgresql:postgresql", version.ref = "postgres" }
-pg-r2dbc = { module = "org.postgresql:r2dbc-postgresql", version = "1.1.3.RELEASE" }
+pg-r2dbc = { module = "org.postgresql:r2dbc-postgresql", version = "1.1.4.RELEASE" }
 shedlock = { module = "net.javacrumbs.shedlock:shedlock-spring", version.ref = "shedlock" }
 shedlock-hazelcast = { module = "net.javacrumbs.shedlock:shedlock-provider-hazelcast4", version.ref = "shedlock" }
 
