@@ -34,8 +34,7 @@ previous events (GPS of past deliveries, geocoder answers, customer pins) to det
 ## Articles
 
 - [Estimating Location from Noisy GPS Coordinates](https://medium.com/@fresamuel/estimating-location-from-noisy-gps-coordinates-61ab94f1a281): the problem and the nine methods that solve it.
-- [Hexagonal Architecture in Kotlin: Pluggable Algorithms Behind a Pure Domain](https://medium.com/@fresamuel/hexagonal-architecture-in-kotlin-pluggable-algorithms-behind-a-pure-domain-bc4a704a5e4d): how the service is built so that a
-  method can be added without changing the domain.
+- [Hexagonal Architecture in Kotlin: Pluggable Algorithms Behind a Pure Domain](https://medium.com/@fresamuel/hexagonal-architecture-in-kotlin-pluggable-algorithms-behind-a-pure-domain-bc4a704a5e4d): how the service is built so that a method can be added without changing the domain.
 
 ## Features
 
