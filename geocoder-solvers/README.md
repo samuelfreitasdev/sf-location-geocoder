@@ -7,6 +7,8 @@ to choose among them.
 
 To start: [Fundamentals](FUNDAMENTALS.md) (shared calculations and an example with pictures) and [Interview summary](INTERVIEW.md).
 
+For an overview in article form, read [Estimating Location from Noisy GPS Coordinates](https://medium.com/@fresamuel/estimating-location-from-noisy-gps-coordinates-61ab94f1a281).
+
 ## What a solver receives and returns
 
 A **solver** is a method that answers one question: "given several coordinates recorded for the same place, where is the

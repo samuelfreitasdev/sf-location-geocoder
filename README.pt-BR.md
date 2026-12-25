@@ -31,6 +31,14 @@ o endereço em uma coordenada que não é precisa o bastante para entregar no lu
 usa o histórico de coordenadas de eventos anteriores (GPS de entregas passadas, respostas de geocodificadores, marcações
 de clientes) e determina uma coordenada precisa.
 
+## Artigos
+
+Publicados no Medium, em inglês.
+
+- [Estimating Location from Noisy GPS Coordinates](https://medium.com/@fresamuel/estimating-location-from-noisy-gps-coordinates-61ab94f1a281): o problema e os nove métodos que o resolvem.
+- [Hexagonal Architecture in Kotlin: Pluggable Algorithms Behind a Pure Domain](https://medium.com/@fresamuel/hexagonal-architecture-in-kotlin-pluggable-algorithms-behind-a-pure-domain-bc4a704a5e4d): como o serviço é montado para que
+  um método possa ser acrescentado sem mudar o domínio.
+
 ## Recursos
 
 - **Nove solvers** que rodam lado a lado no mesmo problema e são comparados no mapa, em tabela ou gráfico.
