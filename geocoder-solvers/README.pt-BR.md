@@ -7,6 +7,8 @@ métodos e como escolher entre eles.
 
 Para começar: [Fundamentos](FUNDAMENTALS.pt-BR.md) (contas comuns e exemplo com desenhos) e [Resumo para entrevista](INTERVIEW.pt-BR.md).
 
+Para uma visão geral em formato de artigo (em inglês), leia [Estimating Location from Noisy GPS Coordinates](https://medium.com/@fresamuel/estimating-location-from-noisy-gps-coordinates-61ab94f1a281).
+
 ## O que um solver recebe e devolve
 
 Um **solver** é um método para responder a uma pergunta: "dadas várias coordenadas anotadas para o mesmo lugar, onde o
