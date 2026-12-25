@@ -93,3 +93,108 @@ menor soma de distâncias, topo da montanha, e assim por diante). Os solvers com
 número de partida que faz o sorteio se repetir). Um teste automático confere esta tabela com o código.
 
 Para redesenhar as figuras: `python3 geocoder-solvers/diagrams/generate.py`.
+
+## Por que não usar só a média, a mediana ou a moda?
+
+São as três formas mais conhecidas de resumir vários valores em um. Elas são úteis (os solvers usam as ideias por trás
+delas), mas **sozinhas** falham em situações comuns de entrega. Os exemplos abaixo usam números inventados, em metros, e
+pequenos o bastante para conferir à mão.
+
+- **Média:** soma dos valores dividida pela quantidade.
+- **Mediana:** o valor do meio da lista ordenada (veja [Mediana](#mediana)). Com pontos no mapa, calcula-se uma para o `x`
+  e outra para o `y`, separadamente.
+- **Moda:** o valor que mais se repete.
+
+Nos exemplos em linha reta, pense em entregas ao longo de uma rua: só o `x` importa.
+
+### A média é puxada por um único erro
+
+No [exemplo comum](#o-exemplo-comum), cinco medições são boas e F é errada.
+
+```text
+média de x = (0 + 6 + 2 + 7 + 4 + 60) / 6 = 79 / 6 ≈ 13,2
+média de y = (0 + 2 + 7 + 8 + 4 + 40) / 6 = 61 / 6 ≈ 10,2
+
+x em ordem: 0, 2, 4, 6, 7, 60   → mediana = (4 + 6) / 2 = 5
+y em ordem: 0, 2, 4, 7, 8, 40   → mediana = (4 + 7) / 2 = 5,5
+```
+
+A média cai em `(13,2; 10,2)`, longe das cinco medições boas. A mediana, `(5; 5,5)`, fica no meio delas. Aqui a mediana
+resolve e a média não.
+
+### A média inventa um lugar entre duas entradas
+
+Um shopping tem a entrada A perto de `x = 0` e a entrada B perto de `x = 100`. Foram três entregas em A e duas em B:
+`0, 1, 2, 100, 101`.
+
+```text
+média   = (0 + 1 + 2 + 100 + 101) / 5 = 204 / 5 = 40,8
+mediana = valor do meio de 0, 1, 2, 100, 101 = 2
+```
+
+Ninguém entregou perto de `40,8`: a entrega mais próxima está a 38,8 m. Pode ser uma parede ou um lugar sem acesso. A
+mediana fica em A, o grupo maior.
+
+### A mediana também cai no vazio
+
+**Com os grupos empatados**, o "meio" fica entre eles. Em `0, 1, 100, 101`:
+
+```text
+mediana = (1 + 100) / 2 = 50,5
+```
+
+**Em duas dimensões, mesmo com quantidade ímpar.** Três entregas em `(0, 50)`, `(50, 0)` e `(100, 100)`:
+
+```text
+x em ordem: 0, 50, 100   → mediana = 50
+y em ordem: 0, 50, 100   → mediana = 50
+```
+
+A resposta, `(50, 50)`, pega o `x` de uma entrega e o `y` de outra. Nenhuma entrega foi ali: a mais próxima está a 50 m.
+
+### A moda quase nunca existe em coordenadas
+
+O GPS quase nunca repete exatamente o mesmo número. No exemplo comum, os valores de `x` são `0, 6, 2, 7, 4, 60`: cada um
+aparece uma vez, e não há moda.
+
+A saída usual é dividir a rua em trechos e contar quantas entregas caem em cada um. Mas a resposta passa a depender de
+onde os cortes são feitos. Entregas em `8, 9, 11, 12, 40, 41, 42`, com trechos de 10 m:
+
+| Trecho | Entregas | Quantidade |
+|---|---|--:|
+| de 0 até antes de 10 | 8, 9 | 2 |
+| de 10 até antes de 20 | 11, 12 | 2 |
+| de 40 até antes de 50 | 40, 41, 42 | 3 |
+
+A moda escolhe o trecho dos 40 m, com 3 entregas. Mas há **quatro** entregas juntas perto de `10`: o corte partiu o grupo
+maior ao meio.
+
+### A moda ignora os outros locais
+
+Com 51 entregas na entrada A e 49 na B, a resposta é A, e nada avisa que B existe. Se chegarem mais três entregas em B
+(51 contra 52), a resposta pula 100 m de uma vez.
+
+### Nenhuma das três sabe qual é o lugar certo
+
+Se a porta fica em `x = 0`, mas o motorista costuma marcar a entrega no estacionamento, perto de `x = 80`, teremos, por
+exemplo, `0, 1, 80, 81, 82`:
+
+```text
+média   = (0 + 1 + 80 + 81 + 82) / 5 = 244 / 5 = 48,8
+mediana = 80
+moda (contando por trechos de 10 m) = perto de 80, onde há mais entregas
+```
+
+A média cai no meio do caminho, e as outras duas apontam o estacionamento. Os dados dizem onde as entregas foram
+**marcadas**, não onde deveriam ser. Nenhum solver deste projeto corrige isso sozinho (veja os casos enviesados na
+[avaliação](../docs/evaluation.pt-BR.md)).
+
+### O que o projeto faz no lugar
+
+| Problema | Ideia usada | Onde | O que continua sem resolver |
+|---|---|---|---|
+| média puxada por erros | achar o ponto com a menor soma de distâncias (mediana geométrica) | [GeoMedian](geocoder-geomedian-solver/README.pt-BR.md) | com grupos empatados, pode parar entre eles |
+| moda depende dos cortes | somar um "sino" sobre cada ponto e subir até o topo mais alto, sem trechos | [KDE](geocoder-kde-solver/README.pt-BR.md) | a largura do sino precisa ser escolhida; responde só um topo |
+| vários locais | separar os pontos em grupos e usar o maior | [DBSCAN](geocoder-dbscan-solver/README.pt-BR.md) | responde só o maior grupo |
+
+Nenhum deles sabe se o ponto é acessível: para isso seria preciso um mapa, com ruas e entradas.
