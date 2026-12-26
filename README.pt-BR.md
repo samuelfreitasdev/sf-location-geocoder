@@ -2,6 +2,8 @@
 
 # Motor de Inferência de Geocodificação
 
+[![CI](https://github.com/samuelfreitasdev/sf-location-geocoder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuelfreitasdev/sf-location-geocoder/actions/workflows/ci.yml)
+
 Estima onde um lugar realmente fica a partir de um histórico de coordenadas ruidosas. Kotlin + Spring Boot (WebFlux) +
 Apache Camel + jOOQ, com um cliente web em Vue 3.
 

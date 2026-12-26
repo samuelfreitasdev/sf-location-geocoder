@@ -2,6 +2,8 @@
 
 # Smart Geocoder Inference Engine
 
+[![CI](https://github.com/samuelfreitasdev/sf-location-geocoder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuelfreitasdev/sf-location-geocoder/actions/workflows/ci.yml)
+
 Estimate where a place really is from a history of noisy coordinates. Kotlin + Spring Boot (WebFlux) + Apache Camel +
 jOOQ, with a Vue 3 web client.
 
