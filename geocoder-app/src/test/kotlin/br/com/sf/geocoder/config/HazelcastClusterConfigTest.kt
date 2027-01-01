@@ -10,18 +10,25 @@ import java.io.File
 
 /** The cluster of compose.yaml has its own copy of the Hazelcast configuration: this keeps it from falling behind. */
 class HazelcastClusterConfigTest {
-	private val single = load("src/main/resources/hazelcast.yaml")
-	private val cluster = load("../docker/hazelcast-cluster.yaml")
+	private val singleFile = File("src/main/resources/hazelcast.yaml")
+	private val clusterFile = File("../docker/hazelcast-cluster.yaml")
+	private val single = load(singleFile)
+	private val cluster = load(clusterFile)
 
-	private fun load(path: String): Config = YamlConfigBuilder(File(path).inputStream()).build()
+	private fun load(file: File): Config = YamlConfigBuilder(file.inputStream()).build()
 
-	private fun serializers(config: Config) =
-		config.serializationConfig.compactSerializationConfig.serializerClassNames
+	// read from the text: Hazelcast does not give public access to the configured class names
+	private fun serializers(file: File) =
+		file
+			.readLines()
+			.map { it.trim() }
+			.filter { it.startsWith("- serializer:") }
 			.toSet()
 
 	@Test
 	fun `the cluster serializes the same messages as a single instance`() {
-		assertEquals(serializers(single), serializers(cluster))
+		assertTrue(serializers(singleFile).isNotEmpty())
+		assertEquals(serializers(singleFile), serializers(clusterFile))
 		assertEquals(single.clusterName, cluster.clusterName)
 		assertEquals(single.instanceName, cluster.instanceName)
 	}
