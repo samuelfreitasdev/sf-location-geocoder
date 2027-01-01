@@ -3,6 +3,8 @@ package br.com.sf.geocoder.controller
 import br.com.sf.geocoder.core.domain.model.Coordinate
 import br.com.sf.geocoder.core.domain.model.GeocoderProblem
 import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
@@ -126,6 +128,40 @@ class ProblemControllerTest {
 			.expectBody()
 			.jsonPath("$.content")
 			.isEmpty
+	}
+
+	@Test
+	fun `copy answers 201 with the new problem`() {
+		val source = `try to submit the problem`(`given a problem`())
+
+		val copy =
+			webTestClient
+				.post()
+				.uri("/api/problems/${source.id}/copy")
+				.bodyValue(GeocoderProblem(source.id, "Copy", source.points))
+				.exchange()
+				.expectStatus()
+				.isCreated
+				.returnResult<GeocoderProblem>()
+				.responseBody
+				.blockFirst()!!
+
+		assertNotEquals(source.id, copy.id)
+		assertEquals("Copy", copy.name)
+		`try to get the problem`(copy)
+		`try to delete the problem`(copy)
+		`try to delete the problem`(source)
+	}
+
+	@Test
+	fun `copy answers 404 for a problem that does not exist`() {
+		webTestClient
+			.post()
+			.uri("/api/problems/999999/copy")
+			.bodyValue(`given a problem`())
+			.exchange()
+			.expectStatus()
+			.isNotFound
 	}
 
 	private fun `given a problem`(): GeocoderProblem =

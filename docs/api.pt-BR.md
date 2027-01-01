@@ -29,7 +29,7 @@ Leia antes das tabelas.
 | GET | `/api/problems/{id}` | Um problema com seus pontos |
 | POST | `/api/problems` | Cria (201) |
 | PUT | `/api/problems/{id}/update` | Atualiza (404 quando o problema não existe) |
-| POST | `/api/problems/{id}/copy` | Copia |
+| POST | `/api/problems/{id}/copy` | Cria um problema com o corpo enviado, como cópia de `{id}`, e o devolve (201); 404 quando `{id}` não existe |
 | DELETE | `/api/problems/{id}` | Remove (e suas execuções) |
 | GET | `/api/problems/{id}/recommendation` | Solver sugerido para o formato dos pontos |
 

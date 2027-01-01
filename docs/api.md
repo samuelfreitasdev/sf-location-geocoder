@@ -29,7 +29,7 @@ Read this before the tables.
 | GET | `/api/problems/{id}` | One problem with its points |
 | POST | `/api/problems` | Create (201) |
 | PUT | `/api/problems/{id}/update` | Update (404 when the problem does not exist) |
-| POST | `/api/problems/{id}/copy` | Copy |
+| POST | `/api/problems/{id}/copy` | Create a new problem from the body, as a copy of `{id}`; returns it (201), or 404 when `{id}` does not exist |
 | DELETE | `/api/problems/{id}` | Delete (and its runs) |
 | GET | `/api/problems/{id}/recommendation` | Solver suggested for the shape of the points |
 

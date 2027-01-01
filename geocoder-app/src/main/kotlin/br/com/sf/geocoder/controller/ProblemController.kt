@@ -71,14 +71,15 @@ class ProblemController(
 			}
 	}
 
+	@ResponseStatus(HttpStatus.CREATED)
 	@PostMapping("/{id}/copy", produces = [MediaType.APPLICATION_JSON_VALUE])
 	suspend fun copy(
 		@PathVariable id: Long,
 		@RequestBody problem: GeocoderProblem,
-	): ResponseEntity<Void> =
-		repo
-			.create(problem)
-			.let { ResponseEntity.ok().build() }
+	): ResponseEntity<GeocoderProblem> {
+		repo.getById(id) ?: return ResponseEntity.notFound().build()
+		return ResponseEntity(repo.create(problem), HttpStatus.CREATED)
+	}
 
 	@PutMapping("/{id}/update", produces = [MediaType.APPLICATION_JSON_VALUE])
 	suspend fun update(
