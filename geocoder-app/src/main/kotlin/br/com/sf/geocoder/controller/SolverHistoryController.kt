@@ -35,7 +35,7 @@ class SolverHistoryController(
 		geocoderSolutionPort
 			.currentSolution(problemId)
 			.let {
-				ResponseEntity.ok(it)
+				if (it == Coordinate.EMPTY) ResponseEntity.notFound().build() else ResponseEntity.ok(it)
 			}
 
 	/** Latest result (coordinate + metrics) of every solver that has run for the problem, to compare solvers. */
