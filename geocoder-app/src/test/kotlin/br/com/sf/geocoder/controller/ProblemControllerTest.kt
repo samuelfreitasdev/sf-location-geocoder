@@ -93,6 +93,41 @@ class ProblemControllerTest {
 		`try to delete the problem`(created)
 	}
 
+	@Test
+	fun `list rejects a negative page or a size below one`() {
+		listOf("page=-1", "size=0", "size=-1").forEach { query ->
+			webTestClient
+				.get()
+				.uri("/api/problems?$query")
+				.exchange()
+				.expectStatus()
+				.isBadRequest
+		}
+	}
+
+	@Test
+	fun `list caps the page size and survives a huge page number`() {
+		webTestClient
+			.get()
+			.uri("/api/problems?size=1000000")
+			.exchange()
+			.expectStatus()
+			.isOk
+			.expectBody()
+			.jsonPath("$.size")
+			.isEqualTo(100)
+
+		webTestClient
+			.get()
+			.uri("/api/problems?page=${Int.MAX_VALUE}&size=100")
+			.exchange()
+			.expectStatus()
+			.isOk
+			.expectBody()
+			.jsonPath("$.content")
+			.isEmpty
+	}
+
 	private fun `given a problem`(): GeocoderProblem =
 		GeocoderProblem(
 			0L,
