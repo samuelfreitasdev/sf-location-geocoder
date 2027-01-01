@@ -106,6 +106,9 @@ class ProblemController(
 			.let { ResponseEntity.ok().build() }
 
 	private fun validate(problem: GeocoderProblem) {
+		if (problem.name.isBlank() || problem.points.isEmpty()) {
+			throw ResponseStatusException(HttpStatus.BAD_REQUEST, "name and points must not be empty")
+		}
 		// the column limit counts characters, not UTF-16 units
 		if (problem.name.codePointCount(0, problem.name.length) > MAX_NAME_LENGTH) {
 			throw ResponseStatusException(HttpStatus.BAD_REQUEST, "name must have at most $MAX_NAME_LENGTH characters")

@@ -70,10 +70,12 @@ class ProblemControllerTest {
 	}
 
 	@Test
-	fun `a long name or a coordinate out of range answers 400`() {
+	fun `an invalid problem answers 400`() {
 		val created = `try to submit the problem`(`given a problem`())
 		listOf(
 			GeocoderProblem(0, "x".repeat(101), created.points),
+			GeocoderProblem(0, " ", created.points),
+			GeocoderProblem(0, "No points", emptyList()),
 			GeocoderProblem(0, "Latitude", listOf(Coordinate(90.5, 0.0))),
 			GeocoderProblem(0, "Longitude", listOf(Coordinate(0.0, -180.5))),
 		).forEach { invalid ->

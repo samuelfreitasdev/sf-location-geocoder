@@ -27,7 +27,7 @@ Leia antes das tabelas.
 |---|---|---|
 | GET | `/api/problems?page=0&size=25&q=` | Lista paginada de resumos; `q` filtra pelo prefixo do nome. `page` negativa ou `size` menor que 1 respondem 400; `size` acima de 100 vale 100 |
 | GET | `/api/problems/{id}` | Um problema com seus pontos |
-| POST | `/api/problems` | Cria (201). Aqui, na atualização e na cópia, nome com mais de 100 caracteres ou ponto fora de latitude ±90 / longitude ±180 responde 400 |
+| POST | `/api/problems` | Cria (201). Aqui, na atualização e na cópia, nome vazio ou com mais de 100 caracteres, lista de pontos vazia ou ponto fora de latitude ±90 / longitude ±180 responde 400 |
 | PUT | `/api/problems/{id}/update` | Atualiza (404 quando o problema não existe) |
 | POST | `/api/problems/{id}/copy` | Cria um problema com o corpo enviado, como cópia de `{id}`, e o devolve (201); 404 quando `{id}` não existe |
 | DELETE | `/api/problems/{id}` | Remove (e suas execuções) |
