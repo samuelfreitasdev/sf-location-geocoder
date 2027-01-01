@@ -43,8 +43,9 @@ class SampleDataSeederTest {
 		override suspend fun update(
 			id: Long,
 			problem: GeocoderProblem,
-		) {
+		): Boolean {
 			stored.replaceAll { if (it.id == id) problem.copy(id = id) else it }
+			return stored.any { it.id == id }
 		}
 	}
 

@@ -74,9 +74,11 @@ class ProblemController(
 		@PathVariable id: Long,
 		@RequestBody problem: GeocoderProblem,
 	): ResponseEntity<Void> =
-		repo
-			.update(id, problem)
-			.let { ResponseEntity.ok().build() }
+		if (repo.update(id, problem)) {
+			ResponseEntity.ok().build()
+		} else {
+			ResponseEntity.notFound().build()
+		}
 
 	@DeleteMapping("/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])
 	suspend fun remove(

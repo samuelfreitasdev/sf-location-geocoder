@@ -112,16 +112,16 @@ class GeocoderProblemJooqAdapter(
 	override suspend fun update(
 		id: Long,
 		problem: GeocoderProblem,
-	) {
+	): Boolean {
 		val now = Instant.now()
 
-		dsl
+		return dsl
 			.update(GEOCODER_PROBLEM)
 			.set(GEOCODER_PROBLEM.NAME, problem.name)
 			.set(GEOCODER_PROBLEM.POINTS, JSON.json(mapper.toJson(problem.points)))
 			.set(GEOCODER_PROBLEM.UPDATED_AT, now)
 			.where(GEOCODER_PROBLEM.ID.eq(id))
-			.awaitSingle()
+			.awaitSingle() > 0
 	}
 
 	private fun toProblem(p: GeocoderProblemRecord): GeocoderProblem =

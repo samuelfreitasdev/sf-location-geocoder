@@ -28,7 +28,7 @@ Leia antes das tabelas.
 | GET | `/api/problems?page=0&size=25&q=` | Lista paginada de resumos; `q` filtra pelo prefixo do nome |
 | GET | `/api/problems/{id}` | Um problema com seus pontos |
 | POST | `/api/problems` | Cria (201) |
-| PUT | `/api/problems/{id}/update` | Atualiza |
+| PUT | `/api/problems/{id}/update` | Atualiza (404 quando o problema não existe) |
 | POST | `/api/problems/{id}/copy` | Copia |
 | DELETE | `/api/problems/{id}` | Remove (e suas execuções) |
 | GET | `/api/problems/{id}/recommendation` | Solver sugerido para o formato dos pontos |

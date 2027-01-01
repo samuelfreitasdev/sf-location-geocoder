@@ -28,7 +28,7 @@ Read this before the tables.
 | GET | `/api/problems?page=0&size=25&q=` | Paged list of summaries; `q` filters by name prefix |
 | GET | `/api/problems/{id}` | One problem with its points |
 | POST | `/api/problems` | Create (201) |
-| PUT | `/api/problems/{id}/update` | Update |
+| PUT | `/api/problems/{id}/update` | Update (404 when the problem does not exist) |
 | POST | `/api/problems/{id}/copy` | Copy |
 | DELETE | `/api/problems/{id}` | Delete (and its runs) |
 | GET | `/api/problems/{id}/recommendation` | Solver suggested for the shape of the points |

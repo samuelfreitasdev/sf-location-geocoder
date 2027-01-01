@@ -59,6 +59,40 @@ class ProblemControllerTest {
 		`try to delete the problem`(problemCreated)
 	}
 
+	@Test
+	fun `update answers 404 for a problem that does not exist`() {
+		webTestClient
+			.put()
+			.uri("/api/problems/999999/update")
+			.bodyValue(`given a problem`())
+			.exchange()
+			.expectStatus()
+			.isNotFound
+	}
+
+	@Test
+	fun `update saves an existing problem`() {
+		val created = `try to submit the problem`(`given a problem`())
+
+		webTestClient
+			.put()
+			.uri("/api/problems/${created.id}/update")
+			.bodyValue(GeocoderProblem(created.id, "Renamed", created.points))
+			.exchange()
+			.expectStatus()
+			.isOk
+
+		webTestClient
+			.get()
+			.uri("/api/problems/${created.id}")
+			.exchange()
+			.expectBody()
+			.jsonPath("$.name")
+			.isEqualTo("Renamed")
+
+		`try to delete the problem`(created)
+	}
+
 	private fun `given a problem`(): GeocoderProblem =
 		GeocoderProblem(
 			0L,

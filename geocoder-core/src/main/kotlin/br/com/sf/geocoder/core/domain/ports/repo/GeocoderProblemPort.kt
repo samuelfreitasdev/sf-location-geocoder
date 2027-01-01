@@ -19,8 +19,9 @@ interface GeocoderProblemPort {
 
 	suspend fun deleteById(problemId: Long)
 
+	/** @return false when there is no problem with that id */
 	suspend fun update(
 		id: Long,
 		problem: GeocoderProblem,
-	)
+	): Boolean
 }
