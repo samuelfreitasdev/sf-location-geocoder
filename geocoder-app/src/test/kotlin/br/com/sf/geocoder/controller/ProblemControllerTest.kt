@@ -60,6 +60,40 @@ class ProblemControllerTest {
 	}
 
 	@Test
+	fun `update answers 404 for a problem that does not exist`() {
+		webTestClient
+			.put()
+			.uri("/api/problems/999999/update")
+			.bodyValue(`given a problem`())
+			.exchange()
+			.expectStatus()
+			.isNotFound
+	}
+
+	@Test
+	fun `update saves an existing problem`() {
+		val created = `try to submit the problem`(`given a problem`())
+
+		webTestClient
+			.put()
+			.uri("/api/problems/${created.id}/update")
+			.bodyValue(GeocoderProblem(created.id, "Renamed", created.points))
+			.exchange()
+			.expectStatus()
+			.isOk
+
+		webTestClient
+			.get()
+			.uri("/api/problems/${created.id}")
+			.exchange()
+			.expectBody()
+			.jsonPath("$.name")
+			.isEqualTo("Renamed")
+
+		`try to delete the problem`(created)
+	}
+
+	@Test
 	fun `list rejects a negative page or a size below one`() {
 		listOf("page=-1", "size=0", "size=-1").forEach { query ->
 			webTestClient
