@@ -47,8 +47,8 @@ Read this before the tables.
 |---|---|---|
 | GET | `/api/solver/solver-names` | Names of the available solvers |
 | POST | `/api/solver/{id}/solve/{solverName}` | Enqueue a run; returns the `SolverStatus` |
-| POST | `/api/solver/{id}/terminate` | Stop the current run |
-| POST | `/api/solver/{id}/clean` | Stop and clear the current solution |
+| POST | `/api/solver/{id}/terminate` | Stop every queued or running solver of the problem |
+| POST | `/api/solver/{id}/clean` | Stop them and clear the result of every solver |
 | GET | `/api/solver/{id}/solution` | Current solution (`solution`, `status`, `solverKey`); 404 when there is none |
 
 ```json

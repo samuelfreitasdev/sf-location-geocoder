@@ -47,8 +47,8 @@ Leia antes das tabelas.
 |---|---|---|
 | GET | `/api/solver/solver-names` | Nomes dos solvers disponíveis |
 | POST | `/api/solver/{id}/solve/{solverName}` | Enfileira uma execução; devolve o `SolverStatus` |
-| POST | `/api/solver/{id}/terminate` | Interrompe a execução corrente |
-| POST | `/api/solver/{id}/clean` | Interrompe e limpa a solução corrente |
+| POST | `/api/solver/{id}/terminate` | Interrompe todos os solvers do problema na fila ou em execução |
+| POST | `/api/solver/{id}/clean` | Interrompe e apaga o resultado de todos os solvers |
 | GET | `/api/solver/{id}/solution` | Solução corrente (`solution`, `status`, `solverKey`); 404 se não houver |
 
 ```json
