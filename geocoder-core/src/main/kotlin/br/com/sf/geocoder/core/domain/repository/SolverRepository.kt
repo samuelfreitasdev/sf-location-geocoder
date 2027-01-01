@@ -7,6 +7,7 @@ import br.com.sf.geocoder.core.domain.model.SolverStatus
 import br.com.sf.geocoder.core.domain.ports.repo.GeocoderProblemPort
 import br.com.sf.geocoder.core.domain.ports.repo.GeocoderRequestPort
 import br.com.sf.geocoder.core.domain.ports.repo.GeocoderSolutionPort
+import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
 class SolverRepository(
@@ -21,6 +22,8 @@ class SolverRepository(
 		vrpSolverRequestPort.createRequest(
 			GeocoderRequest(UUID.randomUUID(), problemId, solverName, SolverStatus.ENQUEUED),
 		)
+
+	fun solverRequests(problemId: Long): Flow<GeocoderRequest> = vrpSolverRequestPort.requestsByProblemId(problemId)
 
 	suspend fun currentSolverRequest(problemId: Long): GeocoderRequest? = vrpSolverRequestPort.currentSolverRequest(problemId)
 

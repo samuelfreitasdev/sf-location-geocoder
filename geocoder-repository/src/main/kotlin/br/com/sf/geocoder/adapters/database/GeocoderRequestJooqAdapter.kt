@@ -4,11 +4,12 @@ import br.com.sf.geocoder.core.domain.model.GeocoderRequest
 import br.com.sf.geocoder.core.domain.model.SolverStatus
 import br.com.sf.geocoder.core.domain.ports.repo.GeocoderRequestPort
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.reactive.awaitFirstOrNull
 import kotlinx.coroutines.reactive.awaitSingle
 import org.jooq.DSLContext
+import org.jooq.generated.tables.records.GeocoderSolverRequestRecord
 import org.jooq.generated.tables.references.GEOCODER_SOLVER_REQUEST
 import java.time.Duration
 import java.time.Instant
@@ -59,14 +60,7 @@ class GeocoderRequestJooqAdapter(
 			.orderBy(GEOCODER_SOLVER_REQUEST.UPDATED_AT.desc())
 			.limit(1)
 			.awaitFirstOrNull()
-			?.let {
-				GeocoderRequest(
-					requestKey = it.requestKey,
-					problemId = it.problemId,
-					solver = it.solver,
-					status = SolverStatus.valueOf(it.status),
-				)
-			}
+			?.toRequest()
 
 	override suspend fun currentSolverRequest(solverKey: UUID): GeocoderRequest? =
 		dsl
@@ -75,14 +69,15 @@ class GeocoderRequestJooqAdapter(
 			.orderBy(GEOCODER_SOLVER_REQUEST.UPDATED_AT.desc())
 			.limit(1)
 			.awaitFirstOrNull()
-			?.let {
-				GeocoderRequest(
-					requestKey = it.requestKey,
-					problemId = it.problemId,
-					solver = it.solver,
-					status = SolverStatus.valueOf(it.status),
-				)
-			}
+			?.toRequest()
+
+	override fun requestsByProblemId(problemId: Long): Flow<GeocoderRequest> =
+		dsl
+			.selectFrom(GEOCODER_SOLVER_REQUEST)
+			.where(GEOCODER_SOLVER_REQUEST.PROBLEM_ID.eq(problemId))
+			.orderBy(GEOCODER_SOLVER_REQUEST.CREATED_AT)
+			.asFlow()
+			.map { it.toRequest() }
 
 	override fun requestsByProblemIdAndSolverName(
 		problemId: Long,
@@ -94,12 +89,13 @@ class GeocoderRequestJooqAdapter(
 			.and(GEOCODER_SOLVER_REQUEST.SOLVER.eq(solverName))
 			.orderBy(GEOCODER_SOLVER_REQUEST.CREATED_AT)
 			.asFlow()
-			.map {
-				GeocoderRequest(
-					requestKey = it.requestKey,
-					problemId = it.problemId,
-					solver = it.solver,
-					status = SolverStatus.valueOf(it.status),
-				)
-			}
+			.map { it.toRequest() }
+
+	private fun GeocoderSolverRequestRecord.toRequest() =
+		GeocoderRequest(
+			requestKey = requestKey,
+			problemId = problemId,
+			solver = solver,
+			status = SolverStatus.valueOf(status),
+		)
 }

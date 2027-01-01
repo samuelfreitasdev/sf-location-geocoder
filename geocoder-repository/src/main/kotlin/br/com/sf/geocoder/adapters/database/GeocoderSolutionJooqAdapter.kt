@@ -110,7 +110,7 @@ class GeocoderSolutionJooqAdapter(
 		metrics: SolverMetrics?,
 	): GeocoderSolutionRequest {
 		val now = Instant.now()
-		val jsonCoordinate = if (clear) JSON.json("[]") else JSON.json(serde.toJson(coordinate))
+		val jsonCoordinate = JSON.json(serde.toJson(if (clear) Coordinate.EMPTY else coordinate))
 		val jsonMetrics = if (clear || metrics == null) null else JSON.json(serde.toJson(metrics))
 
 		return dsl.transactionCoroutine { trx ->

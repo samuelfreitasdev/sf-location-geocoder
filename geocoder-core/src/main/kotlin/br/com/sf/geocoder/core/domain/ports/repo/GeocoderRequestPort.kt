@@ -14,6 +14,9 @@ interface GeocoderRequestPort {
 
 	suspend fun currentSolverRequest(solverKey: UUID): GeocoderRequest?
 
+	/** Every request of the problem, oldest first. */
+	fun requestsByProblemId(problemId: Long): Flow<GeocoderRequest>
+
 	fun requestsByProblemIdAndSolverName(
 		problemId: Long,
 		solverName: String,

@@ -44,7 +44,7 @@ class SolverController(
 	suspend fun terminate(
 		@PathVariable id: Long,
 	): ResponseEntity<SolverStatus> {
-		solverService.currentSolutionRequest(id)?.also { it.solverKey?.also { key -> solverService.terminate(key) } }
+		solverService.terminate(id)
 		return ResponseEntity.ok(solverService.showStatus(id))
 	}
 
@@ -52,7 +52,7 @@ class SolverController(
 	suspend fun clear(
 		@PathVariable id: Long,
 	): ResponseEntity<SolverStatus> {
-		solverService.currentSolutionRequest(id)?.also { it.solverKey?.also { key -> solverService.clear(key) } }
+		solverService.clear(id)
 		return ResponseEntity.ok(solverService.showStatus(id))
 	}
 
