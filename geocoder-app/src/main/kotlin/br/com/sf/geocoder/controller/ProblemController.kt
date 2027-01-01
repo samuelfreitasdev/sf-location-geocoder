@@ -20,21 +20,32 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.server.ResponseStatusException
 
 @RestController
 @RequestMapping("/api/problems")
 class ProblemController(
 	val repo: GeocoderProblemPort,
 ) {
+	private companion object {
+		const val MAX_PAGE_SIZE = 100
+	}
+
 	@GetMapping("", produces = [MediaType.APPLICATION_JSON_VALUE])
 	suspend fun index(
 		@RequestParam("page", defaultValue = "0") page: Int,
 		@RequestParam("size", defaultValue = "25") size: Int,
 		@RequestParam("q", defaultValue = "") q: String,
 	): Page<GeocoderSummary> {
+		if (page < 0 || size < 1) {
+			throw ResponseStatusException(HttpStatus.BAD_REQUEST, "page must be at least 0 and size at least 1")
+		}
+		val pageSize = size.coerceAtMost(MAX_PAGE_SIZE)
+		// Long arithmetic: a huge page number must not overflow into a negative offset
+		val offset = (page.toLong() * pageSize).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
 		val count = repo.count(q)
-		val problems = repo.findAll(q, page * size, size).toList()
-		return PageImpl(problems, PageRequest.of(page, size), count)
+		val problems = repo.findAll(q, offset, pageSize).toList()
+		return PageImpl(problems, PageRequest.of(page, pageSize), count)
 	}
 
 	@GetMapping("/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])

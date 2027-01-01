@@ -25,7 +25,7 @@ Leia antes das tabelas.
 
 | Método | Rota | Descrição |
 |---|---|---|
-| GET | `/api/problems?page=0&size=25&q=` | Lista paginada de resumos; `q` filtra pelo prefixo do nome |
+| GET | `/api/problems?page=0&size=25&q=` | Lista paginada de resumos; `q` filtra pelo prefixo do nome. `page` negativa ou `size` menor que 1 respondem 400; `size` acima de 100 vale 100 |
 | GET | `/api/problems/{id}` | Um problema com seus pontos |
 | POST | `/api/problems` | Cria (201) |
 | PUT | `/api/problems/{id}/update` | Atualiza |
