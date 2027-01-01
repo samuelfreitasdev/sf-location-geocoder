@@ -16,7 +16,7 @@
 
 - JUnit 5; domínio testado sem Spring (ver `SolverManagerTest` + `FakeSolver` com `META-INF/services` em
   `src/test/resources`).
-- Integração: `@SpringBootTest(RANDOM_PORT)` + `WebTestClient` + Testcontainers PostgreSQL (`postgres:15-alpine`).
+- Integração: `@SpringBootTest(RANDOM_PORT)` + `WebTestClient` + o PostgreSQL de `localhost:5432` (`docker compose up -d db`; no CI, um service).
 - Coroutines: `kotlinx-coroutines-test` (`runTest`).
 - Todo bug corrigido ganha teste que o reproduz.
 

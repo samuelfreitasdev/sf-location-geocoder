@@ -47,7 +47,6 @@ dependencies {
 	testImplementation(libs.kotlin.coroutines.test)
 	testImplementation(libs.bundles.spring.test)
 	testImplementation(libs.bundles.junit)
-	testImplementation(libs.bundles.testcontainers)
 }
 
 tasks {

@@ -1,8 +1,6 @@
 package br.com.sf.geocoder.contract
 
-import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.extension.ExtendWith
@@ -11,7 +9,6 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient
 import org.springframework.test.context.junit.jupiter.SpringExtension
 import org.springframework.test.web.reactive.server.WebTestClient
-import org.testcontainers.containers.PostgreSQLContainer
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import java.io.File
@@ -34,28 +31,8 @@ import java.io.File
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ApiContractTest {
 	companion object {
-		private val postgres: PostgreSQLContainer<*> =
-			PostgreSQLContainer<Nothing>("postgres:15-alpine")
-				.apply {
-					withDatabaseName("sf-location-geocoder")
-					withUsername("postgres")
-					withPassword("postgres")
-				}
-
 		private val contractFile = File("../geocoder-webcli/src/api/contract.json")
 		private val methods = listOf("get", "put", "post", "delete", "patch")
-
-		@JvmStatic
-		@BeforeAll
-		fun beforeAll() {
-			postgres.start()
-		}
-
-		@JvmStatic
-		@AfterAll
-		fun afterAll() {
-			postgres.stop()
-		}
 	}
 
 	@Autowired

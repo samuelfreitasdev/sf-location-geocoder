@@ -34,7 +34,7 @@ docker compose up -d db            # PostgreSQL local (db sf-location-geocoder, 
 ./gradlew spotlessApply            # formata (ktlint, .editorconfig na raiz) — rodar antes de commitar
 ./gradlew spotlessCheck            # verifica formatação
 ./gradlew :geocoder-core:test      # testes do domínio (rápidos, sem infra)
-./gradlew :geocoder-app:test       # testes de integração (Testcontainers => precisa de Docker)
+./gradlew :geocoder-app:test       # testes de integração (precisa do PostgreSQL local, na porta 5432)
 ./gradlew :geocoder-repository:generateJooq   # regenera classes jOOQ (flywayMigrate antes; precisa do Postgres)
 ```
 

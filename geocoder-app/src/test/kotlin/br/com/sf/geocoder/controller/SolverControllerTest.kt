@@ -4,9 +4,7 @@ import br.com.sf.geocoder.core.domain.model.Coordinate
 import br.com.sf.geocoder.core.domain.model.GeocoderProblem
 import br.com.sf.geocoder.core.domain.model.GeocoderSolutionRequest
 import br.com.sf.geocoder.core.domain.model.SolverStatus
-import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
@@ -17,7 +15,6 @@ import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTest
 import org.springframework.test.context.junit.jupiter.SpringExtension
 import org.springframework.test.web.reactive.server.WebTestClient
 import org.springframework.test.web.reactive.server.returnResult
-import org.testcontainers.containers.PostgreSQLContainer
 import java.time.Duration
 import java.util.Collections.singletonList
 
@@ -29,28 +26,6 @@ import java.util.Collections.singletonList
 )
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class SolverControllerTest {
-	companion object {
-		val postgres: PostgreSQLContainer<*> =
-			PostgreSQLContainer<Nothing>("postgres:15-alpine")
-				.apply {
-					withDatabaseName("sf-location-geocoder")
-					withUsername("postgres")
-					withPassword("postgres")
-				}
-
-		@JvmStatic
-		@BeforeAll
-		fun beforeAll() {
-			postgres.start()
-		}
-
-		@JvmStatic
-		@AfterAll
-		fun afterAll() {
-			postgres.stop()
-		}
-	}
-
 	@Autowired
 	lateinit var webTestClient: WebTestClient
 
