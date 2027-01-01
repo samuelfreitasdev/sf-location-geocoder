@@ -5,10 +5,6 @@ spring:
   jooq:
     sql-dialect: POSTGRES
     bind-offset-date-time-type: false
-  sql:
-    init:
-      mode: always
-      data-locations: classpath*:db/data-pg.sql
   data:
     r2dbc:
       repositories:
@@ -17,8 +13,6 @@ spring:
     url: '@db.url@'
     username: '@db.user@'
     password: '@db.password@'
-  flyway:
-    enabled: false
   jackson:
     serialization:
       indent_output: true

@@ -135,7 +135,7 @@ Two instances that share the queue of runs through Hazelcast, on http://localhos
 
 ```shell
 docker compose up -d db
-./gradlew :geocoder-app:bootJar                      # builds the jar and creates the database tables
+./gradlew :geocoder-app:bootJar                      # builds the jar (the application creates its tables at startup)
 docker compose --profile cluster up -d --build
 ```
 

@@ -121,7 +121,7 @@ Duas instâncias que dividem a fila de execuções pelo Hazelcast, em http://loc
 
 ```shell
 docker compose up -d db
-./gradlew :geocoder-app:bootJar                      # gera o jar e cria as tabelas do banco
+./gradlew :geocoder-app:bootJar                      # gera o jar (a aplicação cria as tabelas ao subir)
 docker compose --profile cluster up -d --build
 ```
 
