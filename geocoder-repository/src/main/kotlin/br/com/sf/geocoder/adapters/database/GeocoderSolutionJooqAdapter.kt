@@ -36,7 +36,8 @@ class GeocoderSolutionJooqAdapter(
 ) : GeocoderSolutionPort {
 	override suspend fun currentSolution(problemId: Long): Coordinate =
 		dsl
-			.select(GEOCODER_SOLUTION)
+			.select(GEOCODER_SOLUTION.SUGGESTEDCOORDINATE)
+			.from(GEOCODER_SOLUTION)
 			.where(GEOCODER_SOLUTION.GEOCODER_PROBLEM_ID.eq(problemId))
 			.limit(1)
 			.awaitFirstOrNull()
