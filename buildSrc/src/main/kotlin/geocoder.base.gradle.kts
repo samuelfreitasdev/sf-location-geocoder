@@ -45,6 +45,8 @@ tasks {
 
 	withType<Test> {
 		useJUnitPlatform()
+		// the build cache speeds up compilation only: tests always run, never restored from an earlier build
+		outputs.cacheIf { false }
 		finalizedBy("jacocoTestReport")
 	}
 

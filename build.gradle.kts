@@ -20,7 +20,8 @@ repositories {
 
 spotless {
     format("misc") {
-        target("**/.gitignore", "README.md")
+        // listed one by one: a "**" pattern walks the outputs of other tasks, which breaks parallel builds
+        target(".gitignore", "geocoder-webcli/.gitignore", "README.md")
         indentWithTabs()
         trimTrailingWhitespace()
         endWithNewline()
