@@ -43,7 +43,7 @@ Read this before the rest.
 | Module | Role |
 |---|---|
 | `geocoder-core` | Pure domain (Kotlin + coroutines): models, ports, `SolverService`, `SolverManager`, `Solver` SPI, evaluation and recommendation. **Never** imports Spring, Camel, jOOQ, Hazelcast or Jackson. |
-| `geocoder-repository` | Persistence adapters (jOOQ over PostgreSQL) implementing the ports. Flyway migrations. |
+| `geocoder-repository` | Persistence adapters (jOOQ over PostgreSQL) implementing the ports. Flyway migrations, applied when the application starts (`spring.flyway.enabled=false` turns that off). |
 | `geocoder-solvers/*` | One module per algorithm; see [the solvers](../geocoder-solvers/README.md). |
 | `geocoder-app` | Spring Boot 4 (WebFlux): REST controllers, WebSocket, Camel routes, Hazelcast, scheduler, sample seeder. |
 | `geocoder-webcli` | Vue 3 SPA (Vite, Tailwind, daisyUI, Leaflet). Its build is copied into the app's `public/`. |
