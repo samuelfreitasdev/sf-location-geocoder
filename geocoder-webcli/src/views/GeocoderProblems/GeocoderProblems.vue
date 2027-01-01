@@ -6,12 +6,13 @@ import { useFetch } from '@vueuse/core'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { t } from '../../i18n'
+import { problemsUrl } from '../../utils/problemsUrl'
 import { AlertMessage, DeleteDialog, InputSearch, PaginatedTable } from '../../components'
 
 const route = useRoute()
 
-const url = computed(
-	() => `/api/problems?page=${route.query.page || 0}&size=${route.query.size || 10}&q=${route.query.q || ''}`
+const url = computed(() =>
+	problemsUrl(`${route.query.page || 0}`, `${route.query.size || 10}`, `${route.query.q || ''}`)
 )
 
 const {
