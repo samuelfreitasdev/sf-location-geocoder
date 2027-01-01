@@ -1,26 +1,20 @@
 version: 2
+multi-ecosystem-groups:
+  all:
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(deps)"
 updates:
   - package-ecosystem: gradle
     directory: /
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: "chore(deps)"
-    groups:
-      gradle:
-        patterns: [ "*" ]
+    patterns: ["*"]
+    multi-ecosystem-group: all
 
   - package-ecosystem: npm
     directory: /geocoder-webcli
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: "chore(deps)"
-    groups:
-      npm:
-        patterns: [ "*" ]
+    patterns: ["*"]
+    multi-ecosystem-group: all
     ignore:
       # openapi-typescript 7 declares a peer dependency on typescript 5, so typescript 7 breaks `npm install`.
       # Remove this when openapi-typescript supports typescript 7.
@@ -29,10 +23,5 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: "chore(deps)"
-    groups:
-      actions:
-        patterns: [ "*" ]
+    patterns: ["*"]
+    multi-ecosystem-group: all
