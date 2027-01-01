@@ -27,7 +27,7 @@ Read this before the tables.
 |---|---|---|
 | GET | `/api/problems?page=0&size=25&q=` | Paged list of summaries; `q` filters by name prefix. A negative `page` or a `size` below 1 answers 400; `size` above 100 is treated as 100 |
 | GET | `/api/problems/{id}` | One problem with its points |
-| POST | `/api/problems` | Create (201) |
+| POST | `/api/problems` | Create (201). Here, on update and on copy, a name over 100 characters or a point outside latitude ±90 / longitude ±180 answers 400 |
 | PUT | `/api/problems/{id}/update` | Update (404 when the problem does not exist) |
 | POST | `/api/problems/{id}/copy` | Create a new problem from the body, as a copy of `{id}`; returns it (201), or 404 when `{id}` does not exist |
 | DELETE | `/api/problems/{id}` | Delete (and its runs) |
