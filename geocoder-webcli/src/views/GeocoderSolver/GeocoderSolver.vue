@@ -15,13 +15,14 @@ import SolverComparison from './SolverComparison.vue'
 import NotFound from '../NotFound.vue'
 import { useSolverComparison } from './useSolverComparison'
 import { AddressSearch } from '../../components'
+import { webSocketUrl } from '../../utils/webSocketUrl'
 
 const route = useRoute()
 
 const solverStatus = ref<string | null>(null)
 const selectedSolver = ref<string>('')
 
-const webSocketUrl = computed(() => `ws://${location.host}/ws/solution-state/${route.params.id}`)
+const socketUrl = computed(() => webSocketUrl(`/ws/solution-state/${route.params.id}`, location))
 const solutionPanelUrl = computed(() => `/api/solver/${route.params.id}/solution`)
 const refetchSolution = ref(true)
 const solverNamesUrl = ref('/api/solver/solver-names')
@@ -41,7 +42,7 @@ function focusSolvers() {
 
 const problemId = computed(() => String(route.params.id))
 
-const { status, data: wsData, open: wsOpen } = useWebSocket<string>(webSocketUrl, { immediate: true })
+const { status, data: wsData, open: wsOpen } = useWebSocket<string>(socketUrl, { immediate: true })
 
 const { data: problem, error: problemError } = useFetch(problemUrl, { immediate: true }).get().json<GeocoderProblem>()
 
