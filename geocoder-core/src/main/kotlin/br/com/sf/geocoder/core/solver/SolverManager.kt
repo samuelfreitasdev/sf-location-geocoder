@@ -70,6 +70,8 @@ class SolverManager(
 					val solRequest = GeocoderSolutionRequest(bestSolution, SolverStatus.TERMINATED, solverKey)
 					val shouldClear = ex is UserCancellationException && ex.clear
 					channel.send(wrapCommand(solRequest, shouldClear))
+					// after the send, so solve() has already stored the job
+					solverKeys.remove(solverKey)
 					channel.close()
 				}.launchIn(managerScope)
 

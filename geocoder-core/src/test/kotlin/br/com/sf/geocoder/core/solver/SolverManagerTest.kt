@@ -72,6 +72,15 @@ class SolverManagerTest {
 		}
 
 	@Test
+	fun `a finished run is forgotten`() =
+		runTest {
+			solverManager.solve(uuid, solution, solverName).toList()
+
+			val again = solverManager.solve(uuid, solution, solverName).toList()
+			assertEquals(SolverStatus.TERMINATED, again.lastOrNull()?.solutionRequest?.status)
+		}
+
+	@Test
 	fun `test cancelSolver before solve`() =
 		runTest {
 			solverManager.cancelSolver(uuid, SolverStatus.ENQUEUED, false)
