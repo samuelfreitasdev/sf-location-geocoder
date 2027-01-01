@@ -1,6 +1,20 @@
 hazelcast:
   instance-name: geocoder
   cluster-name: geocoder-cluster
+  # One instance only: the member listens on the loopback interface and does not look for others.
+  # To run several instances, give spring.hazelcast.config a file with a network for them.
+  properties:
+    hazelcast.socket.server.bind.any: false
+  network:
+    interfaces:
+      enabled: true
+      interfaces:
+        - 127.0.0.1
+    join:
+      auto-detection:
+        enabled: false
+      multicast:
+        enabled: false
   serialization:
     compact-serialization:
       serializers:

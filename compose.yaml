@@ -1,3 +1,21 @@
+# `docker compose up -d db` starts only the database, for development.
+# The "cluster" profile adds two application instances that share the work through Hazelcast (see README).
+x-app: &app
+  profiles: [ cluster ]
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  image: sf-location-geocoder:local
+  restart: on-failure
+  depends_on:
+    db:
+      condition: service_healthy
+  environment:
+    SPRING_R2DBC_URL: r2dbc:postgresql://db:5432/sf-location-geocoder
+    SPRING_HAZELCAST_CONFIG: file:/config/hazelcast-cluster.yaml
+  volumes:
+    - ./docker/hazelcast-cluster.yaml:/config/hazelcast-cluster.yaml:ro
+
 services:
   db:
     image: 'postgres:alpine'
@@ -9,3 +27,18 @@ services:
       POSTGRES_DB: 'sf-location-geocoder'
       POSTGRES_USER: 'postgres'
       POSTGRES_PASSWORD: 'postgres'
+    healthcheck:
+      test: [ 'CMD', 'pg_isready', '-h', 'localhost', '-U', 'postgres' ]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app1:
+    <<: *app
+    ports:
+      - '127.0.0.1:8081:8080'
+
+  app2:
+    <<: *app
+    ports:
+      - '127.0.0.1:8082:8080'

@@ -115,6 +115,21 @@ Depois rode a aplicação (API e cliente web) em http://localhost:8080:
 O `bootRun` usa o perfil `dev`, que cria os problemas de exemplo. Uma instância implantada não cria: use
 `GEOCODER_SAMPLE_DATA_ENABLED=true`. O Swagger UI fica em `/swagger-ui.html`.
 
+### Rodar em cluster
+
+Duas instâncias que dividem a fila de execuções pelo Hazelcast, em http://localhost:8081 e http://localhost:8082:
+
+```shell
+docker compose up -d db
+./gradlew :geocoder-app:bootJar                      # gera o jar e cria as tabelas do banco
+docker compose --profile cluster up -d --build
+```
+
+Os membros se encontram pelo nome ([docker/hazelcast-cluster.yaml](docker/hazelcast-cluster.yaml)) e usam a porta 5701
+só dentro da rede do compose. Não publique essa porta: eles não se autenticam entre si. Use
+`docker compose --profile cluster down` para parar tudo. Para mais uma instância, acrescente um serviço no
+`compose.yaml` e o nome dele na lista de membros.
+
 ### Usar a API
 
 ```shell

@@ -129,6 +129,21 @@ Then run the application (API and web client) on http://localhost:8080:
 `bootRun` uses the `dev` profile, which creates the example problems at startup. A deployed instance (jar or
 container) does not: set `GEOCODER_SAMPLE_DATA_ENABLED=true` to ask for them. Swagger UI is at `/swagger-ui.html`.
 
+### Run as a cluster
+
+Two instances that share the queue of runs through Hazelcast, on http://localhost:8081 and http://localhost:8082:
+
+```shell
+docker compose up -d db
+./gradlew :geocoder-app:bootJar                      # builds the jar and creates the database tables
+docker compose --profile cluster up -d --build
+```
+
+The members find each other by name ([docker/hazelcast-cluster.yaml](docker/hazelcast-cluster.yaml)) and use port 5701
+only inside the compose network. Do not publish it: they do not authenticate each other. Run
+`docker compose --profile cluster down` to stop everything. To add an instance, add a service to `compose.yaml` and its
+name to the member list.
+
 ### Use the API
 
 ```shell
