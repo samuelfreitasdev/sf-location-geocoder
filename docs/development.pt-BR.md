@@ -86,6 +86,7 @@ Nova migration `V<N>__descricao.sql` em `geocoder-repository/src/main/resources/
 ## CI
 
 GitHub Actions: `./gradlew spotlessCheck build` (Postgres como serviço), upload dos relatórios de teste e de cobertura.
+O build roda os módulos em paralelo e reaproveita o que já foi compilado (nunca resultados de teste); o job é interrompido após 10 minutos.
 Dependabot agrupa as atualizações por ecossistema. O release exige a branch `main`.
 
 ## Armadilhas
