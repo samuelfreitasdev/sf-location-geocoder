@@ -70,6 +70,29 @@ class ProblemControllerTest {
 	}
 
 	@Test
+	fun `a long name or a coordinate out of range answers 400`() {
+		val created = `try to submit the problem`(`given a problem`())
+		listOf(
+			GeocoderProblem(0, "x".repeat(101), created.points),
+			GeocoderProblem(0, "Latitude", listOf(Coordinate(90.5, 0.0))),
+			GeocoderProblem(0, "Longitude", listOf(Coordinate(0.0, -180.5))),
+		).forEach { invalid ->
+			listOf(
+				webTestClient.post().uri("/api/problems"),
+				webTestClient.post().uri("/api/problems/${created.id}/copy"),
+				webTestClient.put().uri("/api/problems/${created.id}/update"),
+			).forEach {
+				it
+					.bodyValue(invalid)
+					.exchange()
+					.expectStatus()
+					.isBadRequest
+			}
+		}
+		`try to delete the problem`(created)
+	}
+
+	@Test
 	fun `list rejects a negative page or a size below one`() {
 		listOf("page=-1", "size=0", "size=-1").forEach { query ->
 			webTestClient

@@ -29,6 +29,7 @@ class ProblemController(
 ) {
 	private companion object {
 		const val MAX_PAGE_SIZE = 100
+		const val MAX_NAME_LENGTH = 100 // size of the name column
 	}
 
 	@GetMapping("", produces = [MediaType.APPLICATION_JSON_VALUE])
@@ -61,6 +62,7 @@ class ProblemController(
 	suspend fun create(
 		@RequestBody problem: GeocoderProblem,
 	): ResponseEntity<GeocoderProblem> {
+		validate(problem)
 		return repo
 			.create(problem)
 			.let {
@@ -78,6 +80,7 @@ class ProblemController(
 		@RequestBody problem: GeocoderProblem,
 	): ResponseEntity<GeocoderProblem> {
 		repo.getById(id) ?: return ResponseEntity.notFound().build()
+		validate(problem)
 		return ResponseEntity(repo.create(problem), HttpStatus.CREATED)
 	}
 
@@ -85,12 +88,14 @@ class ProblemController(
 	suspend fun update(
 		@PathVariable id: Long,
 		@RequestBody problem: GeocoderProblem,
-	): ResponseEntity<Void> =
-		if (repo.update(id, problem)) {
+	): ResponseEntity<Void> {
+		validate(problem)
+		return if (repo.update(id, problem)) {
 			ResponseEntity.ok().build()
 		} else {
 			ResponseEntity.notFound().build()
 		}
+	}
 
 	@DeleteMapping("/{id}", produces = [MediaType.APPLICATION_JSON_VALUE])
 	suspend fun remove(
@@ -99,4 +104,14 @@ class ProblemController(
 		repo
 			.deleteById(id)
 			.let { ResponseEntity.ok().build() }
+
+	private fun validate(problem: GeocoderProblem) {
+		// the column limit counts characters, not UTF-16 units
+		if (problem.name.codePointCount(0, problem.name.length) > MAX_NAME_LENGTH) {
+			throw ResponseStatusException(HttpStatus.BAD_REQUEST, "name must have at most $MAX_NAME_LENGTH characters")
+		}
+		if (problem.points.any { it.lat !in -90.0..90.0 || it.lng !in -180.0..180.0 }) {
+			throw ResponseStatusException(HttpStatus.BAD_REQUEST, "lat must be within ±90 and lng within ±180")
+		}
+	}
 }
