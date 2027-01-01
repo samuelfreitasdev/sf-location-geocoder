@@ -77,7 +77,8 @@ POST /api/solver/{id}/solve/{solver}
 - **Recuperação:** um scheduler (ShedLock sobre Hazelcast) recicla requests abandonados a cada 5 minutos.
 - **Cluster:** as filas e tópicos são Hazelcast. Por padrão, o membro só escuta na interface local (`127.0.0.1`) e
   não procura outros, então cada instância trabalha sozinha. Para várias instâncias dividirem a carga, passe em
-  `spring.hazelcast.config` uma cópia do `hazelcast.yaml` com uma rede para elas, acessível só a essas instâncias.
+  `spring.hazelcast.config` um arquivo com uma rede para elas, acessível só a essas instâncias, como faz o
+  [docker/hazelcast-cluster.yaml](../docker/hazelcast-cluster.yaml) no cluster do `compose.yaml`.
 
 ## Persistência
 

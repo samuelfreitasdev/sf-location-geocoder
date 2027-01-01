@@ -1,0 +1,26 @@
+# Hazelcast for the cluster in compose.yaml. It is the same as geocoder-app/src/main/resources/hazelcast.yaml,
+# except for the network: the members are listed by service name and talk over the private compose network.
+# Port 5701 must not be published: the members do not authenticate each other.
+hazelcast:
+  instance-name: geocoder
+  cluster-name: geocoder-cluster
+  network:
+    port:
+      port: 5701
+      auto-increment: false
+    join:
+      auto-detection:
+        enabled: false
+      multicast:
+        enabled: false
+      tcp-ip:
+        enabled: true
+        member-list:
+          - app1
+          - app2
+  serialization:
+    compact-serialization:
+      serializers:
+        - serializer: br.com.sf.geocoder.config.hz.GeocoderSolutionRequestSerializer
+        - serializer: br.com.sf.geocoder.config.hz.RequestSolverCommandSerializer
+        - serializer: br.com.sf.geocoder.config.hz.CancelSolverCommandSerializer

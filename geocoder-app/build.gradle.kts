@@ -53,6 +53,7 @@ tasks {
 	test {
 		// the documentation tests read these files, so a change to them must run the tests again
 		inputs.files(fileTree("$rootDir/geocoder-solvers") { include("*.md", "*/README*.md", "*/src/main/**/*.kt") })
+		inputs.file("$rootDir/docker/hazelcast-cluster.yaml")
 	}
 
 	bootRun {

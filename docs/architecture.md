@@ -77,8 +77,8 @@ POST /api/solver/{id}/solve/{solver}
 - **Recovery:** a scheduler (ShedLock over Hazelcast) recycles abandoned requests every 5 minutes.
 - **Cluster:** queues and topics are Hazelcast. By default the member only listens on the loopback interface
   (`127.0.0.1`) and does not look for others, so each instance works alone. To have several instances share the load,
-  give `spring.hazelcast.config` a copy of `hazelcast.yaml` with a network for them, reachable only by those
-  instances.
+  give `spring.hazelcast.config` a file with a network for them, reachable only by those instances, as
+  [docker/hazelcast-cluster.yaml](../docker/hazelcast-cluster.yaml) does for the cluster in `compose.yaml`.
 
 ## Persistence
 
