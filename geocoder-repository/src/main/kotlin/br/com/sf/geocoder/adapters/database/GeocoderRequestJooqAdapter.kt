@@ -10,6 +10,7 @@ import kotlinx.coroutines.reactive.awaitFirstOrNull
 import kotlinx.coroutines.reactive.awaitSingle
 import org.jooq.DSLContext
 import org.jooq.generated.tables.references.GEOCODER_SOLVER_REQUEST
+import org.jooq.impl.DSL.`when`
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -17,13 +18,20 @@ import java.util.UUID
 class GeocoderRequestJooqAdapter(
 	private val dsl: DSLContext,
 ) : GeocoderRequestPort {
-	override suspend fun refreshSolverRequests(timeout: Duration): Int =
-		dsl
+	override suspend fun refreshSolverRequests(timeout: Duration): Int {
+		val deadline = Instant.now() - timeout
+
+		// ENQUEUED ones never started: the queue lives in memory, so a restart loses it
+		return dsl
 			.update(GEOCODER_SOLVER_REQUEST)
-			.set(GEOCODER_SOLVER_REQUEST.STATUS, SolverStatus.TERMINATED.name)
-			.where(GEOCODER_SOLVER_REQUEST.STATUS.eq(SolverStatus.RUNNING.name))
-			.and(GEOCODER_SOLVER_REQUEST.UPDATED_AT.lt(Instant.now() - timeout))
+			.set(
+				GEOCODER_SOLVER_REQUEST.STATUS,
+				`when`(GEOCODER_SOLVER_REQUEST.STATUS.eq(SolverStatus.RUNNING.name), SolverStatus.TERMINATED.name)
+					.otherwise(SolverStatus.NOT_SOLVED.name),
+			).where(GEOCODER_SOLVER_REQUEST.STATUS.`in`(SolverStatus.RUNNING.name, SolverStatus.ENQUEUED.name))
+			.and(GEOCODER_SOLVER_REQUEST.UPDATED_AT.lt(deadline))
 			.awaitSingle()
+	}
 
 	override suspend fun createRequest(request: GeocoderRequest): GeocoderRequest? {
 		val (numEnqueued) =

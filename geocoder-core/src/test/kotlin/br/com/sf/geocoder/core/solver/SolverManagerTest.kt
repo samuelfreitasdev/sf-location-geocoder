@@ -72,6 +72,14 @@ class SolverManagerTest {
 		}
 
 	@Test
+	fun `a run that fails ends as NOT_SOLVED`() =
+		runTest {
+			val commands = solverManager.solve(uuid, solution, "FailingSolver").toList()
+
+			assertEquals(listOf(SolverStatus.NOT_SOLVED), commands.map { it.solutionRequest.status })
+		}
+
+	@Test
 	fun `test cancelSolver before solve`() =
 		runTest {
 			solverManager.cancelSolver(uuid, SolverStatus.ENQUEUED, false)

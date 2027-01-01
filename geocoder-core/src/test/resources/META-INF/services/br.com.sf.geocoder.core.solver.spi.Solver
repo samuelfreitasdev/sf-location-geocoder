@@ -1,2 +1,3 @@
 br.com.sf.geocoder.solver.fake.FakeSolver
 br.com.sf.geocoder.solver.fake.SlowSolver
+br.com.sf.geocoder.solver.fake.FailingSolver

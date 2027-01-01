@@ -13,6 +13,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
@@ -67,11 +68,14 @@ class SolverManager(
 				}.onCompletion { ex ->
 					logger.info { "onEnd: $solverKey | ${bestSolution.suggestedCoordinate} ($solverName)" }
 					if (!bestSolution.isEmpty()) bestSolution = bestSolution.withDuration(startNanos)
-					val solRequest = GeocoderSolutionRequest(bestSolution, SolverStatus.TERMINATED, solverKey)
+					val failed = ex != null && ex !is CancellationException
+					val status = if (failed) SolverStatus.NOT_SOLVED else SolverStatus.TERMINATED
+					val solRequest = GeocoderSolutionRequest(bestSolution, status, solverKey)
 					val shouldClear = ex is UserCancellationException && ex.clear
 					channel.send(wrapCommand(solRequest, shouldClear))
 					channel.close()
-				}.launchIn(managerScope)
+				}.catch { logger.error(it) { "onError: $solverKey ($solverName)" } }
+				.launchIn(managerScope)
 
 		return channel.receiveAsFlow()
 	}
