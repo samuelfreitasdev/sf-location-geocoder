@@ -75,7 +75,10 @@ POST /api/solver/{id}/solve/{solver}
 - **Cancellation:** `/terminate` and `/clean` publish `CancelSolverCommand` on a Hazelcast topic; `SolverManager` keeps
   a list (`blackListedKeys`) to cancel requests that are still `ENQUEUED`.
 - **Recovery:** a scheduler (ShedLock over Hazelcast) recycles abandoned requests every 5 minutes.
-- **Cluster:** queues and topics are Hazelcast; several app instances share the load.
+- **Cluster:** queues and topics are Hazelcast. By default the member only listens on the loopback interface
+  (`127.0.0.1`) and does not look for others, so each instance works alone. To have several instances share the load,
+  give `spring.hazelcast.config` a copy of `hazelcast.yaml` with a network for them, reachable only by those
+  instances.
 
 ## Persistence
 
