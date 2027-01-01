@@ -43,7 +43,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      # formatting + compile + unit tests + integration tests (Testcontainers) + webcli build
+      # formatting + compile + unit tests + integration tests (against the postgres service) + webcli build
       - name: Build
         run: ./gradlew spotlessCheck build
 

@@ -166,7 +166,7 @@ Distribuído sob a [Licença MIT](LICENSE).
 
 ```shell
 ./gradlew spotlessApply   # formatar (ktlint)
-./gradlew build           # compilar, testar (precisa de Docker) e checar o piso de cobertura
+./gradlew build           # compilar, testar (precisa do banco acima) e checar o piso de cobertura
 ```
 
 - A cobertura é medida com JaCoCo; o `build` falha se um módulo ficar abaixo do piso.

@@ -182,7 +182,7 @@ Released under the [MIT License](LICENSE).
 
 ```shell
 ./gradlew spotlessApply   # format (ktlint)
-./gradlew build           # compile, test (integration tests use Testcontainers, so Docker is needed), coverage floor
+./gradlew build           # compile, test (integration tests need the database above), coverage floor
 ```
 
 - Coverage is measured with JaCoCo; `build` fails when a module drops below its floor.

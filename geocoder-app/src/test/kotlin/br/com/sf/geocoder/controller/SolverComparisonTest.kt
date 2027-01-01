@@ -4,12 +4,10 @@ import br.com.sf.geocoder.core.domain.model.Coordinate
 import br.com.sf.geocoder.core.domain.model.GeocoderProblem
 import br.com.sf.geocoder.core.domain.model.SolverSolution
 import br.com.sf.geocoder.core.domain.model.SolverStatus
-import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
@@ -21,7 +19,6 @@ import org.springframework.test.context.junit.jupiter.SpringExtension
 import org.springframework.test.web.reactive.server.WebTestClient
 import org.springframework.test.web.reactive.server.expectBody
 import org.springframework.test.web.reactive.server.returnResult
-import org.testcontainers.containers.PostgreSQLContainer
 import java.time.Duration
 
 @ExtendWith(SpringExtension::class)
@@ -32,28 +29,6 @@ import java.time.Duration
 )
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class SolverComparisonTest {
-	companion object {
-		val postgres: PostgreSQLContainer<*> =
-			PostgreSQLContainer<Nothing>("postgres:15-alpine")
-				.apply {
-					withDatabaseName("sf-location-geocoder")
-					withUsername("postgres")
-					withPassword("postgres")
-				}
-
-		@JvmStatic
-		@BeforeAll
-		fun beforeAll() {
-			postgres.start()
-		}
-
-		@JvmStatic
-		@AfterAll
-		fun afterAll() {
-			postgres.stop()
-		}
-	}
-
 	@Autowired
 	lateinit var webTestClient: WebTestClient
 

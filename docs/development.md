@@ -50,7 +50,7 @@ Another port: `SERVER_PORT=8081 ./gradlew :geocoder-app:bootRun`. Frontend with 
 cd geocoder-webcli && npm test      # utilities, i18n and contract (vitest)
 ```
 
-The `geocoder-app` integration tests use Testcontainers, so they need Docker.
+The `geocoder-app` integration tests use the PostgreSQL on `localhost:5432`: start it with `docker compose up -d db`.
 
 **Coverage:** JaCoCo runs after the tests and `check` fails when a module drops below its line floor
 (`buildSrc/.../geocoder.base.gradle.kts`, `coverageFloor`: core 45%, app 80%, solvers 95%). Floors only go up.
